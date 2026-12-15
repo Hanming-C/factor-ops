@@ -1,0 +1,48 @@
+# 自然对数（log）—— 算子档案；口径的唯一来源
+
+id: MATH_LOG
+
+name: log
+
+name_zh: 自然对数
+
+category: math
+
+signature: log(x) -> Series
+
+definition: 逐元素自然对数，仅对 x>0 定义
+
+params:
+
+grouping: 不分，逐元素
+
+missing_policy: x<=0 返回缺失；缺失传播
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: log(float_shares * close)
+
+impl_backend: numpy.log
+
+tests: tests/test_math_ops.py
+
+reference_impl: numpy.log
+
+notes:
+  - 规模类因子取对数前要确认市值 >0；单位不同只影响常数项，不影响截面排序。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

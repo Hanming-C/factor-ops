@@ -1,0 +1,276 @@
+{
+  "version": "1.0.0",
+  "operators": {
+    "abs": {
+      "id": "MATH_ABS",
+      "name": "abs",
+      "name_zh": "绝对值",
+      "category": "math",
+      "signature": "abs(x) -> Series",
+      "definition": "逐元素取绝对值 |x|",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "abs(returns)",
+      "impl_backend": "pandas.Series.abs",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.abs",
+      "notes": [
+        "分母近零的保护要用 max 显式写，不能靠 abs 统一取绝对值掩盖符号。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "abs.yaml"
+    },
+    "delay": {
+      "id": "TS_DELAY",
+      "name": "delay",
+      "name_zh": "时间滞后",
+      "category": "time_series",
+      "signature": "delay(x, d) -> Series",
+      "expression_form": "delay(x, d)",
+      "definition": "按单只股票、按交易日定位到第 t-d 行的值：y_t = x_{t-d}",
+      "params": {
+        "d": "非负整数，默认 1"
+      },
+      "grouping": "按 code 分组，按 date 升序；禁止跨股票取值",
+      "missing_policy": "目标位置缺失则结果缺失；不跳到上一个非空日",
+      "window_rule": "单点滞后，只检查目标位置",
+      "min_history": "d + 1 行",
+      "lookahead": false,
+      "inputs": [
+        "任意数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，与输入面板行序对齐"
+      ],
+      "example": "delay(close, 21)",
+      "impl_backend": "pandas.Series.groupby.shift",
+      "tests": "tests/test_delay.py",
+      "reference_impl": "按股票逐窗循环手算（设计文档第 6 页样本表）",
+      "notes": [
+        "停牌日保留空行再滞后：A 停牌当天缺失，次日 delay 取到缺失，不能跳到停牌前的值。",
+        "负数步长一律拒绝（E_BAD_PARAM），不做 forward shift。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "delay.yaml"
+    },
+    "log": {
+      "id": "MATH_LOG",
+      "name": "log",
+      "name_zh": "自然对数",
+      "category": "math",
+      "signature": "log(x) -> Series",
+      "definition": "逐元素自然对数，仅对 x>0 定义",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "x<=0 返回缺失；缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "log(float_shares * close)",
+      "impl_backend": "numpy.log",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.log",
+      "notes": [
+        "规模类因子取对数前要确认市值 >0；单位不同只影响常数项，不影响截面排序。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "log.yaml"
+    },
+    "max": {
+      "id": "MATH_MAX",
+      "name": "max",
+      "name_zh": "逐元素取大",
+      "category": "math",
+      "signature": "max(x, y) -> Series",
+      "definition": "逐元素取较大值，y 可为常数",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "任一侧缺失则缺失；常数不填补缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "另一序列或常数"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "max(ts_mean(turn, 60), 1e-8)",
+      "impl_backend": "numpy.maximum",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.maximum",
+      "notes": [
+        "分母保护的标准写法：max(分母, 1e-8)，保留原符号。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "max.yaml"
+    },
+    "sqrt": {
+      "id": "MATH_SQRT",
+      "name": "sqrt",
+      "name_zh": "平方根",
+      "category": "math",
+      "signature": "sqrt(x) -> Series",
+      "definition": "逐元素平方根，仅对 x>=0 定义",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "负数返回缺失；缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "sqrt(252)",
+      "impl_backend": "numpy.sqrt",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.sqrt",
+      "notes": [
+        "年化 exponent 用 sqrt(252) 表达，不硬编码常数。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "sqrt.yaml"
+    },
+    "ts_max": {
+      "id": "TS_MAX",
+      "name": "ts_max",
+      "name_zh": "滚动最大值",
+      "category": "time_series",
+      "signature": "ts_max(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的最大值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_max(returns, 20)",
+      "impl_backend": "pandas groupby.rolling.max",
+      "tests": "tests/test_time_ops.py",
+      "reference_impl": "按股票逐窗 numpy.max 手算",
+      "notes": [
+        "易与逐元素 max 混淆：ts_max 是窗口统计，max(x, y) 是两列逐行比较。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_max.yaml"
+    },
+    "ts_mean": {
+      "id": "TS_MEAN",
+      "name": "ts_mean",
+      "name_zh": "滚动均值",
+      "category": "time_series",
+      "signature": "ts_mean(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的算术均值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失；不插值、不缩窗",
+      "window_rule": "满窗口（min_periods = d）",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_mean(turn, 20)",
+      "impl_backend": "pandas groupby.rolling.mean",
+      "tests": "tests/test_time_ops.py",
+      "reference_impl": "按股票逐窗 numpy.mean 手算",
+      "notes": [
+        "窗口含当日；不足满窗口返回缺失。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_mean.yaml"
+    },
+    "ts_std": {
+      "id": "TS_STD",
+      "name": "ts_std",
+      "name_zh": "滚动标准差",
+      "category": "statistics",
+      "signature": "ts_std(x, d, ddof=0) -> Series",
+      "definition": "过去 d 个交易日（含当日）的标准差",
+      "params": {
+        "d": "正整数",
+        "ddof": "自由度，默认 0（总体标准差）"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_std(returns, 20) * sqrt(252)",
+      "impl_backend": "pandas groupby.rolling.std",
+      "tests": "tests/test_time_ops.py",
+      "reference_impl": "按股票逐窗 numpy.std 手算",
+      "notes": [
+        "默认 ddof=0：与本地验证器口径一致；ddof=1 需显式传入并写入 run manifest。",
+        "stddev 是同一实现的别名，仅在分组、窗口与自由度相同后成立。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_std.yaml"
+    }
+  },
+  "aliases": {
+    "abs": "MATH_ABS",
+    "delay": "TS_DELAY",
+    "log": "MATH_LOG",
+    "max": "MATH_MAX",
+    "sqrt": "MATH_SQRT",
+    "ts_max": "TS_MAX",
+    "ts_mean": "TS_MEAN",
+    "ts_std": "TS_STD"
+  }
+}

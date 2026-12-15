@@ -1,0 +1,158 @@
+"""最小表达式语言：语法树白名单求值。
+
+只支持四则运算、括号、一元负号、数值常量、字段名与登记函数。
+不 eval 任意 Python：逐个节点比对白名单，未登记的名字一律报错。
+"""
+from __future__ import annotations
+
+import ast
+from dataclasses import dataclass, field as dc_field
+
+import numpy as np
+import pandas as pd
+
+from . import math_ops, time_ops
+from .fields import known
+from .panel import Context, ContractError
+
+FUNCTIONS = {
+    "delay": time_ops.delay,
+    "delta": time_ops.delta,
+    "ts_mean": time_ops.ts_mean,
+    "ts_std": time_ops.ts_std,
+    "stddev": time_ops.ts_std,
+    "ts_max": time_ops.ts_max,
+    "ts_min": time_ops.ts_min,
+    "ts_sum": time_ops.ts_sum,
+    "abs": math_ops.absolute,
+    "sqrt": math_ops.sqrt,
+    "log": math_ops.log,
+    "max": math_ops.maximum,
+    "min": math_ops.minimum,
+}
+ROLLING_FUNCTIONS = ("ts_mean", "ts_std", "stddev", "ts_max", "ts_min", "ts_sum")
+
+
+class ExprError(ValueError):
+    def __init__(self, code: str, message: str):
+        super().__init__(code + ": " + message)
+        self.code = code
+        self.message = message
+
+
+@dataclass
+class ExprInfo:
+    functions: list = dc_field(default_factory=list)
+    fields: list = dc_field(default_factory=list)
+    numbers: list = dc_field(default_factory=list)
+    unknown_functions: list = dc_field(default_factory=list)
+    unknown_fields: list = dc_field(default_factory=list)
+    error: str | None = None
+
+
+def clean(expr: str) -> str:
+    """去掉行尾注释与多余空白；注释里的函数名不参与统计。"""
+    return expr.split("#", 1)[0].strip()
+
+
+def _scan(node, info: ExprInfo) -> None:
+    """递归扫描：函数名只进 functions，不作为字段统计。"""
+    if isinstance(node, ast.Expression):
+        _scan(node.body, info)
+    elif isinstance(node, ast.Call):
+        name = getattr(node.func, "id", None)
+        if name is None:
+            info.error = "E_SYNTAX: 只允许直接函数调用"
+            return
+        (info.functions if name in FUNCTIONS else info.unknown_functions).append(name)
+        for argument in node.args:
+            _scan(argument, info)
+    elif isinstance(node, ast.Name):
+        (info.fields if known(node.id) else info.unknown_fields).append(node.id)
+    elif isinstance(node, ast.Constant):
+        if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+            info.error = "E_SYNTAX: 只允许数值常量"
+            return
+        info.numbers.append(node.value)
+    elif isinstance(node, ast.UnaryOp):
+        _scan(node.operand, info)
+    elif isinstance(node, ast.BinOp):
+        _scan(node.left, info)
+        _scan(node.right, info)
+    else:
+        info.error = "E_SYNTAX: 不支持的语法节点 " + type(node).__name__
+
+
+def analyze(expr: str) -> ExprInfo:
+    info = ExprInfo()
+    text = clean(expr)
+    if not text:
+        info.error = "E_EMPTY"
+        return info
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError as error:
+        info.error = "E_SYNTAX: " + str(error.msg)
+        return info
+    _scan(tree, info)
+    info.numbers = sorted(info.numbers)
+    info.functions = sorted(set(info.functions))
+    info.fields = sorted(set(info.fields))
+    info.unknown_functions = sorted(set(info.unknown_functions))
+    info.unknown_fields = sorted(set(info.unknown_fields))
+    return info
+
+
+def _eval(node, ctx: Context):
+    if isinstance(node, ast.Expression):
+        return _eval(node.body, ctx)
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, bool) or not isinstance(node.value, (int, float)):
+            raise ExprError("E_SYNTAX", "只允许数值常量")
+        # 整数保持 int：窗口与滞后步长必须能被算子当作整数校验
+        return node.value
+    if isinstance(node, ast.Name):
+        if not known(node.id):
+            raise ExprError("E_UNKNOWN_FIELD", "字段未登记：" + node.id)
+        return ctx.series(node.id)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        value = _eval(node.operand, ctx)
+        return -value if np.isscalar(value) else (-value if isinstance(value, pd.Series) else -float(value))
+    if isinstance(node, ast.BinOp):
+        left, right = _eval(node.left, ctx), _eval(node.right, ctx)
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+        raise ExprError("E_SYNTAX", "只支持 + - * /")
+    if isinstance(node, ast.Call):
+        name = getattr(node.func, "id", None)
+        if name not in FUNCTIONS:
+            raise ExprError("E_UNKNOWN_OP", "算子未登记：" + str(name))
+        arguments = [_eval(argument, ctx) for argument in node.args]
+        try:
+            return FUNCTIONS[name](ctx, *arguments)
+        except ContractError as error:
+            raise ExprError("E_BAD_PARAM", str(error)) from error
+    raise ExprError("E_SYNTAX", "不支持的语法节点：" + type(node).__name__)
+
+
+def evaluate(expr: str, ctx: Context) -> pd.Series:
+    text = clean(expr)
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError as error:
+        raise ExprError("E_SYNTAX", str(error.msg)) from error
+    try:
+        result = _eval(tree, ctx)
+    except ContractError as error:
+        message = str(error)
+        code, _, rest = message.partition(":")
+        raise ExprError(code.strip() or "E_CONTRACT", rest.strip() or message) from error
+    if not isinstance(result, pd.Series):
+        raise ExprError("E_DEGENERATE", "表达式结果不是序列（得到标量）")
+    return result.astype("float64").reindex(ctx.panel.index)

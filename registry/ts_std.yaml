@@ -1,0 +1,51 @@
+# 滚动标准差（ts_std）—— 算子档案；口径的唯一来源
+
+id: TS_STD
+
+name: ts_std
+
+name_zh: 滚动标准差
+
+category: statistics
+
+signature: ts_std(x, d, ddof=0) -> Series
+
+definition: 过去 d 个交易日（含当日）的标准差
+
+params:
+  d: 正整数
+  ddof: 自由度，默认 0（总体标准差）
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则结果缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_std(returns, 20) * sqrt(252)
+
+impl_backend: pandas groupby.rolling.std
+
+tests: tests/test_time_ops.py
+
+reference_impl: 按股票逐窗 numpy.std 手算
+
+notes:
+  - 默认 ddof=0：与本地验证器口径一致；ddof=1 需显式传入并写入 run manifest。
+  - stddev 是同一实现的别名，仅在分组、窗口与自由度相同后成立。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

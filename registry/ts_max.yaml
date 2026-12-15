@@ -1,0 +1,49 @@
+# 滚动最大值（ts_max）—— 算子档案；口径的唯一来源
+
+id: TS_MAX
+
+name: ts_max
+
+name_zh: 滚动最大值
+
+category: time_series
+
+signature: ts_max(x, d) -> Series
+
+definition: 过去 d 个交易日（含当日）的最大值
+
+params:
+  d: 正整数
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则结果缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_max(returns, 20)
+
+impl_backend: pandas groupby.rolling.max
+
+tests: tests/test_time_ops.py
+
+reference_impl: 按股票逐窗 numpy.max 手算
+
+notes:
+  - 易与逐元素 max 混淆：ts_max 是窗口统计，max(x, y) 是两列逐行比较。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

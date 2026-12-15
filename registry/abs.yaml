@@ -1,0 +1,48 @@
+# 绝对值（abs）—— 算子档案；口径的唯一来源
+
+id: MATH_ABS
+
+name: abs
+
+name_zh: 绝对值
+
+category: math
+
+signature: abs(x) -> Series
+
+definition: 逐元素取绝对值 |x|
+
+params:
+
+grouping: 不分，逐元素
+
+missing_policy: 缺失传播
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: abs(returns)
+
+impl_backend: pandas.Series.abs
+
+tests: tests/test_math_ops.py
+
+reference_impl: numpy.abs
+
+notes:
+  - 分母近零的保护要用 max 显式写，不能靠 abs 统一取绝对值掩盖符号。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

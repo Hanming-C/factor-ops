@@ -1,0 +1,49 @@
+# 逐元素取大（max）—— 算子档案；口径的唯一来源
+
+id: MATH_MAX
+
+name: max
+
+name_zh: 逐元素取大
+
+category: math
+
+signature: max(x, y) -> Series
+
+definition: 逐元素取较大值，y 可为常数
+
+params:
+
+grouping: 不分，逐元素
+
+missing_policy: 任一侧缺失则缺失；常数不填补缺失
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+  - 另一序列或常数
+
+outputs:
+  - float64 Series
+
+example: max(ts_mean(turn, 60), 1e-8)
+
+impl_backend: numpy.maximum
+
+tests: tests/test_math_ops.py
+
+reference_impl: numpy.maximum
+
+notes:
+  - 分母保护的标准写法：max(分母, 1e-8)，保留原符号。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

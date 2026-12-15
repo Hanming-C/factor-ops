@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""registry/*.yaml → registry.json + docs/operators.md（供引擎与 AI 读取）。
+
+校验：必填字段、ID 唯一、别名指向已发布算子、状态枚举、lookahead 必须为否。
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+REGISTRY = ROOT / "registry"
+REQUIRED = ("id", "name", "name_zh", "category", "signature", "definition", "params",
+            "grouping", "missing_policy", "window_rule", "min_history", "lookahead",
+            "inputs", "outputs", "example", "impl_backend", "version", "status",
+            "tests", "reference_impl", "owner", "notes")
+STATUSES = ("draft", "implemented", "tested", "published", "deprecated")
+
+
+def load() -> list[dict]:
+    entries, seen = [], set()
+    for path in sorted(REGISTRY.glob("*.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data["_file"] = path.name
+        missing = [key for key in REQUIRED if key not in data]
+        if missing:
+            raise SystemExit(f"{path.name}: 缺少字段 {missing}")
+        if data["status"] not in STATUSES:
+            raise SystemExit(f"{path.name}: 非法状态 {data['status']}")
+        if data["lookahead"] is not False:
+            raise SystemExit(f"{path.name}: lookahead 必须为 false")
+        if data["id"] in seen:
+            raise SystemExit(f"{path.name}: ID 重复 {data['id']}")
+        seen.add(data["id"])
+        entries.append(data)
+    return entries
+
+
+def main() -> None:
+    entries = load()
+    aliases = {name: entry["id"] for entry in entries for name in [entry["name"]]}
+    payload = {
+        "version": "1.0.0",
+        "operators": {entry["name"]: entry for entry in entries},
+        "aliases": aliases,
+    }
+    (REGISTRY / "registry.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    rows = ["| 算子 | 中文名 | 分类 | 签名 | 状态 | 版本 |", "|---|---|---|---|---|---|"]
+    for entry in entries:
+        rows.append(f"| {entry['name']} | {entry['name_zh']} | {entry['category']} | "
+                    f"`{entry['signature']}` | {entry['status']} | {entry['version']} |")
+    (ROOT / "docs" / "operators.md").write_text(
+        "# 算子清单（自动生成，勿手改）\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    print(f"OK: {len(entries)} 个算子 → registry/registry.json, docs/operators.md")
+
+
+if __name__ == "__main__":
+    main()

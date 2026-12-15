@@ -1,0 +1,52 @@
+# 时间滞后（delay）—— 算子档案；口径的唯一来源
+
+id: TS_DELAY
+
+name: delay
+
+name_zh: 时间滞后
+
+category: time_series
+
+signature: delay(x, d) -> Series
+
+expression_form: delay(x, d)
+
+definition: 按单只股票、按交易日定位到第 t-d 行的值：y_t = x_{t-d}
+
+params:
+  d: 非负整数，默认 1
+
+grouping: 按 code 分组，按 date 升序；禁止跨股票取值
+
+missing_policy: 目标位置缺失则结果缺失；不跳到上一个非空日
+
+window_rule: 单点滞后，只检查目标位置
+
+min_history: d + 1 行
+
+lookahead: False
+
+inputs:
+  - 任意数值字段或表达式
+
+outputs:
+  - float64 Series，与输入面板行序对齐
+
+example: delay(close, 21)
+
+impl_backend: pandas.Series.groupby.shift
+
+tests: tests/test_delay.py
+
+reference_impl: 按股票逐窗循环手算（设计文档第 6 页样本表）
+
+notes:
+  - 停牌日保留空行再滞后：A 停牌当天缺失，次日 delay 取到缺失，不能跳到停牌前的值。
+  - 负数步长一律拒绝（E_BAD_PARAM），不做 forward shift。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

@@ -1,0 +1,49 @@
+# 滚动均值（ts_mean）—— 算子档案；口径的唯一来源
+
+id: TS_MEAN
+
+name: ts_mean
+
+name_zh: 滚动均值
+
+category: time_series
+
+signature: ts_mean(x, d) -> Series
+
+definition: 过去 d 个交易日（含当日）的算术均值
+
+params:
+  d: 正整数
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则结果缺失；不插值、不缩窗
+
+window_rule: 满窗口（min_periods = d）
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_mean(turn, 20)
+
+impl_backend: pandas groupby.rolling.mean
+
+tests: tests/test_time_ops.py
+
+reference_impl: 按股票逐窗 numpy.mean 手算
+
+notes:
+  - 窗口含当日；不足满窗口返回缺失。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

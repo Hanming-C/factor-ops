@@ -1,0 +1,48 @@
+# 平方根（sqrt）—— 算子档案；口径的唯一来源
+
+id: MATH_SQRT
+
+name: sqrt
+
+name_zh: 平方根
+
+category: math
+
+signature: sqrt(x) -> Series
+
+definition: 逐元素平方根，仅对 x>=0 定义
+
+params:
+
+grouping: 不分，逐元素
+
+missing_policy: 负数返回缺失；缺失传播
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: sqrt(252)
+
+impl_backend: numpy.sqrt
+
+tests: tests/test_math_ops.py
+
+reference_impl: numpy.sqrt
+
+notes:
+  - 年化 exponent 用 sqrt(252) 表达，不硬编码常数。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested
