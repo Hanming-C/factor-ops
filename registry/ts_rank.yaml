@@ -1,0 +1,49 @@
+# 时序分位（ts_rank）—— 算子档案；口径的唯一来源
+
+id: TS_RANK
+
+name: ts_rank
+
+name_zh: 时序分位
+
+category: time_series
+
+signature: ts_rank(x, d) -> Series
+
+definition: 当日值在过去 d 个交易日（含当日）中的百分位，0–1
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series，0–1
+
+example: ts_rank(volume, 60)
+
+impl_backend: pandas groupby.rolling.rank(pct=True)
+
+tests: tests/test_new_ops.py
+
+reference_impl: 手算窗口内百分位
+
+notes:
+  - 与 rank 严格区分：ts_rank 是时序分位（同一只股票的过去），rank 是截面分位（同一天的横截面）。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

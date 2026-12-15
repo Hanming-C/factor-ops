@@ -42,6 +42,12 @@ def maximum(ctx: Context, x, y) -> pd.Series:
         return pd.Series(np.maximum(left.to_numpy(dtype="float64"), np.asarray(right, dtype="float64")), index=left.index)
 
 
+def sign(ctx: Context, x) -> pd.Series:
+    """符号函数：>-0 取 1、<0 取 -1、=0 取 0；缺失传播。"""
+    values = _as_series(ctx, x)
+    return np.sign(values)
+
+
 def minimum(ctx: Context, x, y) -> pd.Series:
     left = _as_series(ctx, x)
     right = _as_series(ctx, y) if not np.isscalar(y) else y

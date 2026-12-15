@@ -84,7 +84,16 @@ def ts_median(ctx: Context, x, d: int) -> pd.Series:
     return align(_roll(work, values, _window(d), "median"), ctx.panel)
 
 
+def ts_count(ctx: Context, x, d: int) -> pd.Series:
+    """窗口内非缺失观测个数（事件型因子用它数「出现几次」，如分红次数）。"""
+    work, values = _ordered(ctx, x)
+    window = _window(d)
+    counted = _roll(work, values.notna().astype("float64"), window, "sum")
+    return align(counted, ctx.panel)
+
+
 REGISTRY = {
+    "ts_count": ts_count,
     "resid_std": resid_std,
     "correlation": correlation,
     "ols_slope": ols_slope,

@@ -1,5 +1,15 @@
 # 变更记录
 
+## 0.3.0 — 三期：分组/截面/时序补齐 + PIT 财务接入
+
+新增 9 个算子（登记 24 个）：`avg` `ts_rank` `ts_count` `sign` `winsorize` `industry_mean` `industry_median` `neutralize` `group_rank`。
+
+- 分组算子按 (date, group) 双维分组；分组字段缺失返回缺失，**不并入「其它」组**
+- 新增 `attach_pit_financials`（只按 ann_date 做 as-of 合并，公告日前一律缺失，专门有测试锁前视偏差）
+  与 `attach_industry`；字段契约扩到 27 个（含财务/分析师/持仓/行业字段及阻断条件）
+- 阻断诊断从「不知道缺什么」变成可分类：25 条只差数据、7 条属模型流程、3 条定义不全、1 条窗口未绑定
+- 表达式路径支持分类字段作为分组键（`industry` 不强制转数值）；测试 31 → **46**；覆盖率维持 21（数据未到，算子已就绪）
+
 ## 0.2.0 — 二期：回归与截面算子
 
 新增 7 个算子（登记表 15 个）：`ols_slope` `ols_resid` `resid_std` `correlation` `ts_median` `rank` `zscore`。

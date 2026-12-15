@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "factor-ops"
-version = "0.2.0"
+version = "0.3.0"
 description = "A 股因子算子库：可执行、可检验、可被 AI 调用的因子计算口径"
 readme = "README.md"
 requires-python = ">=3.10"

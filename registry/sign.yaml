@@ -1,0 +1,48 @@
+# 符号函数（sign）—— 算子档案；口径的唯一来源
+
+id: MATH_SIGN
+
+name: sign
+
+name_zh: 符号函数
+
+category: math
+
+signature: sign(x) -> Series
+
+definition: x>0 取 1、x<0 取 −1、x=0 取 0；缺失传播
+
+params:
+
+grouping: 逐元素
+
+missing_policy: 缺失传播
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series（-1/0/1）
+
+example: sign(np_yoy)
+
+impl_backend: numpy.sign
+
+tests: tests/test_new_ops.py
+
+reference_impl: numpy.sign
+
+notes:
+  - 不要把 sign 当成方向判定：因子方向由验证器定，算子只做数学。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

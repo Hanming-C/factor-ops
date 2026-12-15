@@ -38,4 +38,17 @@ def zscore(ctx: Context, x) -> pd.Series:
     return align(standardized.where(count >= 2), ctx.panel)
 
 
-REGISTRY = {"rank": rank, "zscore": zscore}
+def winsorize(ctx: Context, x, lower: float = 0.01, upper: float = 0.99) -> pd.Series:
+    """截面去极值：按当日横截面的 lower/upper 分位截断（默认 1%/99%）。
+
+    分位法固定为 pandas 的 linear；不隐式做中性化或标准化。
+    """
+    values = _by_date(ctx, x)
+    grouped = values.groupby(ctx.panel["date"])
+    low = grouped.transform(lambda column: column.quantile(lower))
+    high = grouped.transform(lambda column: column.quantile(upper))
+    clipped = values.clip(lower=low, upper=high)
+    return align(clipped, ctx.panel)
+
+
+REGISTRY = {"rank": rank, "zscore": zscore, "winsorize": winsorize}

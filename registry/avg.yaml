@@ -1,0 +1,49 @@
+# 期初期末均值（avg）—— 算子档案；口径的唯一来源
+
+id: TS_AVG
+
+name: avg
+
+name_zh: 期初期末均值
+
+category: time_series
+
+signature: avg(x, n) -> Series
+
+definition: (x_t + x_{t-n+1}) / 2；财务因子用它做「期初与期末平均」
+
+params:
+  n: 窗口跨度，默认 2（即当期与上一期）
+
+grouping: 按 code 分组；财务口径下 1 期 = 1 个报告期
+
+missing_policy: 任一端缺失则缺失
+
+window_rule: 两端都需存在
+
+min_history: n 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: np_ttm / avg(equity, 2)
+
+impl_backend: shift 后取两端均值
+
+tests: tests/test_new_ops.py
+
+reference_impl: 手算两端均值
+
+notes:
+  - 只取两端、不做全窗平均——这是「平均总资产/净资产」的通行口径，别和 ts_mean 混用。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

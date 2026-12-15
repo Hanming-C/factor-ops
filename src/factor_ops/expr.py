@@ -11,7 +11,7 @@ from dataclasses import dataclass, field as dc_field
 import numpy as np
 import pandas as pd
 
-from . import cross_ops, math_ops, stats_ops, time_ops
+from . import cross_ops, group_ops, math_ops, stats_ops, time_ops
 from .fields import known
 from .panel import Context, ContractError
 
@@ -34,6 +34,15 @@ FUNCTIONS = {
     "correlation": stats_ops.correlation,
     "ts_median": stats_ops.ts_median,
     "resid_std": stats_ops.resid_std,
+    "ts_count": stats_ops.ts_count,
+    "avg": time_ops.avg,
+    "ts_rank": time_ops.ts_rank,
+    "sign": math_ops.sign,
+    "winsorize": cross_ops.winsorize,
+    "industry_mean": group_ops.industry_mean,
+    "industry_median": group_ops.industry_median,
+    "neutralize": group_ops.neutralize,
+    "group_rank": group_ops.group_rank,
     "rank": cross_ops.rank,
     "zscore": cross_ops.zscore,
 }
@@ -41,6 +50,7 @@ FUNCTIONS = {
 ROLLING_WINDOW_INDEX = {
     "ts_mean": 1, "ts_std": 1, "stddev": 1, "ts_max": 1, "ts_min": 1, "ts_sum": 1,
     "ts_median": 1, "ols_slope": 2, "ols_resid": 2, "correlation": 2, "resid_std": 2,
+    "ts_count": 1, "avg": 1, "ts_rank": 1,
 }
 ROLLING_FUNCTIONS = tuple(ROLLING_WINDOW_INDEX)
 
@@ -131,7 +141,11 @@ def _eval(node, ctx: Context):
     if isinstance(node, ast.Name):
         if not known(node.id):
             raise ExprError("E_UNKNOWN_FIELD", "字段未登记：" + node.id)
-        return ctx.series(node.id)
+        raw = ctx.raw(node.id)
+        # 分类字段（如 industry）原样返回给分组算子，不强行转数值
+        if pd.api.types.is_numeric_dtype(raw):
+            return pd.to_numeric(raw, errors="coerce").astype("float64")
+        return raw
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
         value = _eval(node.operand, ctx)
         return -value if np.isscalar(value) else (-value if isinstance(value, pd.Series) else -float(value))

@@ -59,14 +59,25 @@ class Context:
 
     def series(self, name: str) -> pd.Series:
         if name in self._fields:
-            return self._fields[name].reindex(self.panel.index).astype("float64")
+            values = self._fields[name].reindex(self.panel.index)
+            return pd.to_numeric(values, errors="coerce").astype("float64")
         require(self.panel, [name])
         return pd.to_numeric(self.panel[name], errors="coerce").astype("float64")
+
+    def raw(self, name: str) -> pd.Series:
+        """原样取列（分类字段如 industry 不能转数值）。"""
+        if name in self._fields:
+            return self._fields[name].reindex(self.panel.index)
+        require(self.panel, [name])
+        return self.panel[name]
 
     def sorted_frame(self, columns=()) -> pd.DataFrame:
         return frame(self.panel, columns)
 
     def with_field(self, name: str, values: pd.Series) -> "Context":
         derived = dict(self._fields)
-        derived[name] = values.reindex(self.panel.index).astype("float64")
+        aligned = values.reindex(self.panel.index)
+        if pd.api.types.is_numeric_dtype(aligned):
+            aligned = aligned.astype("float64")
+        derived[name] = aligned
         return Context(self.panel, derived)

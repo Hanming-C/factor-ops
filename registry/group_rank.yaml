@@ -1,0 +1,50 @@
+# 组内排名（group_rank）—— 算子档案；口径的唯一来源
+
+id: GROUP_RANK
+
+name: group_rank
+
+name_zh: 组内排名
+
+category: group
+
+signature: group_rank(x, group="industry") -> Series
+
+definition: 同一交易日、同一分组内的百分位排名（0–1）
+
+params:
+  group: 分组字段名，默认 industry
+
+grouping: 按 (date, group) 双维分组
+
+missing_policy: 缺失不参与排名，结果仍缺失
+
+window_rule: 当日截面
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+  - 分组字段
+
+outputs:
+  - float64 Series，0–1
+
+example: group_rank(rev_yoy, industry)
+
+impl_backend: groupby([date, group]).rank(pct=True)
+
+tests: tests/test_group_ops.py
+
+reference_impl: 手算组内百分位
+
+notes:
+  - 与 rank（全市场截面）、ts_rank（时序）三者互不相同，选错不报错但结论全变。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

@@ -77,6 +77,24 @@ def ts_sum(ctx: Context, x, d: int) -> pd.Series:
     return align(_roll(work, values, _window(d), "sum"), ctx.panel)
 
 
+def avg(ctx: Context, x, n: int = 2) -> pd.Series:
+    """期初期末均值：(x_t + x_{t-n+1}) / 2；财务类因子用它做「期初与期末平均」。"""
+    work, values = _ordered(ctx, x)
+    window = _window(n)
+    paired = values.groupby(work["code"], sort=False).shift(window - 1)
+    return align((values + paired) / 2.0, ctx.panel)
+
+
+def ts_rank(ctx: Context, x, d: int) -> pd.Series:
+    """时序分位：当日值在过去 d 个交易日中的百分位（0–1，含当日）。"""
+    work, values = _ordered(ctx, x)
+    window = _window(d)
+    grouped = values.groupby(work["code"], sort=False)
+    ranked = grouped.rolling(window, min_periods=window).rank(pct=True)
+    ranked.index = ranked.index.droplevel(0)
+    return align(ranked.reindex(work.index), ctx.panel)
+
+
 # 表达式名 → 实现；stddev 与 ts_std 同口径后才允许做别名
 REGISTRY = {
     "delay": delay,
@@ -87,4 +105,6 @@ REGISTRY = {
     "ts_max": ts_max,
     "ts_min": ts_min,
     "ts_sum": ts_sum,
+    "avg": avg,
+    "ts_rank": ts_rank,
 }

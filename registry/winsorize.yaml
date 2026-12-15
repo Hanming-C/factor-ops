@@ -1,0 +1,50 @@
+# 截面去极值（winsorize）—— 算子档案；口径的唯一来源
+
+id: CROSS_WINSORIZE
+
+name: winsorize
+
+name_zh: 截面去极值
+
+category: cross_section
+
+signature: winsorize(x, lower=0.01, upper=0.99) -> Series
+
+definition: 按当日横截面的 lower/upper 分位截断
+
+params:
+  lower: 下分位，默认 0.01
+  upper: 上分位，默认 0.99
+
+grouping: 按 date 分组（截面）
+
+missing_policy: 缺失不参与分位计算，结果仍缺失
+
+window_rule: 当日截面
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: winsorize(ts_mean(abs(returns) / amount, 20))
+
+impl_backend: groupby.transform + clip
+
+tests: tests/test_new_ops.py
+
+reference_impl: 手算分位截断值
+
+notes:
+  - 分位法固定为 pandas linear；不隐式中性化、不隐式标准化，截断比例必须显式写进表达式与 manifest。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

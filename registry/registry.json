@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "operators": {
     "abs": {
       "id": "MATH_ABS",
@@ -31,6 +31,39 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "abs.yaml"
+    },
+    "avg": {
+      "id": "TS_AVG",
+      "name": "avg",
+      "name_zh": "期初期末均值",
+      "category": "time_series",
+      "signature": "avg(x, n) -> Series",
+      "definition": "(x_t + x_{t-n+1}) / 2；财务因子用它做「期初与期末平均」",
+      "params": {
+        "n": "窗口跨度，默认 2（即当期与上一期）"
+      },
+      "grouping": "按 code 分组；财务口径下 1 期 = 1 个报告期",
+      "missing_policy": "任一端缺失则缺失",
+      "window_rule": "两端都需存在",
+      "min_history": "n 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "np_ttm / avg(equity, 2)",
+      "impl_backend": "shift 后取两端均值",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算两端均值",
+      "notes": [
+        "只取两端、不做全窗平均——这是「平均总资产/净资产」的通行口径，别和 ts_mean 混用。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "avg.yaml"
     },
     "correlation": {
       "id": "STATS_CORRELATION",
@@ -100,6 +133,109 @@
       "status": "tested",
       "_file": "delay.yaml"
     },
+    "group_rank": {
+      "id": "GROUP_RANK",
+      "name": "group_rank",
+      "name_zh": "组内排名",
+      "category": "group",
+      "signature": "group_rank(x, group=\"industry\") -> Series",
+      "definition": "同一交易日、同一分组内的百分位排名（0–1）",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "缺失不参与排名，结果仍缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "group_rank(rev_yoy, industry)",
+      "impl_backend": "groupby([date, group]).rank(pct=True)",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算组内百分位",
+      "notes": [
+        "与 rank（全市场截面）、ts_rank（时序）三者互不相同，选错不报错但结论全变。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "group_rank.yaml"
+    },
+    "industry_mean": {
+      "id": "GROUP_MEAN",
+      "name": "industry_mean",
+      "name_zh": "行业均值",
+      "category": "group",
+      "signature": "industry_mean(x, group=\"industry\") -> Series",
+      "definition": "同一交易日、同一分组内的均值",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "分组字段缺失的行返回缺失，不并入「其它」组",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "mom_12_1 - industry_mean(mom_12_1, industry)",
+      "impl_backend": "groupby([date, group]).transform",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算组内均值",
+      "notes": [
+        "分组字段必须由 attach_industry 挂载并注明分类标准（申万一级/二级等）。",
+        "把缺失分组并入他组，会让不同行业的基准混在一起，属静默错误。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "industry_mean.yaml"
+    },
+    "industry_median": {
+      "id": "GROUP_MEDIAN",
+      "name": "industry_median",
+      "name_zh": "行业中位数",
+      "category": "group",
+      "signature": "industry_median(x, group=\"industry\") -> Series",
+      "definition": "同一交易日、同一分组内的中位数",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "分组缺失返回缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "(cfo_ttm + rd_ttm) / ta - industry_median((cfo_ttm + rd_ttm) / ta, peers=25)",
+      "impl_backend": "groupby([date, group]).transform(\"median\")",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算组内中位数",
+      "notes": [
+        "字典里的 peers=25 是「同类近邻」口径，本算子只做严格同组；近邻口径需先定义相似度，不在此隐式实现。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "industry_median.yaml"
+    },
     "log": {
       "id": "MATH_LOG",
       "name": "log",
@@ -162,6 +298,40 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "max.yaml"
+    },
+    "neutralize": {
+      "id": "GROUP_NEUTRALIZE",
+      "name": "neutralize",
+      "name_zh": "分组中性化",
+      "category": "group",
+      "signature": "neutralize(x, group=\"industry\") -> Series",
+      "definition": "x 减去同日同组均值（行业中性化的去均值一步）",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "分组缺失返回缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "neutralize(rank(bp), industry)",
+      "impl_backend": "x - industry_mean(x, group)",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算去均值",
+      "notes": [
+        "只去均值，不做回归式中性化（未对市值等连续暴露做正交化）；需要时另用 ols_resid。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "neutralize.yaml"
     },
     "ols_resid": {
       "id": "STATS_OLS_RESID",
@@ -302,6 +472,37 @@
       "status": "tested",
       "_file": "resid_std.yaml"
     },
+    "sign": {
+      "id": "MATH_SIGN",
+      "name": "sign",
+      "name_zh": "符号函数",
+      "category": "math",
+      "signature": "sign(x) -> Series",
+      "definition": "x>0 取 1、x<0 取 −1、x=0 取 0；缺失传播",
+      "params": null,
+      "grouping": "逐元素",
+      "missing_policy": "缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series（-1/0/1）"
+      ],
+      "example": "sign(np_yoy)",
+      "impl_backend": "numpy.sign",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "numpy.sign",
+      "notes": [
+        "不要把 sign 当成方向判定：因子方向由验证器定，算子只做数学。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "sign.yaml"
+    },
     "sqrt": {
       "id": "MATH_SQRT",
       "name": "sqrt",
@@ -332,6 +533,39 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "sqrt.yaml"
+    },
+    "ts_count": {
+      "id": "TS_COUNT",
+      "name": "ts_count",
+      "name_zh": "窗口内有效观测数",
+      "category": "statistics",
+      "signature": "ts_count(x, d) -> Series",
+      "definition": "过去 d 个交易日内非缺失观测的个数（事件型因子数「出现几次」）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "计数本身不出缺失；窗口内没有任何观测即 0",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series（整数计数）"
+      ],
+      "example": "ts_count(dividend, 756)",
+      "impl_backend": "groupby.rolling.sum（对非缺失指示求和）",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算非缺失个数",
+      "notes": [
+        "字典里的 count(x, 3y) 换算成交易日约 756。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_count.yaml"
     },
     "ts_max": {
       "id": "TS_MAX",
@@ -432,6 +666,39 @@
       "status": "tested",
       "_file": "ts_median.yaml"
     },
+    "ts_rank": {
+      "id": "TS_RANK",
+      "name": "ts_rank",
+      "name_zh": "时序分位",
+      "category": "time_series",
+      "signature": "ts_rank(x, d) -> Series",
+      "definition": "当日值在过去 d 个交易日（含当日）中的百分位，0–1",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "ts_rank(volume, 60)",
+      "impl_backend": "pandas groupby.rolling.rank(pct=True)",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算窗口内百分位",
+      "notes": [
+        "与 rank 严格区分：ts_rank 是时序分位（同一只股票的过去），rank 是截面分位（同一天的横截面）。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_rank.yaml"
+    },
     "ts_std": {
       "id": "TS_STD",
       "name": "ts_std",
@@ -467,6 +734,40 @@
       "status": "tested",
       "_file": "ts_std.yaml"
     },
+    "winsorize": {
+      "id": "CROSS_WINSORIZE",
+      "name": "winsorize",
+      "name_zh": "截面去极值",
+      "category": "cross_section",
+      "signature": "winsorize(x, lower=0.01, upper=0.99) -> Series",
+      "definition": "按当日横截面的 lower/upper 分位截断",
+      "params": {
+        "lower": "下分位，默认 0.01",
+        "upper": "上分位，默认 0.99"
+      },
+      "grouping": "按 date 分组（截面）",
+      "missing_policy": "缺失不参与分位计算，结果仍缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "winsorize(ts_mean(abs(returns) / amount, 20))",
+      "impl_backend": "groupby.transform + clip",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算分位截断值",
+      "notes": [
+        "分位法固定为 pandas linear；不隐式中性化、不隐式标准化，截断比例必须显式写进表达式与 manifest。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "winsorize.yaml"
+    },
     "zscore": {
       "id": "CROSS_ZSCORE",
       "name": "zscore",
@@ -501,19 +802,28 @@
   },
   "aliases": {
     "abs": "MATH_ABS",
+    "avg": "TS_AVG",
     "correlation": "STATS_CORRELATION",
     "delay": "TS_DELAY",
+    "group_rank": "GROUP_RANK",
+    "industry_mean": "GROUP_MEAN",
+    "industry_median": "GROUP_MEDIAN",
     "log": "MATH_LOG",
     "max": "MATH_MAX",
+    "neutralize": "GROUP_NEUTRALIZE",
     "ols_resid": "STATS_OLS_RESID",
     "ols_slope": "STATS_OLS_SLOPE",
     "rank": "CROSS_RANK",
     "resid_std": "STATS_RESID_STD",
+    "sign": "MATH_SIGN",
     "sqrt": "MATH_SQRT",
+    "ts_count": "TS_COUNT",
     "ts_max": "TS_MAX",
     "ts_mean": "TS_MEAN",
     "ts_median": "TS_MEDIAN",
+    "ts_rank": "TS_RANK",
     "ts_std": "TS_STD",
+    "winsorize": "CROSS_WINSORIZE",
     "zscore": "CROSS_ZSCORE"
   }
 }

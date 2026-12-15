@@ -1,0 +1,49 @@
+# 窗口内有效观测数（ts_count）—— 算子档案；口径的唯一来源
+
+id: TS_COUNT
+
+name: ts_count
+
+name_zh: 窗口内有效观测数
+
+category: statistics
+
+signature: ts_count(x, d) -> Series
+
+definition: 过去 d 个交易日内非缺失观测的个数（事件型因子数「出现几次」）
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 计数本身不出缺失；窗口内没有任何观测即 0
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series（整数计数）
+
+example: ts_count(dividend, 756)
+
+impl_backend: groupby.rolling.sum（对非缺失指示求和）
+
+tests: tests/test_new_ops.py
+
+reference_impl: 手算非缺失个数
+
+notes:
+  - 字典里的 count(x, 3y) 换算成交易日约 756。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

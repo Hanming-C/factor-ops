@@ -1,0 +1,50 @@
+# 行业中位数（industry_median）—— 算子档案；口径的唯一来源
+
+id: GROUP_MEDIAN
+
+name: industry_median
+
+name_zh: 行业中位数
+
+category: group
+
+signature: industry_median(x, group="industry") -> Series
+
+definition: 同一交易日、同一分组内的中位数
+
+params:
+  group: 分组字段名，默认 industry
+
+grouping: 按 (date, group) 双维分组
+
+missing_policy: 分组缺失返回缺失
+
+window_rule: 当日截面
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+  - 分组字段
+
+outputs:
+  - float64 Series
+
+example: (cfo_ttm + rd_ttm) / ta - industry_median((cfo_ttm + rd_ttm) / ta, peers=25)
+
+impl_backend: groupby([date, group]).transform("median")
+
+tests: tests/test_group_ops.py
+
+reference_impl: 手算组内中位数
+
+notes:
+  - 字典里的 peers=25 是「同类近邻」口径，本算子只做严格同组；近邻口径需先定义相似度，不在此隐式实现。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

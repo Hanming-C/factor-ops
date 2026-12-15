@@ -1,0 +1,51 @@
+# 行业均值（industry_mean）—— 算子档案；口径的唯一来源
+
+id: GROUP_MEAN
+
+name: industry_mean
+
+name_zh: 行业均值
+
+category: group
+
+signature: industry_mean(x, group="industry") -> Series
+
+definition: 同一交易日、同一分组内的均值
+
+params:
+  group: 分组字段名，默认 industry
+
+grouping: 按 (date, group) 双维分组
+
+missing_policy: 分组字段缺失的行返回缺失，不并入「其它」组
+
+window_rule: 当日截面
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+  - 分组字段
+
+outputs:
+  - float64 Series
+
+example: mom_12_1 - industry_mean(mom_12_1, industry)
+
+impl_backend: groupby([date, group]).transform
+
+tests: tests/test_group_ops.py
+
+reference_impl: 手算组内均值
+
+notes:
+  - 分组字段必须由 attach_industry 挂载并注明分类标准（申万一级/二级等）。
+  - 把缺失分组并入他组，会让不同行业的基准混在一起，属静默错误。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

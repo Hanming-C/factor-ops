@@ -1,0 +1,50 @@
+# 分组中性化（neutralize）—— 算子档案；口径的唯一来源
+
+id: GROUP_NEUTRALIZE
+
+name: neutralize
+
+name_zh: 分组中性化
+
+category: group
+
+signature: neutralize(x, group="industry") -> Series
+
+definition: x 减去同日同组均值（行业中性化的去均值一步）
+
+params:
+  group: 分组字段名，默认 industry
+
+grouping: 按 (date, group) 双维分组
+
+missing_policy: 分组缺失返回缺失
+
+window_rule: 当日截面
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+  - 分组字段
+
+outputs:
+  - float64 Series
+
+example: neutralize(rank(bp), industry)
+
+impl_backend: x - industry_mean(x, group)
+
+tests: tests/test_group_ops.py
+
+reference_impl: 手算去均值
+
+notes:
+  - 只去均值，不做回归式中性化（未对市值等连续暴露做正交化）；需要时另用 ols_resid。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested
