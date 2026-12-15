@@ -1,0 +1,51 @@
+# 滚动 OLS 斜率（ols_slope）—— 算子档案；口径的唯一来源
+
+id: STATS_OLS_SLOPE
+
+name: ols_slope
+
+name_zh: 滚动 OLS 斜率
+
+category: regression
+
+signature: ols_slope(y, x, d) -> Series
+
+definition: 按股票分组、窗口 d 内对 y 关于 x 做含截距的一元 OLS，取斜率 beta
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动；x、y 均为同一天的观测
+
+missing_policy: 窗口内任一缺失则结果缺失；var_x <= 0 时缺失（不猜 0）
+
+window_rule: 满窗口（min_periods = d）
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - y：被解释变量序列
+  - x：解释变量序列
+
+outputs:
+  - float64 Series（beta）
+
+example: ols_slope(returns, index_returns, 252)
+
+impl_backend: 矩法定式 E[xy]-E[x]E[y] / (E[x^2]-E[x]^2)
+
+tests: tests/test_stats_ops.py
+
+reference_impl: numpy.linalg.lstsq 逐窗对照
+
+notes:
+  - 不用 rolling.cov(other=整列)：那样会对齐错位、长度翻倍。
+  - 与 lstsq 逐点一致（相对误差 1e-9）；零方差窗口返回缺失而不是 0。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

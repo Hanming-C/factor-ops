@@ -11,7 +11,7 @@ from dataclasses import dataclass, field as dc_field
 import numpy as np
 import pandas as pd
 
-from . import math_ops, time_ops
+from . import cross_ops, math_ops, stats_ops, time_ops
 from .fields import known
 from .panel import Context, ContractError
 
@@ -29,8 +29,25 @@ FUNCTIONS = {
     "log": math_ops.log,
     "max": math_ops.maximum,
     "min": math_ops.minimum,
+    "ols_slope": stats_ops.ols_slope,
+    "ols_resid": stats_ops.ols_resid,
+    "correlation": stats_ops.correlation,
+    "ts_median": stats_ops.ts_median,
+    "resid_std": stats_ops.resid_std,
+    "rank": cross_ops.rank,
+    "zscore": cross_ops.zscore,
 }
-ROLLING_FUNCTIONS = ("ts_mean", "ts_std", "stddev", "ts_max", "ts_min", "ts_sum")
+# 滚动类算子，以及「窗口」在参数里的位置（ols_* / correlation 的窗口是第 3 个参数）
+ROLLING_WINDOW_INDEX = {
+    "ts_mean": 1, "ts_std": 1, "stddev": 1, "ts_max": 1, "ts_min": 1, "ts_sum": 1,
+    "ts_median": 1, "ols_slope": 2, "ols_resid": 2, "correlation": 2, "resid_std": 2,
+}
+ROLLING_FUNCTIONS = tuple(ROLLING_WINDOW_INDEX)
+
+
+def window_argument(name: str) -> int:
+    """返回算子的窗口参数下标；非滚动算子返回 -1。"""
+    return ROLLING_WINDOW_INDEX.get(name, -1)
 
 
 class ExprError(ValueError):

@@ -43,7 +43,7 @@ def main() -> None:
     entries = load()
     aliases = {name: entry["id"] for entry in entries for name in [entry["name"]]}
     payload = {
-        "version": "1.0.0",
+        "version": "2.0.0",
         "operators": {entry["name"]: entry for entry in entries},
         "aliases": aliases,
     }

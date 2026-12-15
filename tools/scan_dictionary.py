@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from factor_ops.expr import FUNCTIONS, ROLLING_FUNCTIONS, analyze, clean, evaluate  # noqa: E402
+from factor_ops.expr import FUNCTIONS, analyze, clean, evaluate, window_argument  # noqa: E402
 from factor_ops.fields import KNOWN_FIELDS  # noqa: E402
 from factor_ops.panel import ContractError  # noqa: E402
 
@@ -40,9 +40,13 @@ def _unbound_window(text: str) -> bool:
     except SyntaxError:
         return False
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and getattr(node.func, "id", None) in ROLLING_FUNCTIONS:
-            if len(node.args) < 2 or not isinstance(node.args[1], ast.Constant):
-                return True
+        if not isinstance(node, ast.Call):
+            continue
+        position = window_argument(getattr(node.func, "id", "") or "")
+        if position < 0:
+            continue
+        if len(node.args) <= position or not isinstance(node.args[position], ast.Constant):
+            return True
     return False
 
 

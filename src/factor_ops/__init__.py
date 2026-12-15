@@ -5,12 +5,12 @@
     ctx = load_panel("panel.parquet", benchmark="index.parquet")
     values = evaluate("ts_std(returns, 20) * sqrt(252)", ctx)
 """
-from . import data, expr, fields, math_ops, panel, time_ops
+from . import cross_ops, data, expr, fields, math_ops, panel, stats_ops, time_ops
 from .data import attach_index_returns, load_panel
 from .expr import ExprError, analyze, evaluate
 from .panel import Context, ContractError
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Context",
@@ -20,10 +20,12 @@ __all__ = [
     "attach_index_returns",
     "data",
     "evaluate",
+    "cross_ops",
     "expr",
     "fields",
     "load_panel",
     "math_ops",
     "panel",
+    "stats_ops",
     "time_ops",
 ]

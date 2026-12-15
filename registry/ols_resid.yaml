@@ -1,0 +1,53 @@
+# 滚动 OLS 残差（ols_resid）—— 算子档案；口径的唯一来源
+
+id: STATS_OLS_RESID
+
+name: ols_resid
+
+name_zh: 滚动 OLS 残差
+
+category: regression
+
+signature: ols_resid(y, x, d) -> Series
+
+definition: pointwise 口径：每个 t 用它自己那段窗口的拟合，取 t 点的残差 y_t - (alpha + beta*x_t)
+
+params:
+  d: 正整数窗口
+  mode: pointwise（默认，输出等长序列）
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则结果缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - y：被解释变量
+  - x：解释变量
+
+outputs:
+  - float64 Series（残差序列，与面板等长）
+
+example: stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)
+
+impl_backend: 矩法定 beta、alpha，再逐点作差
+
+tests: tests/test_stats_ops.py
+
+reference_impl: numpy.linalg.lstsq 逐窗对照 + 窗内残差恒等式 sqrt(var_y - beta^2 var_x)
+
+notes:
+  - 两种口径必须分清：pointwise（本实现，供 stddev(...) 再滚动）与 windowwise（每窗只出窗内残差标准差）。
+  - windowwise 可由 sqrt(ts_std(y,d)**2 - ols_slope(y,x,d)**2 * ts_std(x,d)**2) 表达，不需要专门算子，但必须显式写。
+  - 两者结果不同，不能默认等价。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

@@ -1,18 +1,18 @@
 # 覆盖率报告（自动生成，勿手改）
 
 - 字典因子总数：**87**
-- 首版可解析并跑通（RAN_OK）：**19**
+- 首版可解析并跑通（RAN_OK）：**21**
 - 静态可解析（SUPPORTED，未跑数）：**0**
-- 被阻断合计：**68**
+- 被阻断合计：**66**
 
 ## 状态分布
 
 | 状态 | 数量 | 含义 |
 |---|---|---|
 | EMPTY | 25 | 字典没有计算表达式 |
-| RAN_OK | 19 | 已用真实面板算出非空值 |
-| UNKNOWN_FIELD | 19 | 含未登记字段 |
-| MISSING_OP | 17 | 含未登记算子 |
+| RAN_OK | 21 | 已用真实面板算出非空值 |
+| UNKNOWN_FIELD | 21 | 含未登记字段 |
+| MISSING_OP | 13 | 含未登记算子 |
 | MODEL_OR_PROSE | 5 | 不是单因子表达式（赋值、说明文字、模型调用） |
 | FIELD_UNAVAILABLE | 2 | 字段已登记但数据源没有 |
 
@@ -26,15 +26,20 @@
 | stddev | 4 | 是 |
 | ts_std | 3 | 是 |
 | max | 3 | 是 |
+| ols_resid | 2 | 是 |
 | abs | 2 | 是 |
 | ts_sum | 2 | 是 |
 | ts_max | 1 | 是 |
+| ols_slope | 1 | 是 |
 | log | 1 | 是 |
+| zscore | 1 | 是 |
+| ts_median | 1 | 是 |
 
 ## 首版跑通的因子
 
 | 因子 | 表达式 | 非空率 |
 |---|---|---|
+| HM:IVOL_60_MKT | `stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)` | 0.9334 |
 | HM:AMPLITUDE_20 | `ts_mean((high - low) / delay(close, 1), 20)` | 0.9888 |
 | HM:MAXRET_20 | `ts_max(returns, 20)` | 0.9888 |
 | HM:TURNOVER_CHANGE | `ts_mean(turn, 20) / ts_mean(turn, 252) - 1` | 0.8537 |
@@ -42,6 +47,7 @@
 | HM:VOL_60 | `ts_std(returns, 60) * sqrt(252)` | 0.9664 |
 | HM:TURNOVER_20 | `ts_mean(turn, 20)` | 0.9822 |
 | HM:TURNOVER_VOL_60 | `ts_std(turn, 60) / max(ts_mean(turn, 60), 1e-8)` | 0.9600 |
+| HM:BETA_252 | `ols_slope(returns, index_returns, 252)` | 0.8590 |
 | HM:MOM_12_1 | `delay(close, 21) / delay(close, 252) - 1` | 0.8590 |
 | HM:REV_3M | `-(close / delay(close, 63) - 1)` | 0.9648 |
 | HM:AMIHUD_20 | `ts_mean(abs(returns) / amount, 20)` | 0.9888 |
@@ -59,8 +65,6 @@
 
 | 因子 | 状态 | 原因 |
 |---|---|---|
-| HM:IVOL_60_MKT | MISSING_OP | 未登记算子：ols_resid |
-| HM:BETA_252 | MISSING_OP | 未登记算子：ols_slope |
 | HM:SIZE_FLOAT | FIELD_UNAVAILABLE | 数据源缺字段：float_shares |
 | HM:综合量价因子（16个高频量价合成） | MODEL_OR_PROSE | 不是单因子表达式：E_SYNTAX: invalid syntax. Perhaps you forgot a comma? |
 | HM:固定日历增强成长因子 Growth_Cal_LHN | EMPTY | 字典未提供计算表达式 |
@@ -120,9 +124,9 @@
 | HM:EPS_REV_3M | UNKNOWN_FIELD | 未登记字段：eps_fy1 |
 | HM:ANALYST_UPDOWN_3M | UNKNOWN_FIELD | 未登记字段：n_cover, n_down, n_up |
 | HM:EST_DISPERSION | UNKNOWN_FIELD | 未登记字段：eps_est |
-| HM:TARGET_RETURN | MISSING_OP | 未登记算子：ts_median |
+| HM:TARGET_RETURN | UNKNOWN_FIELD | 未登记字段：target_price |
 | HM:INDUSTRY_MOM_12_1 | MISSING_OP | 未登记算子：industry_mean |
-| HM:IVOL_60 | MISSING_OP | 未登记算子：ols_resid |
+| HM:IVOL_60 | UNKNOWN_FIELD | 未登记字段：factor_returns |
 | HM:DIV_STABILITY | MODEL_OR_PROSE | 不是单因子表达式：E_SYNTAX: invalid decimal literal |
 | HM:FUND_HOLD_DELTA | UNKNOWN_FIELD | 未登记字段：free_float_cap, fund_hold_mv |
 | HM:PLEDGE_RATIO | UNKNOWN_FIELD | 未登记字段：held_shares, pledged_shares |

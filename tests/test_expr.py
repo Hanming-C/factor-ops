@@ -41,6 +41,24 @@ def test_function_names_are_not_counted_as_fields():
     assert info.functions == ["sqrt", "ts_std"]
 
 
+def test_regression_expressions_run():
+    """回归类算子接入表达式引擎：窗口在第 3 个参数，不能被误判成未绑定。"""
+    from factor_ops.expr import window_argument
+    assert window_argument("ols_slope") == 2
+    assert window_argument("ts_mean") == 1
+    assert window_argument("abs") == -1
+
+    panel = _panel(periods=60)
+    context = Context(panel)
+    returns = panel.sort_values(["code", "date"]).groupby("code")["close"].pct_change()
+    context = context.with_field("returns", returns.reindex(panel.index))
+    context = context.with_field("index_returns", returns.reindex(panel.index).fillna(0.0))
+    beta = evaluate("ols_slope(returns, index_returns, 20)", context)
+    ivol = evaluate("stddev(ols_resid(returns, index_returns, 20), 20) * sqrt(252)", context)
+    assert beta.notna().any() and ivol.notna().any()
+    assert ivol.dropna().ge(0).all()
+
+
 def test_comment_is_ignored():
     assert clean("delay(close, 21) / delay(close, 252) - 1  # 注释 ts_sum(x, 3)") == \
         "delay(close, 21) / delay(close, 252) - 1"

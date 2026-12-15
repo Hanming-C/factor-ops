@@ -41,6 +41,12 @@ CASES = {
     "SHADOW_RATIO_20": ("ts_mean((close - low) / max(high - low, 1e-8), 20)", 1e-9),
     "TURNOVER_20": ("ts_mean(turn, 20)", 1e-12),
     "AMIHUD_20": ("ts_mean(abs(returns) / amount, 20)", 1e-15),
+    "BETA_252": ("ols_slope(returns, index_returns, 252)", 1e-9),
+    "IVOL_60_MKT": ("resid_std(returns, index_returns, 60) * sqrt(252)", 1e-9),
+    "TURNOVER_CHANGE": ("ts_mean(turn, 20) / ts_mean(turn, 252) - 1", 1e-12),
+    "MOM_6_1": ("delay(close, 21) / delay(close, 126) - 1", 1e-6),
+    "KPLUS_20": ("ts_mean((2 * close - high - low) / delay(close, 1) - (open / delay(close, 1) - 1), 20)", 1e-9),
+    "PLUS_20": ("ts_mean((2 * close - high - low) / delay(close, 1), 20)", 1e-9),
 }
 
 
@@ -56,6 +62,7 @@ def compare(mine: pd.Series, truth: pd.Series, atol: float) -> dict:
         "violations": int((deviation > allowed).sum()),
         "violation_share": float((deviation > allowed).mean()) if len(deviation) else float("nan"),
         "spearman": float(mine[both].corr(truth[both], method="spearman")) if both.sum() > 2 else float("nan"),
+        "ratio_median": float((mine[both] / truth[both].replace(0, np.nan)).median()) if both.sum() else float("nan"),
     }
 
 
@@ -84,12 +91,15 @@ def main() -> None:
                 result = compare(merged["mine"], merged["value"], atol)
 
                 verdict, note = "PASS", ""
+                ratio = result["ratio_median"]
                 if result["violations"] == 0:
                     verdict = "PASS"
                 elif result["violation_share"] < 0.01 and result["max_rel"] < 0.05:
                     verdict, note = "PASS_WITH_OUTLIERS", "绝大多数点一致，少量边界行需核（窗口/停牌/近零分母）"
                 elif abs(result["spearman"] + 1) < 1e-6:
                     verdict, note = "INVERTED_RATIO", "真值与实现互为倒数比值：truth = 1/(1+mine) - 1"
+                elif abs(abs(ratio) - 1.0) < 0.05 and result["max_rel"] < 0.06:
+                    verdict, note = "DOF_MISMATCH", "整体差一个固定比例（约 %.4f），典型为 ddof=0/1 或年化系数差异" % ratio
                 elif 0.9 < (merged["mine"].dropna().std() / merged["value"].dropna().std()) < 1.1:
                     verdict, note = "SCALE_MISMATCH", "量级相近但数值不一致，需查 ddof / 复权 / 停牌"
                 else:
@@ -104,10 +114,10 @@ def main() -> None:
     lines = ["# 与既有真值逐点对照（自动生成，勿手改）", "",
              "判据：同日期同股票逐点比较，`|mine - truth| <= atol + 1e-6 * |truth|` 视为一致；",
              "同时比较缺失位置是否一致（缺失错位说明窗口或对齐有问题）。", "",
-             "| 因子 | 对照点数 | 最大相对偏差 | 缺失错位 | 不一致点数 | 不一致占比 | Spearman | 判定 | 说明 |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| 因子 | 对照点数 | 最大相对偏差 | 比值中位数 | 缺失错位 | 不一致点数 | 不一致占比 | Spearman | 判定 | 说明 |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for row in rows:
-        lines.append("| {factor} | {overlap} | {max_rel:.2e} | {missing_mismatch} | {violations} | "
+        lines.append("| {factor} | {overlap} | {max_rel:.2e} | {ratio_median:.4f} | {missing_mismatch} | {violations} | "
                      "{violation_share:.4%} | {spearman:.6f} | {verdict} | {note} |".format(**row))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")

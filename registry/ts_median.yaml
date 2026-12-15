@@ -1,0 +1,49 @@
+# 滚动中位数（ts_median）—— 算子档案；口径的唯一来源
+
+id: TS_MEDIAN
+
+name: ts_median
+
+name_zh: 滚动中位数
+
+category: statistics
+
+signature: ts_median(x, d) -> Series
+
+definition: 过去 d 个交易日（含当日）的中位数
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则结果缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_median(target_price, 20)
+
+impl_backend: pandas groupby.rolling.median
+
+tests: tests/test_stats_ops.py
+
+reference_impl: numpy.median 逐窗对照
+
+notes:
+  - 中位数对极端值稳健，但比均值慢；全量 50 万行耗时见基准。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

@@ -1,0 +1,49 @@
+# 滚动相关系数（correlation）—— 算子档案；口径的唯一来源
+
+id: STATS_CORRELATION
+
+name: correlation
+
+name_zh: 滚动相关系数
+
+category: statistics
+
+signature: correlation(x, y, d) -> Series
+
+definition: 窗口 d 内的 Pearson 相关系数（总体口径）
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 任一侧缺失则结果缺失；任一侧方差为 0 时缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - 两条数值序列
+
+outputs:
+  - float64 Series，取值 [-1, 1]
+
+example: correlation(close, volume, 20)
+
+impl_backend: cov / sqrt(var_x var_y)（矩法定式）
+
+tests: tests/test_stats_ops.py
+
+reference_impl: numpy.corrcoef 逐窗对照
+
+notes:
+  - 值域截断只做数值保护，不改变语义。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

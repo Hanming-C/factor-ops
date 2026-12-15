@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "operators": {
     "abs": {
       "id": "MATH_ABS",
@@ -31,6 +31,39 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "abs.yaml"
+    },
+    "correlation": {
+      "id": "STATS_CORRELATION",
+      "name": "correlation",
+      "name_zh": "滚动相关系数",
+      "category": "statistics",
+      "signature": "correlation(x, y, d) -> Series",
+      "definition": "窗口 d 内的 Pearson 相关系数（总体口径）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "任一侧缺失则结果缺失；任一侧方差为 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "两条数值序列"
+      ],
+      "outputs": [
+        "float64 Series，取值 [-1, 1]"
+      ],
+      "example": "correlation(close, volume, 20)",
+      "impl_backend": "cov / sqrt(var_x var_y)（矩法定式）",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.corrcoef 逐窗对照",
+      "notes": [
+        "值域截断只做数值保护，不改变语义。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "correlation.yaml"
     },
     "delay": {
       "id": "TS_DELAY",
@@ -130,6 +163,145 @@
       "status": "tested",
       "_file": "max.yaml"
     },
+    "ols_resid": {
+      "id": "STATS_OLS_RESID",
+      "name": "ols_resid",
+      "name_zh": "滚动 OLS 残差",
+      "category": "regression",
+      "signature": "ols_resid(y, x, d) -> Series",
+      "definition": "pointwise 口径：每个 t 用它自己那段窗口的拟合，取 t 点的残差 y_t - (alpha + beta*x_t)",
+      "params": {
+        "d": "正整数窗口",
+        "mode": "pointwise（默认，输出等长序列）"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "y：被解释变量",
+        "x：解释变量"
+      ],
+      "outputs": [
+        "float64 Series（残差序列，与面板等长）"
+      ],
+      "example": "stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)",
+      "impl_backend": "矩法定 beta、alpha，再逐点作差",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.linalg.lstsq 逐窗对照 + 窗内残差恒等式 sqrt(var_y - beta^2 var_x)",
+      "notes": [
+        "两种口径必须分清：pointwise（本实现，供 stddev(...) 再滚动）与 windowwise（每窗只出窗内残差标准差）。",
+        "windowwise 可由 sqrt(ts_std(y,d)**2 - ols_slope(y,x,d)**2 * ts_std(x,d)**2) 表达，不需要专门算子，但必须显式写。",
+        "两者结果不同，不能默认等价。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ols_resid.yaml"
+    },
+    "ols_slope": {
+      "id": "STATS_OLS_SLOPE",
+      "name": "ols_slope",
+      "name_zh": "滚动 OLS 斜率",
+      "category": "regression",
+      "signature": "ols_slope(y, x, d) -> Series",
+      "definition": "按股票分组、窗口 d 内对 y 关于 x 做含截距的一元 OLS，取斜率 beta",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动；x、y 均为同一天的观测",
+      "missing_policy": "窗口内任一缺失则结果缺失；var_x <= 0 时缺失（不猜 0）",
+      "window_rule": "满窗口（min_periods = d）",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "y：被解释变量序列",
+        "x：解释变量序列"
+      ],
+      "outputs": [
+        "float64 Series（beta）"
+      ],
+      "example": "ols_slope(returns, index_returns, 252)",
+      "impl_backend": "矩法定式 E[xy]-E[x]E[y] / (E[x^2]-E[x]^2)",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.linalg.lstsq 逐窗对照",
+      "notes": [
+        "不用 rolling.cov(other=整列)：那样会对齐错位、长度翻倍。",
+        "与 lstsq 逐点一致（相对误差 1e-9）；零方差窗口返回缺失而不是 0。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ols_slope.yaml"
+    },
+    "rank": {
+      "id": "CROSS_RANK",
+      "name": "rank",
+      "name_zh": "截面排名",
+      "category": "cross_section",
+      "signature": "rank(x) -> Series",
+      "definition": "同一交易日横截面内升序排名，归一化到 (0, 1]",
+      "params": null,
+      "grouping": "按 date 分组（截面），禁止按股票",
+      "missing_policy": "缺失不参与排名，结果仍缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行（但截面至少 2 只才有意义）",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "rank(delay(close, 21) / delay(close, 252) - 1)",
+      "impl_backend": "pandas groupby.rank(method=\"average\", pct=True)",
+      "tests": "tests/test_cross_ops.py",
+      "reference_impl": "手算分位",
+      "notes": [
+        "与 ts_rank 严格区分：rank 是同日跨股票，ts_rank 是过去 d 天内的时序分位。写反不报错但结果全变。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "rank.yaml"
+    },
+    "resid_std": {
+      "id": "STATS_RESID_STD",
+      "name": "resid_std",
+      "name_zh": "窗口内残差标准差",
+      "category": "regression",
+      "signature": "resid_std(y, x, d) -> Series",
+      "definition": "windowwise 口径：窗口 d 内对 y 关于 x 做含截距 OLS，取该窗残差的标准差 sqrt(var_y - beta^2 * var_x)，ddof=0",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失；var_x <= 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "y：被解释变量",
+        "x：解释变量"
+      ],
+      "outputs": [
+        "float64 Series（一段窗口一个数）"
+      ],
+      "example": "resid_std(returns, index_returns, 60) * sqrt(252)",
+      "impl_backend": "矩法定式 var_y - beta^2 * var_x",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy lstsq 残差标准差逐窗对照；并与既有 IVOL_60_MKT 真值吻合到 1e-13",
+      "notes": [
+        "与 ols_resid 的 pointwise 口径不同：那是一条残差序列，再滚动求波动；本算子是一段窗口直接给残差标准差。",
+        "字典里 IVOL_60_MKT 的 calc_expr 写的是 stddev(ols_resid(...),60)，字面实现会得到高相关但不同数值的因子（Spearman 0.9989）；",
+        "实测既有真值用的是本算子口径，建议把字典表达式改写为 resid_std(returns, index_returns, 60) * sqrt(252)。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "resid_std.yaml"
+    },
     "sqrt": {
       "id": "MATH_SQRT",
       "name": "sqrt",
@@ -227,6 +399,39 @@
       "status": "tested",
       "_file": "ts_mean.yaml"
     },
+    "ts_median": {
+      "id": "TS_MEDIAN",
+      "name": "ts_median",
+      "name_zh": "滚动中位数",
+      "category": "statistics",
+      "signature": "ts_median(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的中位数",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_median(target_price, 20)",
+      "impl_backend": "pandas groupby.rolling.median",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.median 逐窗对照",
+      "notes": [
+        "中位数对极端值稳健，但比均值慢；全量 50 万行耗时见基准。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_median.yaml"
+    },
     "ts_std": {
       "id": "TS_STD",
       "name": "ts_std",
@@ -261,16 +466,54 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "ts_std.yaml"
+    },
+    "zscore": {
+      "id": "CROSS_ZSCORE",
+      "name": "zscore",
+      "name_zh": "截面标准化",
+      "category": "cross_section",
+      "signature": "zscore(x) -> Series",
+      "definition": "当日横截面 (x - mean) / std（总体标准差 ddof=0）",
+      "params": null,
+      "grouping": "按 date 分组（截面）",
+      "missing_policy": "缺失不参与统计，结果仍缺失；当日有效样本 <2 或 std=0 时缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "zscore(industry_mean(llm_tag(report_text, \"capacity_cycle\"), industry))",
+      "impl_backend": "pandas groupby.transform",
+      "tests": "tests/test_cross_ops.py",
+      "reference_impl": "手算 (x-mean)/std",
+      "notes": [
+        "先做 winsorize 再 zscore 是研究口径问题，不在算子里隐式做。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "zscore.yaml"
     }
   },
   "aliases": {
     "abs": "MATH_ABS",
+    "correlation": "STATS_CORRELATION",
     "delay": "TS_DELAY",
     "log": "MATH_LOG",
     "max": "MATH_MAX",
+    "ols_resid": "STATS_OLS_RESID",
+    "ols_slope": "STATS_OLS_SLOPE",
+    "rank": "CROSS_RANK",
+    "resid_std": "STATS_RESID_STD",
     "sqrt": "MATH_SQRT",
     "ts_max": "TS_MAX",
     "ts_mean": "TS_MEAN",
-    "ts_std": "TS_STD"
+    "ts_median": "TS_MEDIAN",
+    "ts_std": "TS_STD",
+    "zscore": "CROSS_ZSCORE"
   }
 }

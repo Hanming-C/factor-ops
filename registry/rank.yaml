@@ -1,0 +1,48 @@
+# 截面排名（rank）—— 算子档案；口径的唯一来源
+
+id: CROSS_RANK
+
+name: rank
+
+name_zh: 截面排名
+
+category: cross_section
+
+signature: rank(x) -> Series
+
+definition: 同一交易日横截面内升序排名，归一化到 (0, 1]
+
+params:
+
+grouping: 按 date 分组（截面），禁止按股票
+
+missing_policy: 缺失不参与排名，结果仍缺失
+
+window_rule: 当日截面
+
+min_history: 1 行（但截面至少 2 只才有意义）
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series，0–1
+
+example: rank(delay(close, 21) / delay(close, 252) - 1)
+
+impl_backend: pandas groupby.rank(method="average", pct=True)
+
+tests: tests/test_cross_ops.py
+
+reference_impl: 手算分位
+
+notes:
+  - 与 ts_rank 严格区分：rank 是同日跨股票，ts_rank 是过去 d 天内的时序分位。写反不报错但结果全变。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

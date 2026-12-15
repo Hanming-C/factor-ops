@@ -1,0 +1,52 @@
+# 窗口内残差标准差（resid_std）—— 算子档案；口径的唯一来源
+
+id: STATS_RESID_STD
+
+name: resid_std
+
+name_zh: 窗口内残差标准差
+
+category: regression
+
+signature: resid_std(y, x, d) -> Series
+
+definition: windowwise 口径：窗口 d 内对 y 关于 x 做含截距 OLS，取该窗残差的标准差 sqrt(var_y - beta^2 * var_x)，ddof=0
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 窗口内任一缺失则结果缺失；var_x <= 0 时缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: False
+
+inputs:
+  - y：被解释变量
+  - x：解释变量
+
+outputs:
+  - float64 Series（一段窗口一个数）
+
+example: resid_std(returns, index_returns, 60) * sqrt(252)
+
+impl_backend: 矩法定式 var_y - beta^2 * var_x
+
+tests: tests/test_stats_ops.py
+
+reference_impl: numpy lstsq 残差标准差逐窗对照；并与既有 IVOL_60_MKT 真值吻合到 1e-13
+
+notes:
+  - 与 ols_resid 的 pointwise 口径不同：那是一条残差序列，再滚动求波动；本算子是一段窗口直接给残差标准差。
+  - 字典里 IVOL_60_MKT 的 calc_expr 写的是 stddev(ols_resid(...),60)，字面实现会得到高相关但不同数值的因子（Spearman 0.9989）；
+  - 实测既有真值用的是本算子口径，建议把字典表达式改写为 resid_std(returns, index_returns, 60) * sqrt(252)。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

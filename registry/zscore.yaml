@@ -1,0 +1,48 @@
+# 截面标准化（zscore）—— 算子档案；口径的唯一来源
+
+id: CROSS_ZSCORE
+
+name: zscore
+
+name_zh: 截面标准化
+
+category: cross_section
+
+signature: zscore(x) -> Series
+
+definition: 当日横截面 (x - mean) / std（总体标准差 ddof=0）
+
+params:
+
+grouping: 按 date 分组（截面）
+
+missing_policy: 缺失不参与统计，结果仍缺失；当日有效样本 <2 或 std=0 时缺失
+
+window_rule: 当日截面
+
+min_history: 1 行
+
+lookahead: False
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: zscore(industry_mean(llm_tag(report_text, "capacity_cycle"), industry))
+
+impl_backend: pandas groupby.transform
+
+tests: tests/test_cross_ops.py
+
+reference_impl: 手算 (x-mean)/std
+
+notes:
+  - 先做 winsorize 再 zscore 是研究口径问题，不在算子里隐式做。
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

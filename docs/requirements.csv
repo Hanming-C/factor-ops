@@ -1,5 +1,5 @@
 ﻿factor_id,name_cn,expression,status,reason,functions,fields,nonnull_share
-HM:IVOL_60_MKT,市场模型特质波动率（60日）,"stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)",MISSING_OP,未登记算子：ols_resid,sqrt stddev,index_returns returns,
+HM:IVOL_60_MKT,市场模型特质波动率（60日）,"stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)",RAN_OK,可解析、依赖齐备,ols_resid sqrt stddev,index_returns returns,0.9334
 HM:AMPLITUDE_20,高低价振幅（20日）,"ts_mean((high - low) / delay(close, 1), 20)",RAN_OK,可解析、依赖齐备,delay ts_mean,close high low,0.9888
 HM:MAXRET_20,20日最大单日收益,"ts_max(returns, 20)",RAN_OK,可解析、依赖齐备,ts_max,returns,0.9888
 HM:TURNOVER_CHANGE,短长周期换手率偏离,"ts_mean(turn, 20) / ts_mean(turn, 252) - 1",RAN_OK,可解析、依赖齐备,ts_mean,turn,0.8537
@@ -7,7 +7,7 @@ HM:VOL_20,20日实现波动率,"ts_std(returns, 20) * sqrt(252)",RAN_OK,可解�
 HM:VOL_60,60日实现波动率,"ts_std(returns, 60) * sqrt(252)",RAN_OK,可解析、依赖齐备,sqrt ts_std,returns,0.9664
 HM:TURNOVER_20,20日平均换手率,"ts_mean(turn, 20)",RAN_OK,可解析、依赖齐备,ts_mean,turn,0.9822
 HM:TURNOVER_VOL_60,60日换手率变异系数,"ts_std(turn, 60) / max(ts_mean(turn, 60), 1e-8)",RAN_OK,可解析、依赖齐备,max ts_mean ts_std,turn,0.9600
-HM:BETA_252,252日市场Beta,"ols_slope(returns, index_returns, 252)",MISSING_OP,未登记算子：ols_slope,,index_returns returns,
+HM:BETA_252,252日市场Beta,"ols_slope(returns, index_returns, 252)",RAN_OK,可解析、依赖齐备,ols_slope,index_returns returns,0.8590
 HM:SIZE_FLOAT,流通市值（对数）,log(float_shares * close),FIELD_UNAVAILABLE,数据源缺字段：float_shares,log,close float_shares,
 HM:MOM_12_1,12-1月动量,"delay(close, 21) / delay(close, 252) - 1",RAN_OK,可解析、依赖齐备,delay,close,0.8590
 HM:REV_3M,3月反转信号,"-(close / delay(close, 63) - 1)",RAN_OK,可解析、依赖齐备,delay,close,0.9648
@@ -24,7 +24,7 @@ HM:固定日历增强成长因子 Growth_Cal_LHN,固定日历增强成长因子 
 HM:交易行为合成因子（开源金工）,交易行为合成因子（开源金工）,,EMPTY,字典未提供计算表达式,,,
 HM:可解释ML因子（XGBoost+SHAP 分解，A股）,可解释ML因子（XGBoost+SHAP 分解，A股）,,EMPTY,字典未提供计算表达式,,,
 HM:产能周期文本因子,产能周期文本因子,"industry_mean(llm_tag(report_text, ""capacity_cycle""), industry)",MODEL_OR_PROSE,不是单因子表达式：E_SYNTAX: 只允许数值常量,,,
-HM:研报文本复合因子,研报文本复合因子,"zscore(industry_mean(llm_tag(report_text, ""capacity_cycle""), industry)) + zscore(industry_mean(llm_tag(report_text, ""demand_structure""), industry))",MODEL_OR_PROSE,不是单因子表达式：E_SYNTAX: 只允许数值常量,,,
+HM:研报文本复合因子,研报文本复合因子,"zscore(industry_mean(llm_tag(report_text, ""capacity_cycle""), industry)) + zscore(industry_mean(llm_tag(report_text, ""demand_structure""), industry))",MODEL_OR_PROSE,不是单因子表达式：E_SYNTAX: 只允许数值常量,zscore,,
 HM:深度学习全频段融合因子,深度学习全频段融合因子,"dl_predict(model=GRU_GAN_Transformer, features=[hf_bar, lf_daily])  # 月度/周度频率输出",MISSING_OP,未登记算子：dl_predict,,,
 HM:Score_v5 深度学习因子,Score_v5 深度学习因子,"dl_predict(model=score_v5, features=[price_volume, fundamental])  # 模型未公开",MISSING_OP,未登记算子：dl_predict,,,
 HM:GAN_GRU 因子,GAN_GRU 因子,"dl_predict(model=GAN_GRU, features=[price_volume])",MISSING_OP,未登记算子：dl_predict,,,
@@ -78,9 +78,9 @@ HM:SUE,标准化未预期盈利（SUE）,"(np_q - consensus_np_q) / stddev(surpr
 HM:EPS_REV_3M,未来12个月EPS一致预期三个月修正,"eps_fy1 / delay(eps_fy1, 90) - 1",UNKNOWN_FIELD,未登记字段：eps_fy1,delay,,
 HM:ANALYST_UPDOWN_3M,分析师盈利上/下调净扩散,(n_up - n_down) / n_cover,UNKNOWN_FIELD,"未登记字段：n_cover, n_down, n_up",,,
 HM:EST_DISPERSION,一致预期离散度,"stddev(eps_est) / max(abs(ts_mean(eps_est)), 1e-8)",UNKNOWN_FIELD,未登记字段：eps_est,abs max stddev ts_mean,,
-HM:TARGET_RETURN,分析师目标价隐含空间,"ts_median(target_price, 20) / close - 1",MISSING_OP,未登记算子：ts_median,,close,
+HM:TARGET_RETURN,分析师目标价隐含空间,"ts_median(target_price, 20) / close - 1",UNKNOWN_FIELD,未登记字段：target_price,ts_median,close,
 HM:INDUSTRY_MOM_12_1,行业相对12-1月动量,"mom_12_1 - industry_mean(mom_12_1, industry)",MISSING_OP,未登记算子：industry_mean,,,
-HM:IVOL_60,60日特质波动率,"stddev(ols_resid(returns, factor_returns, 60), 60) * sqrt(252)",MISSING_OP,未登记算子：ols_resid,sqrt stddev,returns,
+HM:IVOL_60,60日特质波动率,"stddev(ols_resid(returns, factor_returns, 60), 60) * sqrt(252)",UNKNOWN_FIELD,未登记字段：factor_returns,ols_resid sqrt stddev,returns,
 HM:DIV_STABILITY,近3年分红稳定度,"count(dividend, 3y) / 3",MODEL_OR_PROSE,不是单因子表达式：E_SYNTAX: invalid decimal literal,,,
 HM:FUND_HOLD_DELTA,公募主动权益持仓比例变化,"fund_hold_mv / free_float_cap - delay(fund_hold_mv / free_float_cap, report=1)",UNKNOWN_FIELD,"未登记字段：free_float_cap, fund_hold_mv",delay,,
 HM:PLEDGE_RATIO,控股股东/全体股东质押比例,pledged_shares / held_shares  # 另有 质押股数/总股本 口径,UNKNOWN_FIELD,"未登记字段：held_shares, pledged_shares",,,
