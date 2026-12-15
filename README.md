@@ -3,7 +3,7 @@
 把「因子公式」变成「能算对的东西」：一套统一口径的算子 + 一个只认白名单的表达式引擎，
 再加两件验证工具（字典覆盖率、与既有真值逐点对照）。不含任何授权行情数据。
 
-- 当前版本 **0.3.0**，登记 24 个算子，字典 21 条表达式跑通（其余阻断中 25 条只差数据、7 条属模型流程）。
+- 当前版本 **0.4.0**，登记 24 个算子，字典 21 条表达式跑通；可把表达式编译成老师验证器能直接跑的 `factor.py`。
 - 算子口径写在 `registry/*.yaml`（唯一来源），代码只是实现。
 - 算子库回答「算得对不对」；验证器回答「有没有用」——两件事分开验。
 
@@ -47,8 +47,9 @@ mom = evaluate("delay(close, 21) / delay(close, 252) - 1", ctx)
 ```
 registry/            算子档案 YAML（口径唯一来源）+ 生成物 registry.json
 src/factor_ops/      panel(契约/对齐) · time_ops · math_ops · expr(白名单求值) · fields · data
-tests/               46 个单元测试（手算样本 + lstsq 对照 + 隔离 + 乱序索引 + 边界 + 错误码 + PIT 前视检查）
+tests/               56 个单元测试（手算样本 + lstsq 对照 + 隔离 + 乱序索引 + 边界 + 错误码 + PIT 前视检查）
 tools/               build_registry · scan_dictionary · verify_against_truth · run_manifest
+                     emit_submission（表达式→验证器可跑的 factor.py）· crosscheck_dialects（方言对拍）
 docs/                operators.md · coverage.md · validation_report.md · field_contract.md
 examples/            一条命令跑通示例
 ```
@@ -57,7 +58,7 @@ examples/            一条命令跑通示例
 
 | 项目 | 结果 | 复现命令 |
 |---|---|---|
-| 单元测试 | 46 passed | `pytest -q` |
+| 单元测试 | 56 passed | `pytest -q` |
 | 字典覆盖率 | 87 条中 21 条跑通；65 条被阻断 | `tools/scan_dictionary.py` |
 | 阻断诊断 | 25 条只差数据、7 条属模型流程、3 条定义不全、1 条窗口未绑定、25 条无表达式 | 同上 |
 | 与既有真值逐点对照 | 9 条完全一致；3 条仅 0.3% 边界行偏差；2 条 ddof 差；2 条倒数口径；2 条待核 | `tools/verify_against_truth.py` |

@@ -1,0 +1,22 @@
+﻿factor,max_abs_diff,mask_same,demo
+VOL_20,0.0,True,demo 非空 320
+VOL_60,0.0,True,demo 非空 0
+MAXRET_20,0.0,True,demo 非空 320
+AMPLITUDE_20,0.0,True,demo 非空 320
+AMIHUD_20,0.0,True,demo 非空 320
+TURNOVER_20,0.0,True,"demo 报错 KeyError: ""E_MISSING_FIELD: 缺少字段 ['turn']"""
+TURNOVER_CHANGE,0.0,True,"demo 报错 KeyError: ""E_MISSING_FIELD: 缺少字段 ['turn']"""
+TURNOVER_VOL_60,0.0,True,"demo 报错 KeyError: ""E_MISSING_FIELD: 缺少字段 ['turn']"""
+SHADOW_RATIO_20,0.0,True,demo 非空 328
+INTRADAY_REV_20,0.0,True,demo 非空 328
+NRET_20,0.0,True,demo 非空 320
+REV_1M,0.0,True,demo 非空 312
+REV_3M,0.0,True,demo 非空 0
+MOM_12_1,0.0,True,demo 非空 0
+MOM_6_1,0.0,True,demo 非空 0
+KPLUS_20,0.0,True,demo 非空 320
+PLUS_20,0.0,True,demo 非空 320
+BETA_252,0.0,True,"demo 报错 KeyError: ""E_MISSING_FIELD: 缺少字段 ['index_returns']"
+IVOL_60_MKT,0.0,True,"demo 报错 KeyError: ""E_MISSING_FIELD: 缺少字段 ['index_returns']"
+PEAD_21,0.0,True,"demo 报错 KeyError: ""E_MISSING_FIELD: 缺少字段 ['index_returns']"
+RANK_MOM,0.0,True,demo 非空 0

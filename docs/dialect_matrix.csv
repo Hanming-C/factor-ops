@@ -1,0 +1,16 @@
+﻿factor,verdict,detail
+VOL_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 STD(returns, 20) * ((252)^0.5)"
+VOL_60,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 STD(returns, 60) * ((252)^0.5)"
+MAXRET_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MAX(returns, 20)"
+AMPLITUDE_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN((high - low) / DELAY(close, 1), 20)"
+AMIHUD_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN(ABS(returns) / amount, 20)"
+TURNOVER_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN(turn, 20)"
+TURNOVER_CHANGE,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN(turn, 20) / MEAN(turn, 252) - 1"
+SHADOW_RATIO_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN((close - low) / (((high - low) > (1e-8)) * (high - low) + ((high - low) <= (1e-8)) * (1e-8)), 20)"
+INTRADAY_REV_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 -MEAN(close / open - 1, 20)"
+NRET_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN(open / DELAY(close, 1) - 1, 20)"
+REV_1M,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 -(close / DELAY(close, 21) - 1)"
+MOM_12_1,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 DELAY(close, 21) / DELAY(close, 252) - 1"
+BETA_252,数值一致,"一致率 100% · 最大绝对偏差 1.33e-15 · 译式 REGBETA(returns, index_returns, 252)"
+IVOL_60_MKT,方言缺失,resid_std: 无窗内残差标准差
+KPLUS_20,数值一致,"一致率 100% · 最大绝对偏差 0.00e+00 · 译式 MEAN((2 * close - high - low) / DELAY(close, 1) - (open / DELAY(close, 1) - 1), 20)"
