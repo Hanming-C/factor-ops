@@ -47,10 +47,11 @@ mom = evaluate("delay(close, 21) / delay(close, 252) - 1", ctx)
 ```
 registry/            算子档案 YAML（口径唯一来源）+ 生成物 registry.json
 src/factor_ops/      panel(契约/对齐) · time_ops · math_ops · expr(白名单求值) · fields · data
-tests/               68 个单元测试（手算样本 + lstsq 对照 + 隔离 + 乱序索引 + 边界 + 错误码 + PIT 前视检查 + 编译产物）
+tests/               77 个单元测试（手算样本 + lstsq 对照 + 隔离 + 乱序索引 + 边界 + 错误码 + PIT 前视检查 + 编译产物）
 tools/               build_registry · scan_dictionary · verify_against_truth · run_manifest
                      emit_submission（单条表达式→factor.py）· crosscheck_dialects（方言对拍）
-                     compile_agentmatrix（批量编译提交目录）· verify_agentmatrix_bundles（按对方读取方式七项验证）
+                     compile_agentmatrix（批量编译提交目录）· verify_agentmatrix_bundles（七项验证）
+                     agentmatrix_sync（新因子自动入库后的增量同步：编译+验证+状态+待办+报告+导出）
 docs/                operators.md · coverage.md · validation_report.md · field_contract.md
                      target_agentmatrix.md（提交目录契约、状态分类、实测结果）
 examples/            一条命令跑通示例
@@ -60,9 +61,10 @@ examples/            一条命令跑通示例
 
 | 项目 | 结果 | 复现命令 |
 |---|---|---|
-| 单元测试 | 68 passed | `pytest -q` |
+| 单元测试 | 77 passed | `pytest -q` |
 | 提交目录编译 | 87 条字典 → 21 条产物（15 条 demo 可执行 + 6 条缺 turn/index_returns） | `tools/compile_agentmatrix.py` |
 | 提交目录验证 | spec 21/21 · 自包含 21/21 · 单测 21/21 · 真实面板一致性 21/21（diff=0、掩码 0 处不符） | `tools/verify_agentmatrix_bundles.py` |
+| 增量同步 | 首次 `NEW 87`/21 产物；重跑 `UNCHANGED 87`/0 写出；改 1 条表达式 → `CHANGED 2`/写出 1 个 | `tools/agentmatrix_sync.py` |
 | 字典覆盖率 | 87 条中 21 条跑通；65 条被阻断 | `tools/scan_dictionary.py` |
 | 阻断诊断 | 25 条只差数据、7 条属模型流程、3 条定义不全、1 条窗口未绑定、25 条无表达式 | 同上 |
 | 与既有真值逐点对照 | 9 条完全一致；3 条仅 0.3% 边界行偏差；2 条 ddof 差；2 条倒数口径；2 条待核 | `tools/verify_against_truth.py` |
@@ -85,6 +87,16 @@ python3 tools/verify_agentmatrix_bundles.py --bundles build/agentmatrix_bundles 
     --teacher-repo ~/Desktop/agentmatrix-research \
     --panel ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_ohlc.parquet \
     --benchmark ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_index_daily.parquet
+```
+
+**以后字典持续进新因子时，只跑这一条**（增量、幂等、库侧补齐自动转产物、阻断自动进待办）：
+
+```bash
+python3 tools/agentmatrix_sync.py --dictionary ~/Desktop/factor-catalog/factor-db/data/dictionary.csv \
+    --out build/agentmatrix_bundles --teacher-repo ~/Desktop/agentmatrix-research \
+    --panel ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_ohlc.parquet \
+    --benchmark ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_index_daily.parquet \
+    --export build/submissions_ready
 ```
 
 细则（读取规则、八类状态、逐因子结果、目标侧三个摩擦点）见 [docs/target_agentmatrix.md](docs/target_agentmatrix.md)。

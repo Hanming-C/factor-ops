@@ -1,5 +1,23 @@
 # 变更记录
 
+## 0.6.0 — 六期：新增因子自动入库后的增量同步
+
+字典以后还会持续进新因子（人工收的、研报抓的、复现过的），这一环不再需要人盯。
+
+- 新增 `factor_ops.target_verify`：把七项验证抽成模块，同步与独立验证工具共用一份判据
+  （新增第 7 项 `manifest` 哈希校验，防止产物被手工改过没重编译）
+- 新增 `factor_ops.target_sync` + `tools/agentmatrix_sync.py`：一条命令完成
+  「增量编译 → 验证 → 状态 → 待办 → 报告 → 导出」
+- 增量按**记录指纹**（factor_id + 表达式 + 关键元数据）判 `NEW/CHANGED/UNCHANGED/REBUILD/RETIRED`；
+  第二次跑 0 产物（幂等）；字典删掉的标 RETIRED，产物与目录名保留
+- **库侧条件补齐自动转产物**：阻断项每轮重新判定，算子登记好/数据接进来后无需改字典即自动落产物
+- 阻断项自动归类成 `todo/{operators,fields,data,definitions,duplicates}.md` 需求单
+- 状态文件 `_state.json` 记首次发现、最近编译/验证、指纹、产物哈希、变更历史、最近 20 次运行
+- `--export` 把 READY 产物导出成干净的 `submissions/<slug>/` 三文件树；`submission_index.csv` 记全量明细
+- 实测：87 条 → `NEW 87`/21 个产物；重跑 `UNCHANGED 87`/0 写出；模拟新增 5 条 → 23 个目录、
+  重复检测 2 组；只改 1 条表达式 → `CHANGED 2`/写出 1 个；重名 → `vol_20` + `vol_20_ad83c6` 稳定不复用
+- 测试 68 → **77**；文档更新 [docs/target_agentmatrix.md](docs/target_agentmatrix.md)
+
 ## 0.5.0 — 五期：目标适配编译器（AgentMatrix 提交目录）
 
 按对方 `submissions/` 的读取方式做了一套编译器：表达式 → `factor.py` / `spec.json` / `test_factor.py`。

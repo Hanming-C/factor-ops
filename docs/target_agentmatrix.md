@@ -138,8 +138,67 @@ python3 tools/verify_agentmatrix_bundles.py \
 产物：`build/agentmatrix_bundles/<slug>/{factor.py,spec.json,test_factor.py,manifest.json}`、
 `compile_report.{json,csv}`、`verify_report.json`。`build/` 已在 `.gitignore` 里，不入库。
 
-## 七、边界
+## 八、新因子自动入库之后：增量同步
+
+以后字典里还会有更多带公式的因子进来（人工收的、自动抓研报提的、复现通过的）。
+这一环不需要人盯：**跑一条命令**。
+
+```bash
+python3 tools/agentmatrix_sync.py \
+    --dictionary ~/Desktop/factor-catalog/factor-db/data/dictionary.csv \
+    --out build/agentmatrix_bundles \
+    --teacher-repo ~/Desktop/agentmatrix-research \
+    --panel ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_ohlc.parquet \
+    --benchmark ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_index_daily.parquet \
+    --export build/submissions_ready
+```
+
+### 它按什么判「要不要重做」
+
+每个因子有一条**记录指纹**（factor_id + 计算表达式 + 名称/定义/来源等关键元数据）写进
+`build/agentmatrix_bundles/_state.json`。同步时逐个比对：
+
+| 动作 | 触发条件 | 系统做什么 |
+|---|---|---|
+| `NEW` | 状态里没有这个 ID | 编译三文件 → 验证 → 记首次发现时间 |
+| `CHANGED` | 指纹变了（公式或元数据改了） | 重编、重验，历史追加一条事件 |
+| `UNCHANGED` | 指纹一致且有产物 | 什么都不写（幂等，第二次跑 0 产物） |
+| `REBUILD` | 指纹一致但产物缺失 | 按状态文件重建，不重算语义 |
+| `RETIRED` | 字典里已删除 | 标 RETIRED，**产物与目录名保留**，不静默删除、不允许别人复用该目录 |
+
+### 库侧条件补齐也会自动转产物
+
+阻断项每轮都会重新判定一次（只解析、不算数），所以**不需要改字典**：
+今天因为缺算子/缺数据被挡下的因子，等算子登记好、数据接进来之后，下一次同步会自动
+发现「它现在能编了」，直接写产物——这条在测试里锁死（`test_library_side_upgrade_turns_blocked_into_bundle`）。
+
+### 阻断项自动归类成待办单
+
+`out/todo/`：`operators.md`（缺算子）、`fields.md`（未登记字段）、`data.md`（字段已登记但数据源没有）、
+`definitions.md`（窗口/参数/表达式不全）、`duplicates.md`（同一表达式多个 ID，只报告不自动合并）。
+每张单子带条数、示例表达式与受影响因子，补齐后重跑自动流转。
+
+### 其他自动落下的东西
+
+- `_state.json`：每个因子的首次发现、最近编译/验证、指纹、产物哈希、状态变更历史、以及最近 20 次运行的记录；
+- `submission_index.csv`：全量明细（目录、状态、demo 可用性、需字段、是否 READY）；
+- `reports/sync_YYYY-MM-DD.md`：本次动作、验证结果、待办条数；
+- `--export`：把 READY 的产物复制成干净的 `submissions/<slug>/{factor.py,spec.json,test_factor.py}` 树，供以后 fork 后直接开 PR。
+
+### 实测（本库 87 条字典 + 模拟未来入库）
+
+| 场景 | 结果 |
+|---|---|
+| 首次全量（87 条） | `NEW 87`，写出 21 个产物，待办：算子 7 / 字段 3 / 数据 23 / 定义 33 |
+| 同一字典再跑一次 | `UNCHANGED 87`，写出 0 个，产物哈希不变（幂等） |
+| 字典追加 5 条（4 新 + 1 条改公式） | `NEW 91`（新目录 23 个），重复检测命中 2 组 |
+| 再跑同一份 | `UNCHANGED 91`，写出 0 |
+| 只改 1 条表达式 + 1 条从缺字段变窗口未绑定 | `CHANGED 2`，写出 1 个（只有它需要重写），待办随之流动 |
+| 两个 ID 撞同一目录名 | 先到的占 `vol_20`，后到的 `vol_20_ad83c6`，稳定不复用 |
+
+## 九、边界
 
 - 不改对方仓库任何文件；不向其写分支、不推提交。上传与否由用户决定。
+- 同步只在自己的 `--out` 目录里写；`build/` 在 `.gitignore` 内。
 - 不生成"看起来能跑"的近似实现：缺字段、缺算子、窗口未绑定一律阻断，并给出具体原因。
 - 一致性判据是**全量主键 + 缺失掩码 + 数值**，不是相关系数，也不是"能跑就算过"。
