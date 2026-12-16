@@ -1,5 +1,15 @@
 # 变更记录
 
+## 0.7.0 — 七期：编译结果的对照视图（一页自动生成）
+
+回答「原先什么样 / 出了编译器是什么样」：一页自包含 HTML，左中右三栏对照，随状态文件自动刷新。
+
+- 新增 `factor_ops.target_view` + `tools/render_agentmatrix_view.py`：读字典 + `_state.json`，输出 `build/agentmatrix_bundles/view.html`
+- 左栏原式（我们库里的写法）· 中栏编译器做的事（字段落底 `returns → close`、参数 `windows/ddof`、目标契约、判定与待办归属）· 右栏对方读到的产物（`spec.json` 节选 + `factor.py` 的 `compute(panel)` 节选）+ 七项验证 chips
+- 支持按状态筛选（可编译 / 各阻断类）、搜索因子 ID·名称·表达式、一键展开收起；页面无外部依赖，可离线发给别人
+- 设计原则：**自动生成、不手工精修**——数据只来自字典与状态文件，避免页面与产物脱节
+- 测试 80 → **84**；文档更新 `docs/target_agentmatrix.md`
+
 ## 0.6.0 — 六期：新增因子自动入库后的增量同步
 
 字典以后还会持续进新因子（人工收的、研报抓的、复现过的），这一环不再需要人盯。

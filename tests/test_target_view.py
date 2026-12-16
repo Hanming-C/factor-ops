@@ -1,0 +1,88 @@
+"""对照视图（factor_ops.target_view）的行为测试。
+
+锁三件事：页面能生成、三栏内容都在（原式 / 字段落底 / 产物 + 验证）、坏表达式不打断整页。
+"""
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+from factor_ops.target_view import render_view, safe_windows
+
+FIELDS = ("factor_id", "name_cn", "category", "subcategory", "definition", "formula_expr",
+          "calc_expr", "coverage", "link_original", "data_source")
+
+
+def record(factor_id: str, calc_expr: str, **overrides) -> dict:
+    base = {key: "" for key in FIELDS}
+    base.update({"factor_id": factor_id, "name_cn": factor_id.split(":", 1)[-1],
+                 "definition": "测试用因子", "coverage": "沪深300", "calc_expr": calc_expr,
+                 "data_source": "本库行情"})
+    base.update(overrides)
+    return base
+
+
+def write_dictionary(path: Path, records: list[dict]) -> Path:
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(FIELDS))
+        writer.writeheader()
+        writer.writerows(records)
+    return path
+
+
+def test_safe_windows_survives_broken_expression():
+    assert safe_windows("ts_std(returns, 20) * sqrt(252)") == [20]
+    assert safe_windows("sum(k=1..16, w_k * f_k)") == []
+    assert safe_windows("") == []
+
+
+def test_render_view_contains_three_columns(tmp_path: Path):
+    dictionary = write_dictionary(tmp_path / "dictionary.csv", [
+        record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)"),
+        record("HM:TURNOVER_20", "ts_mean(turn, 20)"),
+        record("HM:NEW_ML", "dl_predict(model=GRU)"),
+        record("HM:NO_EXPR", ""),
+    ])
+    out = tmp_path / "view.html"
+    result = render_view(dictionary, tmp_path / "bundles", out)
+
+    assert result["records"] == 4 and result["compiled"] == 2
+    assert Path(result["out"]).exists()
+    page = Path(result["out"]).read_text(encoding="utf-8")
+
+    # 三栏都在
+    assert "① 我们库里原来的样子" in page
+    assert "② 编译器做的事" in page
+    assert "③ 对方读到的样子" in page
+    # 已编译：给出字段落底、参数、产物代码
+    assert "returns" in page and "→" in page and "close" in page
+    assert "windows=[20]" in page
+    assert "def compute(panel" in page
+    # 阻断：给出待办归属，且不假装有产物
+    assert "算子需求单" in page and "未生成产物" in page
+    assert page.count("<details class='card'") == 4
+
+
+def test_render_view_shows_verification_when_state_has_it(tmp_path: Path):
+    dictionary = write_dictionary(tmp_path / "dictionary.csv",
+                                  [record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)")])
+    bundles = tmp_path / "bundles"
+    bundles.mkdir()
+    (bundles / "_state.json").write_text(json.dumps({
+        "factors": {"HM:VOL_20": {"status": "COMPILED", "verify": {
+            "parity": {"status": "passed", "common_valid": 530302, "max_abs_diff": 0.0},
+            "unit_tests": {"status": "passed"},
+        }}}}, ensure_ascii=False), encoding="utf-8")
+    result = render_view(dictionary, bundles, tmp_path / "v.html")
+    page = Path(result["out"]).read_text(encoding="utf-8")
+    assert "与引擎逐点一致: passed" in page and "530,302" in page
+    assert result["ready"] == 1, "验证通过的条数要能被上层读到"
+
+
+def test_page_is_self_contained(tmp_path: Path):
+    dictionary = write_dictionary(tmp_path / "dictionary.csv",
+                                  [record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)")])
+    page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
+    assert "<style>" in page and "<script>" in page
+    assert "http://" not in page and "https://" not in page, "不能引用外部资源，要能离线发给别人"

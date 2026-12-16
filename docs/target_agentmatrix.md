@@ -201,6 +201,27 @@ python3 tools/agentmatrix_sync.py \
 | 只改 1 条表达式 + 1 条从缺字段变窗口未绑定 | `CHANGED 2`，写出 1 个（只有它需要重写），待办随之流动 |
 | 两个 ID 撞同一目录名 | 先到的占 `vol_20`，后到的 `vol_20_ad83c6`，稳定不复用 |
 
+## 八 · 续　一页对照视图（原先什么样 / 出了编译器是什么样）
+
+```bash
+python3 tools/render_agentmatrix_view.py \
+    --dictionary ~/Desktop/quant_research/site/factor-db/data/dictionary.csv \
+    --bundles build/agentmatrix_bundles \
+    --out build/agentmatrix_bundles/view.html
+```
+
+一页自包含 HTML（无外部资源，可离线发给别人），每个因子一张可展开卡片，左中右三栏：
+
+| 栏 | 内容 |
+|---|---|
+| ① 我们库里原来的样子 | 一行计算表达式 + 中文定义 + 来源 |
+| ② 编译器做的事 | 字段落底表（`returns → close`、`turn → turnover_rate`、`vwap → amount + volume`…）、参数展开（`windows` / `ddof=0` / 满窗）、目标契约、demo 面板可用性判定、阻断原因与**待办归属** |
+| ③ 对方读到的样子 | `spec.json` 节选 + `factor.py` 里 `compute(panel)` 的实际代码 + 七项验证 chips（含 parity 的比对点数与最大差） |
+
+顶部是四个数字（记录 / 有表达式 / 编译成标准格式 / 验证通过）与状态分布条；支持按状态筛选、按 ID·名称·表达式搜索、一键展开收起。
+
+**两条原则**：页面**自动生成、不手工精修**（数据只来自字典与 `_state.json`，不会和产物脱节）；**不改变因子含义**——右栏产物与引擎逐点一致才计 READY，视图只是把这件事显示出来。
+
 ## 九、边界
 
 - 不改对方仓库任何文件；不向其写分支、不推提交。上传与否由用户决定。
