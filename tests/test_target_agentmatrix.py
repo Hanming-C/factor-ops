@@ -104,6 +104,7 @@ def test_turnover_needs_column_outside_target_demo_panel():
     ("dl_predict(model=GRU, features=[hf_bar])", BLOCKED_OP),
     ("stddev(ols_resid(returns, factor_returns, 60), 60)", BLOCKED_FIELD),
     ("stddev(eps_est) / max(abs(ts_mean(eps_est)), 1e-8)", BLOCKED_WINDOW),
+    ("holders / delay(holders, report=1) - 1", BLOCKED_WINDOW),
     ("delay(close, 21) / delay(close, 252) % 2", BLOCKED_SYNTAX),
 ])
 def test_blocked_classification(expression: str, status: str):
@@ -111,6 +112,13 @@ def test_blocked_classification(expression: str, status: str):
     assert not result.compiled
     assert result.status in {status, BLOCKED_EMPTY}
     assert result.reason
+
+
+def test_missing_window_reason_names_the_call():
+    result = compile_record(record(calc_expr="stddev(eps_est) / max(abs(ts_mean(eps_est)), 1e-8)"))
+    assert result.status == BLOCKED_WINDOW
+    assert "stddev()" in result.reason and "窗口" in result.reason
+    assert "list index out of range" not in result.reason, "不能把 Python 异常原样丢给用户"
 
 
 def test_field_without_panel_source_is_blocked_not_guessed():

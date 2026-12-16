@@ -190,17 +190,25 @@ def _windows(expression: str) -> list[int]:
     return sorted(set(found))
 
 
-def _unbound_window(expression: str) -> bool:
+def _missing_window_arguments(expression: str) -> list[str]:
+    """滚动算子少给窗口、或窗口不是常量时，报出具体调用，而不是抛 Python 异常。
+
+    ``stddev(eps_est)`` 这类写法在字典里真实存在（原文只写了 n），必须给出可读原因。
+    """
+    problems: list[str] = []
     tree = ast.parse(clean(expression), mode="eval")
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        position = window_argument(getattr(node.func, "id", "") or "")
+        name = getattr(node.func, "id", "") or ""
+        position = window_argument(name)
         if position < 0:
             continue
-        if len(node.args) <= position or not isinstance(node.args[position], ast.Constant):
-            return True
-    return False
+        if len(node.args) <= position:
+            problems.append(f"{name}() 少第 {position + 1} 个参数（窗口）")
+        elif not isinstance(node.args[position], ast.Constant):
+            problems.append(f"{name}() 的窗口不是常量")
+    return sorted(set(problems))
 
 
 # --------------------------------------------------------------------------- 编译产物
@@ -429,15 +437,18 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
         return CompileResult(factor_id, slug, BLOCKED_FIELD,
                              "未登记字段：" + ", ".join(info.unknown_fields), expression,
                              functions=info.functions, fields=info.fields)
+    unbound = _missing_window_arguments(expression)
+    if unbound:
+        return CompileResult(factor_id, slug, BLOCKED_WINDOW,
+                             "滚动算子缺窗口参数：" + ", ".join(unbound) + "（回原文确认，不猜窗口）",
+                             expression, functions=info.functions, fields=info.fields)
     try:
         generated = generate(expression)
     except Exception as error:  # noqa: BLE001  生成期错误按语法/参数分别归因
         code = getattr(error, "code", "")
         status = BLOCKED_SYNTAX if code == "E_SYNTAX" else BLOCKED_WINDOW
-        return CompileResult(factor_id, slug, status, f"生成失败：{error}", expression,
-                             functions=info.functions, fields=info.fields)
-    if _unbound_window(expression):
-        return CompileResult(factor_id, slug, BLOCKED_WINDOW, "滚动窗口未绑定为常量", expression,
+        detail = "非单因子表达式" if status == BLOCKED_SYNTAX else "参数不合法"
+        return CompileResult(factor_id, slug, status, f"{detail}：{error}", expression,
                              functions=info.functions, fields=info.fields)
 
     required, note_lines, unresolved = panel_fields(generated.fields, generated.groups)
