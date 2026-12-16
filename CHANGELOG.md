@@ -1,5 +1,27 @@
 # 变更记录
 
+## 0.5.0 — 五期：目标适配编译器（AgentMatrix 提交目录）
+
+按对方 `submissions/` 的读取方式做了一套编译器：表达式 → `factor.py` / `spec.json` / `test_factor.py`。
+
+- 新增 `factor_ops.target_agentmatrix`：命名、字段落底、`spec.json` 生成、按文件可跑的测试生成（含黄金值）
+- 字段落底：`returns → close`、`vwap → amount + volume`、`turn → turnover_rate`、`index_returns → index_returns`；
+  `required_fields` 只写面板真实存在的列，避免对方 `field_mapping_match` 误判
+- 编译分类：`COMPILED` / `COMPILED_DEMO_BLOCKED` / `BLOCKED_{EMPTY,SYNTAX,OP,FIELD,WINDOW,DATA}`，逐条留原因
+- 新增工具 `tools/compile_agentmatrix.py`（批量编译，只写 `build/`）与
+  `tools/verify_agentmatrix_bundles.py`（七项检查：spec 契约、自包含、demo 面板、单测、对方 `validate_submission`、真实面板逐点一致性）
+- 字典 87 条：21 条编译成功（15 条 demo 可执行 + 6 条缺 turn/index_returns），66 条逐条给出阻断原因
+- 21 条产物验证：spec 21/21、自包含 21/21、单测 21/21、真实面板一致性 21/21（`max_abs_diff = 0.0`、缺失掩码 0 处不符）
+- 测试 56 → **68**；文档新增 [docs/target_agentmatrix.md](docs/target_agentmatrix.md)
+
+## 0.4.0 — 四期：表达式编译成验证器可跑的 factor.py + 方言互译
+
+- 新增 `factor_ops.codegen`：DSL → 自包含 `compute(panel)`，只依赖 numpy/pandas，与 `evaluate` 逐点一致
+- 新增 `factor_ops.dialects`：GTJA 大写方言互译（`ts_mean→MEAN`、`ols_slope→REGBETA` 等），缺口单独报
+- 新增 `tools/emit_submission.py`（单条表达式 → 提交三文件）与 `tools/crosscheck_dialects.py`（方言对拍）
+- 实测：生成代码 21/21 与引擎逐点一致；方言直译 9/15 一致，补 `DELAY` 注册后 14/15
+- 测试 46 → **56**；文档新增 `docs/dialect_compatibility.md`、`docs/codegen_parity.csv`
+
 ## 0.3.0 — 三期：分组/截面/时序补齐 + PIT 财务接入
 
 新增 9 个算子（登记 24 个）：`avg` `ts_rank` `ts_count` `sign` `winsorize` `industry_mean` `industry_median` `neutralize` `group_rank`。

@@ -1,0 +1,473 @@
+"""把本库的标准表达式编译成 AgentMatrix 提交目录（submissions/<name>/ 三文件契约）。
+
+目标端的读取方式取自对方仓库（**只读引用，不改对方任何文件**）：
+
+* ``submissions/README.md``：一个因子一个目录，含 ``factor.py`` / ``spec.json`` / ``test_factor.py``；
+* ``scripts/ci_factor_validate.py``：读 ``spec.json`` 的 ``factor_name`` 与 ``required_fields``，
+  再用**只含 OHLCV 的合成面板**（60 交易日 × 8 只，seed=42）import ``factor.py`` 的 ``compute(panel)``；
+* ``contracts/factor_research.py::FactorResearchSpec``：``spec.json`` 的字段集合。
+
+由此得到三条硬约束，编译器必须自己保证：
+
+1. ``required_fields`` 只能写**面板里真实存在的底层列**（对方的检查是
+   ``set(required_fields) <= set(panel.columns)``），派生字段要落到它的底层列上；
+2. ``factor.py`` 必须自包含（只依赖 numpy / pandas / math），不得反向 import factor_ops；
+3. ``test_factor.py`` 必须能单文件跑（对方 CI 按文件调用 pytest）。
+
+状态只有两类「能生成」：``COMPILED``（在对方 demo 面板上算得出值）与
+``COMPILED_DEMO_BLOCKED``（三文件齐备，但依赖 demo 面板没有的字段，提交前需对方补数据或改声明）。
+其余 BLOCKED_* 是编译期就被拦下的，必须给出具体原因。
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+from dataclasses import dataclass, field
+
+from . import __version__
+from .codegen import RUNTIME, generate, to_python
+from .expr import ExprError, analyze, clean, evaluate, window_argument
+from .panel import Context
+
+TARGET_NAME = "agentmatrix-research"
+TARGET_CONTRACT = "submissions/{factor.py,spec.json,test_factor.py}"
+
+# 对方 CI 现造的 demo 面板列（照 ci_factor_validate.validate_submission 抄）
+DEMO_COLUMNS = ("date", "code", "open", "high", "low", "close", "volume", "amount")
+DEMO_SHAPE = {"periods": 60, "codes": 8, "seed": 42, "start": "2021-01-01", "frequency": "B"}
+
+# spec.json 的合法字段（对齐 contracts/factor_research.py::FactorResearchSpec）
+SPEC_FIELDS = (
+    "factor_name", "library", "version", "display_name", "factor_id", "source_document",
+    "formula", "description", "frequency", "sample_scope", "required_fields", "parameters",
+    "preprocessing", "neutralization", "validation_targets", "tags", "notes", "metadata",
+)
+SPEC_REQUIRED = ("factor_name", "library", "version")
+
+# 标准字段 → (面板需提供的底层列, 口径说明)。只影响 required_fields 与备注，不改表达式语义。
+FIELD_SOURCES: dict[str, tuple[tuple[str, ...], str]] = {
+    "close": (("close",), "复权收盘价；入参需已复权，本文件不改复权基准"),
+    "open": (("open",), "复权开盘价；与 close 同一复权基准"),
+    "high": (("high",), "复权最高价；与 close 同一复权基准"),
+    "low": (("low",), "复权最低价；与 close 同一复权基准"),
+    "volume": (("volume",), "成交量（股）；不得用金额代替"),
+    "amount": (("amount",), "成交额（元）；面板若只有 total_turnover 由生成代码别名接入"),
+    "vwap": (("amount", "volume"), "成交均价 = 成交额 / 成交量"),
+    "returns": (("close",), "由同一复权基准收盘价按 code 派生，停牌按缺失"),
+    "turn": (("turnover_rate",), "供应商换手率（小数）；面板若只有 turn 列由生成代码别名接入"),
+    "index_returns": (("index_returns",), "基准指数收盘价派生，需与个股交易日历一致"),
+    "float_shares": (("circulation_a",), "当日已知流通股数"),
+    "cap": (("cap",), "总市值（未复权价 × 总股本）"),
+}
+
+STATUS_COMPILED = "COMPILED"
+STATUS_DEMO_BLOCKED = "COMPILED_DEMO_BLOCKED"
+BLOCKED_EMPTY = "BLOCKED_EMPTY"
+BLOCKED_SYNTAX = "BLOCKED_SYNTAX"
+BLOCKED_OP = "BLOCKED_OP"
+BLOCKED_FIELD = "BLOCKED_FIELD"
+BLOCKED_WINDOW = "BLOCKED_WINDOW"
+BLOCKED_DATA = "BLOCKED_DATA"
+
+
+# --------------------------------------------------------------------------- 确定性校验面板
+# 同一份源码同时用于「编译期算黄金值」和「生成的测试文件」——保证两边用的是同一块面板。
+PANEL_SOURCE = '''def _panel(periods: int = 320):
+    """确定性合成面板（无随机数）：两只股票、不同价格水平，含换手率与基准收益。
+
+    只用来核对契约与数值稳定性，不用于任何有效性判断。
+    """
+    dates = pd.bdate_range("2022-01-03", periods=periods)
+    frames = []
+    for position, code in enumerate(("000001.XSHE", "600000.XSHG")):
+        index = np.arange(periods, dtype=float)
+        close = (10.0 + 5.0 * position) * (
+            1.0 + 0.0012 * index + 0.03 * np.sin(index / 9.0 + position)
+        )
+        open_ = close * (1.0 + 0.004 * np.cos(index / 5.0))
+        frames.append(pd.DataFrame({
+            "date": dates,
+            "code": code,
+            "open": open_,
+            "high": np.maximum(close, open_) * 1.01,
+            "low": np.minimum(close, open_) * 0.99,
+            "close": close,
+            "volume": 1.0e6 + 2.0e5 * np.cos(index / 11.0),
+            "amount": 1.0e7 + 1.0e6 * np.sin(index / 13.0),
+            "turnover_rate": 0.012 + 0.004 * np.sin(index / 7.0 + position),
+            "index_returns": 0.0004 + 0.008 * np.cos(index / 17.0 + position),
+        }))
+    return pd.concat(frames, ignore_index=True)
+
+
+def _reference_frame():
+    """面板 + 派生字段：供参照实现（引擎）按与生成代码相同的口径取值。"""
+    frame = _panel()
+    ordered = frame.sort_values(["code", "date"], kind="mergesort")
+    frame["returns"] = ordered.groupby("code", sort=False)["close"].pct_change().reindex(frame.index)
+    frame["turn"] = frame["turnover_rate"]
+    frame["vwap"] = frame["amount"] / frame["volume"].replace(0, np.nan)
+    return frame
+'''
+
+
+def _namespace() -> dict:
+    """执行 PANEL_SOURCE，拿到与生成测试完全相同的面板构造器。"""
+    import numpy as np  # noqa: F401  面板源码在命名空间里用到
+    import pandas as pd  # noqa: F401
+
+    scope: dict = {"pd": pd, "np": np}
+    exec(compile(PANEL_SOURCE, "<panel_source>", "exec"), scope)  # noqa: S102
+    return scope
+
+
+def _goldens(expression: str) -> list[tuple[str, str, float]]:
+    """用参照引擎在确定性面板上取黄金值：每只股票的首个与末个有效点。"""
+    scope = _namespace()
+    frame = scope["_reference_frame"]()
+    values = evaluate(expression, Context(frame))
+    rows: list[tuple[str, str, float]] = []
+    working = frame.assign(_value=values.reindex(frame.index))
+    for code, part in working.dropna(subset=["_value"]).groupby("code", sort=True):
+        picks = [part.iloc[0]]
+        if len(part) > 1:
+            picks.append(part.iloc[-1])
+        for row in picks:
+            rows.append((str(code), str(row["date"].date()), float(row["_value"])))
+    return rows
+
+
+# --------------------------------------------------------------------------- 命名与字段解析
+def slug_for(factor_id: str) -> str:
+    """把本库主键（HM:VOL_20）变成对方习惯的 snake_case 目录名（vol_20）。"""
+    import hashlib as _hashlib
+
+    text = factor_id.split(":", 1)[-1].strip().lower()
+    # 目录名只保留 ASCII：中文名在对方 CI 里会变成列名与路径，跨平台容易出事
+    cleaned = "".join(char if (char.isalnum() and char.isascii()) else "_" for char in text)
+    while "__" in cleaned:
+        cleaned = cleaned.replace("__", "_")
+    slug = cleaned.strip("_")
+    if not slug:
+        slug = "factor_" + _hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+    return slug[:48].strip("_") or "factor"
+
+
+def panel_fields(fields: list[str], groups: list[str]) -> tuple[list[str], list[str], list[str]]:
+    """标准字段 → 底层面板列；返回（required_fields, 派生说明, 无法映射的字段）。"""
+    required: list[str] = []
+    notes: list[str] = []
+    unresolved: list[str] = []
+    for name in [*fields, *groups]:
+        if name in FIELD_SOURCES:
+            columns, note = FIELD_SOURCES[name]
+            for column in columns:
+                if column not in required:
+                    required.append(column)
+            notes.append(f"{name} ← {' + '.join(columns)}：{note}")
+        elif name == "industry":
+            unresolved.append(name)
+        else:
+            unresolved.append(name)
+            required.append(name)
+    return required, notes, unresolved
+
+
+def _windows(expression: str) -> list[int]:
+    tree = ast.parse(clean(expression), mode="eval")
+    found: list[int] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        position = window_argument(getattr(node.func, "id", "") or "")
+        if position < 0 or len(node.args) <= position:
+            continue
+        argument = node.args[position]
+        if isinstance(argument, ast.Constant) and isinstance(argument.value, int):
+            found.append(int(argument.value))
+    return sorted(set(found))
+
+
+def _unbound_window(expression: str) -> bool:
+    tree = ast.parse(clean(expression), mode="eval")
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        position = window_argument(getattr(node.func, "id", "") or "")
+        if position < 0:
+            continue
+        if len(node.args) <= position or not isinstance(node.args[position], ast.Constant):
+            return True
+    return False
+
+
+# --------------------------------------------------------------------------- 编译产物
+@dataclass
+class CompileResult:
+    factor_id: str
+    slug: str
+    status: str
+    reason: str
+    expression: str
+    functions: list[str] = field(default_factory=list)
+    fields: list[str] = field(default_factory=list)
+    required_fields: list[str] = field(default_factory=list)
+    demo_ready: bool = False
+    files: dict[str, str] = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def compiled(self) -> bool:
+        return self.status in (STATUS_COMPILED, STATUS_DEMO_BLOCKED)
+
+    def manifest(self) -> dict:
+        return {
+            "factor_id": self.factor_id,
+            "factor_name": self.slug,
+            "target": TARGET_NAME,
+            "target_contract": TARGET_CONTRACT,
+            "status": self.status,
+            "reason": self.reason,
+            "expression": self.expression,
+            "expression_sha256": hashlib.sha256(self.expression.encode("utf-8")).hexdigest(),
+            "functions": self.functions,
+            "library_fields": self.fields,
+            "required_fields": self.required_fields,
+            "demo_ready": self.demo_ready,
+            "notes": self.notes,
+            "generator": f"factor-ops {__version__}",
+            "files": {name: hashlib.sha256(text.encode("utf-8")).hexdigest()
+                      for name, text in self.files.items()},
+        }
+
+
+def _factor_py(record: dict, result_expression: str, display: str) -> str:
+    doc = [
+        f'"""{display or "因子"}（{slug_for(record.get("factor_id", ""))}）',
+        "",
+        f"原始表达式：{result_expression}",
+        "",
+        "本文件由 factor-ops 编译器生成：语义与 factor_ops.expr.evaluate 逐点一致，",
+        "只依赖 numpy / pandas / math，可直接被目标仓库的 submissions CI import 执行。口径：",
+        "  * 按 code 分组、按 date 升序，禁止跨股票混窗；",
+        "  * 滚动窗口满窗口才出值，不足或窗内缺失一律 NaN；",
+        "  * 输出与输入面板索引严格对齐（不改行序、不改长度）。",
+        '"""',
+    ]
+    return "\n".join(doc) + "\n" + RUNTIME + "\n\n" + to_python(clean(result_expression)) + "\n"
+
+
+def _spec(record: dict, slug: str, fields: list[str], groups: list[str],
+          required: list[str], notes: list[str], expression: str) -> dict:
+    windows = _windows(expression)
+    functions = analyze(expression).functions
+    parameters: dict = {}
+    if windows:
+        parameters["windows"] = windows
+        parameters["min_periods"] = "full_window"
+    if "stddev" in functions or "ts_std" in functions or "resid_std" in functions:
+        parameters["ddof"] = 0
+    if groups:
+        parameters["group_by"] = groups[0]
+    elif functions:
+        parameters["group_by"] = "code"
+    tags = [tag for tag in (record.get("category", ""), record.get("subcategory", "")) if tag]
+    tags += [f"op:{name}" for name in functions[:4]]
+    formula = (record.get("formula_expr") or "").strip() or expression
+    return {
+        "factor_name": slug,
+        "library": "custom",
+        "version": "1.0.0",
+        "display_name": record.get("name_cn") or slug,
+        "factor_id": record.get("factor_id", ""),
+        "source_document": (record.get("link_original") or record.get("data_source") or "").strip(),
+        "formula": formula,
+        "description": (record.get("definition") or "").strip()[:400],
+        "frequency": "day",
+        "sample_scope": (record.get("coverage") or "").strip(),
+        "required_fields": required,
+        "parameters": parameters,
+        "preprocessing": ["复权收盘价（入参需已复权）", "停牌按缺失处理", "滚动窗口不足不填充"],
+        "neutralization": [],
+        "tags": tags,
+        "notes": [f"计算表达式：{expression}", *notes,
+                  f"代码由 factor-ops {__version__} 编译生成，未改动目标仓库任何文件"],
+        "metadata": {
+            "origin_factor_id": record.get("factor_id", ""),
+            "calc_expr": expression,
+            "generator": f"factor-ops {__version__}",
+            "target": TARGET_NAME,
+            "windows": windows,
+            "functions": functions,
+            "source_fields": [*fields, *groups],
+        },
+    }
+
+
+TEST_HEADER = '''"""{display}（{name}）提交测试。
+
+由 factor-ops 编译器生成，供目标仓库按文件单独运行（其 CI 就是这么调 pytest 的）。
+覆盖：索引对齐、输入乱序、预热缺失、空面板、缺列报错、黄金值（参照引擎在确定性
+面板上算出的首末有效点，容差 1e-9 相对量级）。
+"""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from factor import compute
+
+
+'''
+
+TEST_BODY = '''
+
+GOLDENS = {goldens}
+
+NONNULL_EXPECTED = {nonnull}
+
+
+class Test{cls}(unittest.TestCase):
+    def test_index_alignment(self):
+        panel = _panel()
+        result = compute(panel)
+        self.assertEqual(len(result), len(panel))
+        self.assertTrue(result.index.equals(panel.index))
+
+    def test_shuffled_input_gives_same_values(self):
+        panel = _panel()
+        shuffled = panel.sample(frac=1.0, random_state=11)
+        straight = compute(panel)
+        mixed = compute(shuffled)
+        self.assertEqual(list(mixed.index), list(shuffled.index))
+        np.testing.assert_allclose(
+            mixed.sort_index().to_numpy(), straight.sort_index().to_numpy(),
+            rtol=1e-12, atol=1e-15, equal_nan=True,
+        )
+
+    def test_warmup_is_missing(self):
+        result = compute(_panel(periods=5))
+        self.assertTrue(result.isna().any(), "短面板应产生缺失，不许用更短窗口凑值")
+
+    def test_empty_panel(self):
+        self.assertEqual(len(compute(_panel(periods=1).iloc[0:0])), 0)
+
+    def test_missing_field_raises(self):
+        panel = _panel(periods=5).drop(columns=["{drop_field}"])
+        with self.assertRaises((KeyError, ValueError)):
+            compute(panel)
+
+    def test_no_infinities(self):
+        result = compute(_panel())
+        self.assertFalse(np.isinf(result.to_numpy()).any(), "分母保护失效会产生 inf")
+
+    def test_golden_values(self):
+        panel = _panel()
+        result = compute(panel)
+        lookup = {}
+        for date, code, value in zip(panel["date"], panel["code"], result.to_numpy()):
+            if pd.notna(value):
+                lookup[(code, str(pd.Timestamp(date).date()))] = float(value)
+        for code, date, expected in GOLDENS:
+            with self.subTest(code=code, date=date):
+                self.assertIn((code, date), lookup)
+                self.assertLessEqual(
+                    abs(lookup[(code, date)] - expected),
+                    1e-9 * max(1.0, abs(expected)),
+                )
+        self.assertGreaterEqual(len(lookup), NONNULL_EXPECTED)
+
+
+if __name__ == "__main__":
+    unittest.main()
+'''
+
+
+def _test_file(record: dict, slug: str, expression: str) -> str:
+    scope = _namespace()
+    frame = scope["_reference_frame"]()
+    values = evaluate(expression, Context(frame))
+    nonnull = int(values.notna().sum())
+    goldens = _goldens(expression)
+    generated = generate(expression)
+    drop_map = {"returns": "close", "vwap": "amount", "turn": "turnover_rate", "amount": "amount"}
+    drop_field = drop_map.get(generated.fields[0], generated.fields[0]) if generated.fields else "close"
+    cls = "".join(part.capitalize() for part in slug.split("_")) or "Factor"
+    header = TEST_HEADER.replace("{display}", record.get("name_cn") or slug).replace("{name}", slug)
+    body = (TEST_BODY.replace("{cls}", cls).replace("{goldens}", repr(goldens))
+            .replace("{nonnull}", str(nonnull)).replace("{drop_field}", drop_field))
+    return header + PANEL_SOURCE + body
+
+
+def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileResult:
+    """把字典里的一行编译成提交三文件；不确定的一律停下并给出原因。"""
+    factor_id = str(record.get("factor_id") or "").strip()
+    slug = slug_for(factor_id)
+    expression = clean(str(record.get("calc_expr") or ""))
+    if not expression:
+        return CompileResult(factor_id, slug, BLOCKED_EMPTY, "字典未提供计算表达式", expression)
+
+    info = analyze(expression)
+    if info.error:
+        status = BLOCKED_SYNTAX
+        if info.error.startswith("E_EMPTY"):
+            status = BLOCKED_EMPTY
+        return CompileResult(factor_id, slug, status, info.error, expression,
+                             functions=info.functions, fields=info.fields)
+    if info.unknown_functions:
+        return CompileResult(factor_id, slug, BLOCKED_OP,
+                             "未登记算子：" + ", ".join(info.unknown_functions), expression,
+                             functions=info.functions, fields=info.fields)
+    if info.unknown_fields:
+        return CompileResult(factor_id, slug, BLOCKED_FIELD,
+                             "未登记字段：" + ", ".join(info.unknown_fields), expression,
+                             functions=info.functions, fields=info.fields)
+    try:
+        generated = generate(expression)
+    except Exception as error:  # noqa: BLE001  生成期错误按语法/参数分别归因
+        code = getattr(error, "code", "")
+        status = BLOCKED_SYNTAX if code == "E_SYNTAX" else BLOCKED_WINDOW
+        return CompileResult(factor_id, slug, status, f"生成失败：{error}", expression,
+                             functions=info.functions, fields=info.fields)
+    if _unbound_window(expression):
+        return CompileResult(factor_id, slug, BLOCKED_WINDOW, "滚动窗口未绑定为常量", expression,
+                             functions=info.functions, fields=info.fields)
+
+    required, note_lines, unresolved = panel_fields(generated.fields, generated.groups)
+    if unresolved:
+        return CompileResult(factor_id, slug, BLOCKED_DATA,
+                             "字段无面板来源：" + ", ".join(unresolved), expression,
+                             functions=info.functions, fields=info.fields,
+                             required_fields=required)
+
+    missing_demo = [name for name in required if name not in DEMO_COLUMNS]
+    demo_ready = not missing_demo
+    status = STATUS_COMPILED if demo_ready else STATUS_DEMO_BLOCKED
+    reason = "可在目标 demo 面板（OHLCV）上执行" if demo_ready else (
+        "目标 demo 面板缺字段：" + ", ".join(missing_demo) + "（提交前需对方补数据或改声明）")
+
+    try:
+        files = {
+            "factor.py": _factor_py(record, expression, str(record.get("name_cn") or slug)),
+            "spec.json": json.dumps(
+                _spec(record, slug, generated.fields, generated.groups, required, note_lines, expression),
+                ensure_ascii=False, indent=2) + "\n",
+            "test_factor.py": _test_file(record, slug, expression),
+        }
+    except ExprError as error:
+        # 参照面板拿不到字段 → 连黄金值都算不出来，不许生成无法自证的提交
+        return CompileResult(factor_id, slug, BLOCKED_DATA,
+                             "参照面板缺字段，无法生成黄金值：" + error.message, expression,
+                             functions=info.functions, fields=info.fields,
+                             required_fields=required)
+    notes = [*note_lines, f"目标契约：{TARGET_CONTRACT}",
+             f"对方 demo 面板列：{', '.join(DEMO_COLUMNS)}"]
+    return CompileResult(factor_id, slug, status, reason, expression, info.functions,
+                         info.fields, required, demo_ready, files, notes)

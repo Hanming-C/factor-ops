@@ -1,0 +1,145 @@
+# 编译到 AgentMatrix 提交目录（目标适配层）
+
+本文件说明 `factor_ops.target_agentmatrix` 与两个工具：把本库表达式编译成目标仓库
+`submissions/<name>/` 的三文件契约，并按**对方的读取方式**逐项验证。
+
+**范围**：只做「格式适配 + 计算保真」。判定信号有没有用（IC/ICIR/成本/样本外）不在这里，
+也不调用对方任何会改仓库的流程。
+
+## 一、目标端到底怎么读（取自对方仓库，只读引用）
+
+| 证据文件 | 读取规则 |
+|---|---|
+| `submissions/README.md` | 一个因子一个目录，**必须有** `factor.py`、`spec.json`、`test_factor.py` |
+| `scripts/ci_factor_validate.py` | 读 `spec.json` 的 `factor_name` 与 `required_fields`；`set(required_fields) <= set(panel.columns)` 不满足即 `field_mapping_match failed` |
+| 同上 | 现造 demo 面板：**60 个交易日 × 8 只股票，seed=42，只有 date/code/open/high/low/close/volume/amount** |
+| 同上 | `importlib` 载入 `factor.py` 后调用 `compute(panel)`，结果按 `panel.index` 拼进因子帧 |
+| `contracts/factor_research.py` | `spec.json` 的字段集合是 `FactorResearchSpec` 的 18 个字段 |
+| 对方 CI 调用方式 | 按文件跑 pytest：`pytest <dir>/test_factor.py`（同目录同名文件会 import mismatch） |
+
+三条硬约束因此成立：
+
+1. `required_fields` 只能写**面板里真实存在的底层列**——派生字段（`returns`、`vwap`）必须落到 `close`、`amount`+`volume`；
+2. `factor.py` 必须自包含，只依赖 `numpy` / `pandas` / `math`，**不得反向 import factor_ops**；
+3. `test_factor.py` 必须能单文件跑通。
+
+## 二、编译流程
+
+```text
+字典行（factor_id + calc_expr + 名称/定义/来源）
+        ↓ analyze：算子是否登记、字段是否登记、窗口是否常量
+        ↓ generate：拿到真实用到的字段与分组键
+        ↓ panel_fields：标准字段 → 面板底层列（派生字段落到底层列）
+        ↓ 判 demo 可用性：required_fields ⊆ demo 列 ?
+        ↓ 生成三文件：factor.py（RUNTIME + to_python）/ spec.json / test_factor.py
+        ↓ 生成期算黄金值（参照引擎在确定性面板上的首末有效点）
+```
+
+`spec.json` 除对方必填项外，把我们自己的可追溯信息放进 `metadata`：`origin_factor_id`、`calc_expr`、
+`windows`、`functions`、`source_fields`、生成器版本。`formula` 字段写人可读公式（给评审看），
+**不承担计算**——对方也只把它当元数据。
+
+## 三、编译结果分类（互斥，逐条留原因）
+
+| 状态 | 含义 | 处理 |
+|---|---|---|
+| `COMPILED` | 三文件齐备，且能在对方 demo 面板上算出值 | 可直接作为提交候选 |
+| `COMPILED_DEMO_BLOCKED` | 三文件齐备，但依赖 demo 面板没有的字段（如 `turnover_rate`、`index_returns`） | 提交前需对方补数据或改声明 |
+| `BLOCKED_EMPTY` | 字典没有计算表达式 | 回填表达式后再编译 |
+| `BLOCKED_SYNTAX` | 不是单因子表达式（赋值、模型调用、非法运算符） | 归入模型/流程型，不进算子库 |
+| `BLOCKED_OP` | 含未登记算子（`dl_predict`、`sde_vol`、`fde_*` 等） | 需先登记算子 |
+| `BLOCKED_FIELD` | 含未登记字段 | 先补字段登记与口径 |
+| `BLOCKED_WINDOW` | 滚动窗口不是常量（如 `nu`/`n` 未定） | 回原文确认，不猜窗口 |
+| `BLOCKED_DATA` | 字段已登记但本库与目标面板都没有数据 | 补数据源，不伪造字段 |
+
+## 四、本次实测（本库 87 条字典，真实面板 536,302 行）
+
+编译：
+
+| 结果 | 条数 |
+|---|---|
+| COMPILED（demo 可执行） | 15 |
+| COMPILED_DEMO_BLOCKED（缺 turn / index_returns） | 6 |
+| BLOCKED_DATA | 23 |
+| BLOCKED_EMPTY | 25 |
+| BLOCKED_OP | 7 |
+| BLOCKED_SYNTAX | 5 |
+| BLOCKED_FIELD | 3 |
+| BLOCKED_WINDOW | 3 |
+| **合计** | **87** |
+
+验证（21 个产物，七项检查）：
+
+| 检查 | 结果 |
+|---|---|
+| `spec_schema`（能被 `FactorResearchSpec` 构造，无未知键） | 21/21 passed |
+| `isolation`（imports 仅 `__future__/math/numpy/pandas`） | 21/21 passed |
+| `unit_tests`（逐文件 pytest） | 21/21 passed（各 7 用例 + 黄金值 subtests） |
+| `parity`（真实面板 vs 引擎：主键、缺失掩码、数值） | 21/21 passed，`max_abs_diff = 0.0`，`mask_mismatch = 0` |
+| `demo_panel`（对方 60×8 OHLCV 面板） | 10 passed；5 insufficient_history；6 failed（缺字段） |
+| `target_ci`（直接调对方 `validate_submission`） | 15 条 `target_error`（对方缺 `summarize_factor_frame`）；6 条 `failed`（field_mapping_match） |
+
+逐因子：
+
+| 目录 | 因子 ID | demo 面板 | 单元测试 | 数值一致性（有效点） |
+|---|---|---|---|---|
+| amihud_20 | HM:AMIHUD_20 | passed（320 点） | passed | 0.0（530,302） |
+| amplitude_20 | HM:AMPLITUDE_20 | passed（320） | passed | 0.0（530,302） |
+| beta_252 | HM:BETA_252 | failed（缺 index_returns） | passed | 0.0（460,702） |
+| intraday_rev_20 | HM:INTRADAY_REV_20 | passed（328） | passed | 0.0（530,602） |
+| ivol_60_mkt | HM:IVOL_60_MKT | failed（缺 index_returns） | passed | 0.0（500,602） |
+| kplus_20 | HM:KPLUS_20 | passed（320） | passed | 0.0（530,302） |
+| maxret_20 | HM:MAXRET_20 | passed（320） | passed | 0.0（530,302） |
+| mom_12_1 | HM:MOM_12_1 | insufficient_history | passed | 0.0（460,702） |
+| mom_24_1 | HM:长期动量 MOM_24_1 | insufficient_history | passed | 0.0（385,102） |
+| mom_6_1 | HM:MOM_6_1 | insufficient_history | passed | 0.0（498,502） |
+| nret_20 | HM:NRET_20 | passed（320） | passed | 0.0（530,302） |
+| pead_21 | HM:PEAD_21 | failed（缺 index_returns） | passed | 0.0（530,002） |
+| plus_20 | HM:PLUS_20 | passed（320） | passed | 0.0（530,302） |
+| rev_1m | HM:REV_1M | passed（312） | passed | 0.0（530,002） |
+| rev_3m | HM:REV_3M | insufficient_history | passed | 0.0（517,402） |
+| shadow_ratio_20 | HM:SHADOW_RATIO_20 | passed（328） | passed | 0.0（530,602） |
+| turnover_20 | HM:TURNOVER_20 | failed（缺 turnover_rate） | passed | 0.0（526,756） |
+| turnover_change | HM:TURNOVER_CHANGE | failed（缺 turnover_rate） | passed | 0.0（457,852） |
+| turnover_vol_60 | HM:TURNOVER_VOL_60 | failed（缺 turnover_rate） | passed | 0.0（514,876） |
+| vol_20 | HM:VOL_20 | passed（320） | passed | 0.0（530,302） |
+| vol_60 | HM:VOL_60 | insufficient_history | passed | 0.0（518,302） |
+
+`insufficient_history` 的含义是：对方 demo 面板只有 60 个交易日，窗口 ≥ 60 的因子整段落在预热期，
+**这不是实现错误**——在真实面板上这些因子有效点分别是 38.5 万–51.8 万行。
+
+## 五、目标侧三个摩擦点（不改对方代码，只记录）
+
+1. **`summarize_factor_frame` 缺失**：`scripts/ci_factor_validate.py` 里
+   `from research_core.factor_lab.evaluation import compute_forward_returns, summarize_factor_frame`
+   在当前仓库状态下抛 `ImportError`，导致其自身 CI 脚本在该步中断。我们的验证器因此单独跑
+   「demo 面板执行」与「真实面板一致性」，不依赖这段代码是否修好。
+2. **demo 面板只有 60 个交易日**：252/504 日窗口的因子永远拿不到有效点，CI 会误判为
+   `coverage_ratio = 0`。建议对方把 demo 面板扩到 ≥ 320 个交易日（我们的确定性测试面板就是 320 天）。
+3. **demo 面板没有 `turnover_rate` / `index_returns`**：换手率与基准相关因子（本库 6 条）无法在
+   demo 上验证；若要覆盖，需对方在 demo 面板里加这两列，否则只能按 `COMPILED_DEMO_BLOCKED` 交付。
+
+## 六、命令
+
+```bash
+# 1) 批量编译（只写自己的 build 目录）
+python3 tools/compile_agentmatrix.py \
+    --dictionary ~/Desktop/factor-catalog/factor-db/data/dictionary.csv \
+    --out build/agentmatrix_bundles
+
+# 2) 按对方读取方式验证（只读对方仓库）
+python3 tools/verify_agentmatrix_bundles.py \
+    --bundles build/agentmatrix_bundles \
+    --teacher-repo ~/Desktop/agentmatrix-research \
+    --panel ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_ohlc.parquet \
+    --benchmark ~/Desktop/agentmatrix-research/data/factor_lab/panel_ohlc/csi300_index_daily.parquet
+```
+
+产物：`build/agentmatrix_bundles/<slug>/{factor.py,spec.json,test_factor.py,manifest.json}`、
+`compile_report.{json,csv}`、`verify_report.json`。`build/` 已在 `.gitignore` 里，不入库。
+
+## 七、边界
+
+- 不改对方仓库任何文件；不向其写分支、不推提交。上传与否由用户决定。
+- 不生成"看起来能跑"的近似实现：缺字段、缺算子、窗口未绑定一律阻断，并给出具体原因。
+- 一致性判据是**全量主键 + 缺失掩码 + 数值**，不是相关系数，也不是"能跑就算过"。
