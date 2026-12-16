@@ -56,6 +56,13 @@ def esc(text: str) -> str:
     return html.escape(text or "")
 
 
+def display_path(path: Path) -> str:
+    """对外显示的路径：只留文件名/相对片段，不暴露本机绝对路径（页面可能被分享或发布）。"""
+    parts = Path(path).parts
+    keep = [p for p in parts if p not in ("/",)] and parts[-2:] or parts[-1:]
+    return "/".join(keep) or Path(path).name
+
+
 def safe_windows(expression: str) -> list[int]:
     """滚动窗口参数（解析不了的表达式返回空，不因为一条坏表达式打断整页渲染）。"""
     try:
@@ -300,7 +307,8 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None) -> dic
         "<title>因子 → AgentMatrix 标准格式：对照视图</title>",
         f"<style>{CSS}</style>",
         "<h1>因子 → AgentMatrix 标准格式：对照视图",
-        f"<small>生成于 {datetime.now().strftime('%Y-%m-%d %H:%M')}　｜　源：{esc(str(dictionary))}　｜　状态：{esc(str(bundles / '_state.json'))}</small></h1>",
+        f"<small>生成于 {datetime.now().strftime('%Y-%m-%d %H:%M')}　｜　字典：{esc(display_path(dictionary))}"
+        f"　｜　状态：{esc(display_path(bundles / '_state.json'))}</small></h1>",
         "<p class='note'>左栏是我们库里原来的写法，中栏是编译器做的事，右栏是对方真正读到的产物（"
         f"<code>{esc(TARGET_CONTRACT)}</code>）。任何一栏都不改变因子含义：右栏产物与引擎逐点一致才标 READY。</p>",
         "<div class='kpis'>",

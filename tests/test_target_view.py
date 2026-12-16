@@ -86,3 +86,4 @@ def test_page_is_self_contained(tmp_path: Path):
     page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
     assert "<style>" in page and "<script>" in page
     assert "http://" not in page and "https://" not in page, "不能引用外部资源，要能离线发给别人"
+    assert "/Users/" not in page and "/home/" not in page, "页面可能被分享/发布，不能出现本机绝对路径"
