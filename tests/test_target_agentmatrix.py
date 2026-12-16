@@ -104,7 +104,7 @@ def test_turnover_needs_column_outside_target_demo_panel():
     ("dl_predict(model=GRU, features=[hf_bar])", BLOCKED_OP),
     ("stddev(ols_resid(returns, factor_returns, 60), 60)", BLOCKED_FIELD),
     ("stddev(eps_est) / max(abs(ts_mean(eps_est)), 1e-8)", BLOCKED_WINDOW),
-    ("holders / delay(holders, report=1) - 1", BLOCKED_WINDOW),
+    ("holders / delay(holders, report=1) - 1", BLOCKED_WINDOW),  # 关键字给窗口，签名不认
     ("delay(close, 21) / delay(close, 252) % 2", BLOCKED_SYNTAX),
 ])
 def test_blocked_classification(expression: str, status: str):
@@ -112,6 +112,12 @@ def test_blocked_classification(expression: str, status: str):
     assert not result.compiled
     assert result.status in {status, BLOCKED_EMPTY}
     assert result.reason
+
+
+def test_keyword_window_argument_reports_readable_reason():
+    result = compile_record(record(calc_expr="holders / delay(holders, report=1) - 1"))
+    assert result.status == BLOCKED_WINDOW
+    assert "report" in result.reason and "list index out of range" not in result.reason
 
 
 def test_missing_window_reason_names_the_call():

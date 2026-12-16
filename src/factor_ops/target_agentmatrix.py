@@ -201,6 +201,11 @@ def _missing_window_arguments(expression: str) -> list[str]:
         if not isinstance(node, ast.Call):
             continue
         name = getattr(node.func, "id", "") or ""
+        if node.keywords:
+            # 例：delay(x, report=1) —— 表达式语言只接位置参数，关键字写法要回原文确认
+            keyword = node.keywords[0].arg
+            problems.append(f"{name}() 用了不支持的参数 {keyword}=（写法待回原文确认）")
+            continue
         position = window_argument(name)
         if position < 0:
             continue
@@ -440,15 +445,18 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
     unbound = _missing_window_arguments(expression)
     if unbound:
         return CompileResult(factor_id, slug, BLOCKED_WINDOW,
-                             "滚动算子缺窗口参数：" + ", ".join(unbound) + "（回原文确认，不猜窗口）",
+                             "窗口/参数待确认：" + "；".join(unbound) + "（回原文确认，不猜）",
                              expression, functions=info.functions, fields=info.fields)
     try:
         generated = generate(expression)
     except Exception as error:  # noqa: BLE001  生成期错误按语法/参数分别归因
         code = getattr(error, "code", "")
-        status = BLOCKED_SYNTAX if code == "E_SYNTAX" else BLOCKED_WINDOW
-        detail = "非单因子表达式" if status == BLOCKED_SYNTAX else "参数不合法"
-        return CompileResult(factor_id, slug, status, f"{detail}：{error}", expression,
+        if code == "E_SYNTAX":
+            return CompileResult(factor_id, slug, BLOCKED_SYNTAX, f"非单因子表达式：{error}", expression,
+                                 functions=info.functions, fields=info.fields)
+        return CompileResult(factor_id, slug, BLOCKED_WINDOW,
+                             "参数不合法：位置参数（窗口/滞后天数）缺失或写法与签名不符，回原文确认"
+                             f"（底层报错 {type(error).__name__}）", expression,
                              functions=info.functions, fields=info.fields)
 
     required, note_lines, unresolved = panel_fields(generated.fields, generated.groups)
