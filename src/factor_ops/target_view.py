@@ -223,6 +223,7 @@ table.map td { border-bottom:1px solid var(--line); padding:4px 6px; vertical-al
 .chip.ok{color:var(--ok);background:#f0faf3} .chip.bad{color:var(--bad);background:#fdf2f2}
 .chip.warn{color:var(--warn);background:#fdf9ef} .chip.mute{color:var(--mute)}
 footer { margin-top:26px; color:var(--mute); font-size:12px; }
+a.back { display:inline-block; margin-left:10px; font-size:12px; color:#2563eb; text-decoration:none; }
 """
 
 JS = """
@@ -250,7 +251,8 @@ document.querySelectorAll('.toolbar button[data-open]').forEach(btn => {
 """
 
 
-def render_view(dictionary: Path, bundles: Path, out: Path | None = None) -> dict:
+def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
+                back_url: str | None = None) -> dict:
     """渲染对照页；返回 {out, records, compiled, ready, counts}。"""
     dictionary = Path(dictionary).expanduser()
     bundles = Path(bundles)
@@ -307,6 +309,7 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None) -> dic
         "<title>因子 → AgentMatrix 标准格式：对照视图</title>",
         f"<style>{CSS}</style>",
         "<h1>因子 → AgentMatrix 标准格式：对照视图",
+        (f"<a class='back' href=\"{esc(back_url)}\">← 回到因子字典</a>" if back_url else ""),
         f"<small>生成于 {datetime.now().strftime('%Y-%m-%d %H:%M')}　｜　字典：{esc(display_path(dictionary))}"
         f"　｜　状态：{esc(display_path(bundles / '_state.json'))}</small></h1>",
         "<p class='note'>左栏是我们库里原来的写法，中栏是编译器做的事，右栏是对方真正读到的产物（"

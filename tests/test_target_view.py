@@ -80,6 +80,16 @@ def test_render_view_shows_verification_when_state_has_it(tmp_path: Path):
     assert result["ready"] == 1, "验证通过的条数要能被上层读到"
 
 
+def test_back_link_only_when_published(tmp_path: Path):
+    dictionary = write_dictionary(tmp_path / "dictionary.csv",
+                                  [record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)")])
+    local = Path(render_view(dictionary, tmp_path / "b", tmp_path / "local.html")["out"]).read_text(encoding="utf-8")
+    assert "回到因子字典" not in local, "本地视图不该有站点链接"
+    published = Path(render_view(dictionary, tmp_path / "b", tmp_path / "pub.html",
+                                 back_url="../index.html")["out"]).read_text(encoding="utf-8")
+    assert 'href="../index.html"' in published and "回到因子字典" in published
+
+
 def test_page_is_self_contained(tmp_path: Path):
     dictionary = write_dictionary(tmp_path / "dictionary.csv",
                                   [record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)")])

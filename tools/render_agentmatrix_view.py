@@ -31,9 +31,11 @@ def main() -> None:
     parser.add_argument("--dictionary", required=True)
     parser.add_argument("--bundles", default=str(ROOT / "build" / "agentmatrix_bundles"))
     parser.add_argument("--out", default="")
+    parser.add_argument("--back-url", default="", help="发布到站点时给一个「返回」链接，例如 ../index.html")
     args = parser.parse_args()
     result = render_view(Path(args.dictionary), Path(args.bundles),
-                         Path(args.out) if args.out else None)
+                         Path(args.out) if args.out else None,
+                         back_url=args.back_url or None)
     print(json.dumps(result, ensure_ascii=False, indent=1))
 
 
