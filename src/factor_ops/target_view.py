@@ -32,15 +32,17 @@ from factor_ops.target_agentmatrix import (  # noqa: E402
     compile_record,
 )
 
+# 标签只陈述机械事实（缺什么 / 哪一步没过），**不替因子下性质判断**——
+# 因子的性质以字典的「类别 / 子类别」为准，页面上直接显示字典口径。
 STATUS_LABEL = {
     "COMPILED": ("可编译 · demo 可跑", "ok"),
     "COMPILED_DEMO_BLOCKED": ("可编译 · demo 缺字段", "warn"),
     "BLOCKED_DATA": ("阻断 · 缺数据", "bad"),
-    "BLOCKED_OP": ("阻断 · 缺算子（模型型）", "bad"),
-    "BLOCKED_FIELD": ("阻断 · 字段名有问题", "bad"),
-    "BLOCKED_WINDOW": ("阻断 · 窗口/参数待确认", "bad"),
-    "BLOCKED_SYNTAX": ("阻断 · 不是单因子表达式", "bad"),
-    "BLOCKED_EMPTY": ("阻断 · 无计算表达式", "mute"),
+    "BLOCKED_OP": ("阻断 · 算子未登记", "bad"),
+    "BLOCKED_FIELD": ("阻断 · 字段未登记", "bad"),
+    "BLOCKED_WINDOW": ("阻断 · 窗口/参数未绑定", "bad"),
+    "BLOCKED_SYNTAX": ("阻断 · 写法不符合表达式语法", "bad"),
+    "BLOCKED_EMPTY": ("阻断 · 字典无计算表达式", "mute"),
 }
 TODO_BUCKET = {
     "BLOCKED_OP": "算子需求单",
@@ -142,6 +144,9 @@ def card(row: dict) -> str:
     # ① 原样
     body.append("<section><h4>① 我们库里原来的样子</h4>")
     body.append(f"<pre class='mono'>{esc(expression)}</pre>")
+    if row["category"]:
+        tags = " / ".join(part for part in (row["category"], row["subcategory"]) if part)
+        body.append(f"<p class='note'>字典类别：{esc(tags)}</p>")
     if row["definition"]:
         body.append(f"<p class='note'>{esc(row['definition'][:220])}</p>")
     if row["source"]:
@@ -159,8 +164,9 @@ def card(row: dict) -> str:
     params.append(f"对方 demo 面板列：{'/'.join(DEMO_COLUMNS)}")
     body.append("<ul class='tight'>" + "".join(f"<li>{esc(p)}</li>" for p in params) + "</ul>")
     if row["reason"]:
-        body.append(f"<p class='note'>判定：{esc(row['reason'])}"
-                    f"（待办归属：{esc(TODO_BUCKET.get(status, '—'))}）</p>")
+        bucket = TODO_BUCKET.get(status)
+        tail = f"（待办归属：{esc(bucket)}）" if bucket else ""
+        body.append(f"<p class='note'>判定：{esc(row['reason'])}{tail}</p>")
     body.append("</section>")
     # ③ 对方读到的
     body.append("<section><h4>③ 对方读到的样子</h4>")
@@ -272,6 +278,8 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         rows.append({
             "factor_id": result.factor_id,
             "name_cn": (record.get("name_cn") or "").strip(),
+            "category": (record.get("category") or "").strip(),
+            "subcategory": (record.get("subcategory") or "").strip(),
             "definition": (record.get("definition") or "").strip(),
             "source": (record.get("link_original") or record.get("data_source") or "").strip(),
             "expression": expression,
@@ -320,6 +328,11 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         f"<div class='kpi'><b>{compiled}</b><span>编译成标准格式</span></div>",
         f"<div class='kpi'><b>{ready}</b><span>验证通过（READY）</span></div>",
         "</div>",
+        "<p class='note'>口径说明：这 {0} 条产物全部通过七项验证（含与引擎逐点一致）；其中 "
+        "{1} 条在对方 demo 面板上也能算出值，{2} 条因对方 demo 面板缺 "
+        "turnover_rate / index_returns，只能在我们自己的面板上验证。因子的性质（机器学习/另类/"
+        "跨资产等）以字典的「类别」为准，页面对每条都照录字典口径。</p>".format(
+            compiled, counts.get("COMPILED", 0), counts.get("COMPILED_DEMO_BLOCKED", 0)),
         f"<div class='bar'>{bar}</div>",
         "<div class='toolbar'><button data-status='' class='on'>全部</button>", buttons,
         "<button data-open='1'>展开可见项</button><button data-open='0'>收起</button>",

@@ -80,6 +80,19 @@ def test_render_view_shows_verification_when_state_has_it(tmp_path: Path):
     assert result["ready"] == 1, "验证通过的条数要能被上层读到"
 
 
+def test_labels_state_facts_not_judgements(tmp_path: Path):
+    """标签只能说「缺什么/哪一步没过」，不能替因子下性质判断（曾把另类/跨资产因子写成「模型型」）。"""
+    dictionary = write_dictionary(tmp_path / "dictionary.csv", [
+        record("HM:NEWS_JUMP", "fama_macbeth(x)", category="风险", subcategory="另类"),
+        record("HM:DIV_STABILITY", "count(dividend, 3y) / 3", category="盈利质量", subcategory="分红"),
+    ])
+    page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
+    for banned in ("模型型", "不是单因子表达式"):
+        assert banned not in page, f"标签不该出现性质判断词：{banned}"
+    assert "阻断 · 算子未登记" in page and "阻断 · 写法不符合表达式语法" in page
+    assert "字典类别：" in page and "风险 / 另类" in page, "性质要照录字典口径"
+
+
 def test_back_link_only_when_published(tmp_path: Path):
     dictionary = write_dictionary(tmp_path / "dictionary.csv",
                                   [record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)")])
