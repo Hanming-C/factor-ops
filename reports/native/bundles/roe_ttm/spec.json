@@ -40,7 +40,7 @@
     "origin_factor_id": "HM:ROE_TTM",
     "calc_expr": "np_ttm / ((equity + equity_period_start) / 2)",
     "native_formula": "(NP_TTM / ((EQUITY + EQUITY_PERIOD_START) / 2))",
-    "generator": "factor-ops 1.2.0",
+    "generator": "factor-ops 1.3.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

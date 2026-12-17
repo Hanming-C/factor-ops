@@ -18,9 +18,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -41,8 +43,11 @@ class StageFailed(RuntimeError):
         self.detail = detail
 
 
-def run(command: list[str], stage: str, *, cwd: Path | None = None) -> str:
-    result = subprocess.run(command, cwd=str(cwd or ROOT), capture_output=True, text=True)
+def run(command: list[str], stage: str, *, cwd: Path | None = None,
+        env: dict[str, str] | None = None) -> str:
+    environment = {**os.environ, **(env or {})}
+    result = subprocess.run(command, cwd=str(cwd or ROOT), capture_output=True, text=True,
+                            env=environment)
     if result.returncode != 0:
         tail = (result.stderr or result.stdout).strip().splitlines()[-6:]
         raise StageFailed(stage, f"{Path(command[1]).name} 退出码 {result.returncode}：" + " / ".join(tail))
@@ -143,7 +148,103 @@ def write_data_needs(report: dict, out_dir: Path) -> dict:
             "without_contract": payload["without_contract"]}
 
 
-def summary_text(delta: dict, report: dict, stages: dict, published: dict, needs: dict) -> str:
+def load_records(dictionary: Path) -> dict[str, dict]:
+    import csv
+
+    with dictionary.open(encoding="utf-8-sig") as handle:
+        return {row.get("factor_id", ""): row for row in csv.DictReader(handle) if row.get("factor_id")}
+
+
+def with_patch_environment(work: Path) -> Path:
+    """把算子补丁套到上游的一份临时拷贝上：子模块保持干净，环境可复现、可丢弃。"""
+    patch = ROOT / "integrations" / "agentmatrix" / "agentmatrix-operators.patch"
+    if not patch.is_file():
+        raise StageFailed("含补丁环境", "没有算子补丁（先跑 tools/build_operator_patch.py）")
+    from factor_ops import upstream as upstream_module  # 延迟导入：先给出行内错误
+
+    target = work / "upstream-patched"
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(upstream_module.locate(), target,
+                    ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+    run(["git", "init", "-q"], "含补丁环境", cwd=target)
+    run(["git", "apply", "-p1", str(patch)], "含补丁环境", cwd=target)
+    return target
+
+
+def gap_detail(mapping: dict, records: dict) -> list[dict]:
+    detail = []
+    for operator, factor_ids in sorted(mapping.items()):
+        detail.append({
+            "operator": operator,
+            "factor_count": len(factor_ids),
+            "factors": factor_ids,
+            "sources": [{
+                "factor_id": fid,
+                "expression": (records.get(fid) or {}).get("calc_expr", ""),
+                "definition": ((records.get(fid) or {}).get("definition") or "")[:240],
+                "document": ((records.get(fid) or {}).get("link_original")
+                             or (records.get(fid) or {}).get("data_source") or ""),
+            } for fid in factor_ids],
+        })
+    return detail
+
+
+def gap_worklist(base: dict, patched: dict, records: dict) -> dict:
+    """算子缺口的处置清单。
+
+    * ``covered_by_patch``：我们的算子补丁已经实现，只等上游合入——不是搁置，是交付排期。
+    * ``unresolved``：补丁也盖不住，**必须补进算子库**，周流水线据此报未完成。
+    * ``decision_pending``：模型/映射类与未绑定窗口，需要研究侧给口径，不是算子能补的。
+    """
+    base_gaps = base.get("operator_gaps", {}) or {}
+    remaining = patched.get("operator_gaps", {}) or {}
+    covered = {name: ids for name, ids in base_gaps.items() if name not in remaining}
+    pending = [{
+        "factor_id": item["factor_id"],
+        "status": item["status"],
+        "reason": item.get("reason", ""),
+    } for item in patched.get("entries", [])
+        if item["status"] in ("BLOCKED_MODEL", "BLOCKED_SYNTAX", "BLOCKED_WINDOW", "BLOCKED_FIELDS")]
+    return {
+        "covered_by_patch": gap_detail(covered, records),
+        "unresolved": gap_detail(remaining, records),
+        "decision_pending": pending,
+    }
+
+
+def worklist_markdown(worklist: dict, patched: dict) -> str:
+    lines = ["# 算子缺口处置清单", "",
+             f"上游 commit：`{patched.get('upstream', {}).get('commit', '')[:12]}`"
+             f"（基线上游 + 我们的算子补丁）", ""]
+    unresolved = worklist["unresolved"]
+    lines += ["## 一、必须补进算子库（补丁也没盖住）", ""]
+    if unresolved:
+        for item in unresolved:
+            lines.append(f"### `{item['operator']}`（{item['factor_count']} 条因子）")
+            for source in item["sources"]:
+                lines += [f"- 因子：`{source['factor_id']}`",
+                          f"  - 表达式：`{source['expression']}`",
+                          f"  - 原文定义：{source['definition'] or '（字典未填 definition）'}",
+                          f"  - 出处：{source['document'] or '（字典未填链接）'}"]
+            lines.append("")
+        lines += ["处置：按原文定义实现 → 登记本库算子 → 加进 "
+                  "`integrations/agentmatrix/operators_ext.py` → "
+                  "跑 `python3 tools/build_operator_patch.py`、`tools/operator_parity.py` 逐点比对 → 重跑流水线。", ""]
+    else:
+        lines += ["无。", ""]
+
+    covered = worklist["covered_by_patch"]
+    lines += ["## 二、补丁已实现、等上游合入（不算搁置）", ""]
+    lines += [f"- `{item['operator']}`：{item['factor_count']} 条因子 "
+              f"（{'、'.join(item['factors'])}）" for item in covered] or ["无。"]
+    lines += ["", "## 三、需要研究侧给口径（不是算子问题）", ""]
+    lines += [f"- `{item['factor_id']}`（{item['status']}）：{item['reason'][:120]}"
+              for item in worklist["decision_pending"]] or ["无。"]
+    return "\n".join(lines) + "\n"
+
+
+def summary_text(delta: dict, report: dict, stages: dict, published: dict, needs: dict,
+                 patched_report: dict | None = None, unresolved_ops: list[str] | None = None) -> str:
     counts = report.get("counts", {})
     with_formula = report.get("with_formula", 0)
     compiled = report.get("native_compiled", 0)
@@ -162,6 +263,14 @@ def summary_text(delta: dict, report: dict, stages: dict, published: dict, needs
                      + "、".join(f"{name}×{len(ids)}" for name, ids in sorted(gaps.items())))
     else:
         lines.append("目标算子缺口：无。")
+    if patched_report is not None:
+        covered = len(gaps) - len(unresolved_ops or [])
+        lines.append(f"含算子补丁后：{patched_report.get('native_compiled')} 条进目标词汇、"
+                     f"{patched_report.get('native_verified')} 条过目标验证器；"
+                     f"补丁已盖住 {covered} 个算子。")
+    if unresolved_ops:
+        lines.append("❗ 补丁也没盖住的算子（必须补进算子库，不算完成）："
+                     + "、".join(unresolved_ops) + "；清单见 reports/native/operator_gap_worklist.md")
     if counts.get("BLOCKED_MODEL"):
         lines.append(f"需模型/映射实现（不是算子问题）：{counts['BLOCKED_MODEL']} 条。")
     if counts.get("NATIVE_DATA"):
@@ -230,6 +339,33 @@ def main() -> None:
     report = json.loads((Path(args.native_bundles) / "native_report.json").read_text(encoding="utf-8"))
     stages["原生编译与验证"] = f"{report['native_verified']}/{report['with_formula']} 过目标验证器"
 
+    # 2b) 同一份字典再跑一遍「基线上游 + 我们的算子补丁」：这才是"有公式都能跑通"的实际环境
+    work = Path(tempfile.mkdtemp(prefix="factor-pipeline-"))
+    patched_bundles = work / "native_bundles_patched"
+    patched_report = None
+    unresolved_ops: list[str] = []
+    try:
+        patched_root = with_patch_environment(work)
+        run([sys.executable, str(ROOT / "tools" / "native_sync.py"),
+             "--dictionary", str(dictionary), "--out", str(patched_bundles)],
+            "原生编译与验证（含算子补丁）", env={"FACTOR_OPS_UPSTREAM": str(patched_root)})
+        patched_report = json.loads(
+            (patched_bundles / "native_report.json").read_text(encoding="utf-8"))
+        unresolved_ops = sorted(patched_report.get("operator_gaps", {}))
+        stages["含算子补丁"] = (f"{patched_report['native_verified']}/{patched_report['with_formula']} "
+                                f"过目标验证器")
+        worklist = gap_worklist(report, patched_report, load_records(dictionary))
+        archive_dir = Path(args.archive_dir)
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        (archive_dir / "operator_gap_worklist.json").write_text(
+            json.dumps(worklist, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (archive_dir / "operator_gap_worklist.md").write_text(
+            worklist_markdown(worklist, patched_report), encoding="utf-8")
+        stages["算子缺口清单"] = (f"补丁已盖 {len(worklist['covered_by_patch'])} 个 / "
+                                  f"还需补 {len(worklist['unresolved'])} 个")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
     # 3) 对照页
     view = Path(args.self_bundles) / "view.html"
     patch_summary = ROOT / "reports" / "operator-patch" / "summary.json"
@@ -284,12 +420,19 @@ def main() -> None:
 
     needs = write_data_needs(report, archive)
     stages["取数清单"] = f"{needs['waiting']} 条 / {needs['fields']} 列"
-    summary = summary_text(delta, report, stages, published, needs)
+    summary = summary_text(delta, report, stages, published, needs, patched_report, unresolved_ops)
     (Path(args.native_bundles) / "weekly_summary.txt").write_text(summary + "\n", encoding="utf-8")
     print(json.dumps({"delta": {key: len(value) for key, value in delta.items()},
                       "counts": report.get("counts", {}),
+                      "patched_counts": (patched_report or {}).get("counts", {}),
+                      "unresolved_operators": unresolved_ops,
                       "published": published, "state": str(state_path)}, ensure_ascii=False, indent=2))
     print("\n" + summary)
+    if unresolved_ops:
+        # 有公式、又缺算子 = 这周不算完成：清单已经写好，按它补算子后重跑
+        raise StageFailed("算子缺口", "补丁也没盖住这些算子，必须补进算子库："
+                          + "、".join(unresolved_ops)
+                          + "（清单：reports/native/operator_gap_worklist.md）")
 
 
 if __name__ == "__main__":

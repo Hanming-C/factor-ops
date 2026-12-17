@@ -23,7 +23,7 @@ def record(expression: str, factor_id: str = "HM:TEST") -> dict:
 
 @pytest.mark.parametrize("expression, expected", [
     ("ts_mean(close, 20)", "MEAN(CLOSE, 20)"),
-    ("avg(volume, 5)", "MEAN(VOLUME, 5)"),
+    ("avg(volume, 5)", "((VOLUME + (VOLUME - DELTA(VOLUME, 4))) / 2)"),
     ("stddev(returns, 60)", "STD(RETURNS, 60)"),
     ("ts_std(turn, 20)", "STD(TURNOVER_RATE, 20)"),
     ("rank(returns)", "RANK(RETURNS)"),

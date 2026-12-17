@@ -79,6 +79,66 @@ def test_data_needs_lists_columns_with_contracts(tmp_path):
     assert payload["fields"]["cap"]["factors"] == ["HM:BP"]
 
 
+def test_gap_worklist_splits_covered_and_unresolved():
+    """补丁盖住的和没盖住的必须分开：没盖住的要报未完成，不能搁置。"""
+    pipeline = load_pipeline()
+    base = {"operator_gaps": {"ZSCORE": ["HM:X"], "SKEWOPS": ["HM:Y"]}, "entries": []}
+    patched = {"operator_gaps": {"SKEWOPS": ["HM:Y"]}, "entries": [
+        {"factor_id": "HM:M", "status": "BLOCKED_MODEL", "reason": "需要模型实现"},
+        {"factor_id": "HM:V", "status": "NATIVE_VERIFIED", "reason": ""},
+    ], "upstream": {"commit": "64c063a7479c"}}
+    records = {"HM:Y": {"calc_expr": "skewops(close, 20)", "definition": "三阶矩",
+                        "link_original": "https://example.org/paper"}}
+    worklist = pipeline.gap_worklist(base, patched, records)
+    assert [item["operator"] for item in worklist["covered_by_patch"]] == ["ZSCORE"]
+    assert [item["operator"] for item in worklist["unresolved"]] == ["SKEWOPS"]
+    assert worklist["decision_pending"][0]["factor_id"] == "HM:M"
+    source = worklist["unresolved"][0]["sources"][0]
+    assert source["definition"] == "三阶矩" and source["document"].endswith("paper")
+
+    markdown = pipeline.worklist_markdown(worklist, patched)
+    assert "必须补进算子库" in markdown and "`SKEWOPS`" in markdown
+    assert "三阶矩" in markdown and "64c063a7479c" in markdown
+
+
+def test_avg_lowers_through_delta():
+    """期初期末均值用差分恒等展开，n=1 就是原值。"""
+    from factor_ops import native
+    assert native.NATIVE_EXT_OPS  # 表非空，防止误删
+    result = native.to_native("avg(equity, 4)")
+    assert result.formula == "((EQUITY + (EQUITY - DELTA(EQUITY, 3))) / 2)"
+    assert native.to_native("avg(equity, 1)").formula == "EQUITY"
+
+
+def test_patch_environment_is_reproducible(tmp_path):
+    """含补丁环境必须是从锁定的上游 + 我们的补丁现搭的，且不动子模块。"""
+    pipeline = load_pipeline()
+    from factor_ops import upstream as upstream_module
+
+    before = upstream_module.commit()
+    root = pipeline.with_patch_environment(tmp_path)
+    assert (root / "research_core" / "factor_lab" / "operators_ext.py").is_file()
+    assert upstream_module.commit() == before  # 子模块没被碰
+    probe = subprocess.run([sys.executable, "-c",
+                            "import sys; sys.path.insert(0, '.');"
+                            "from research_core.factor_lab.formula_compiler import compile_formula;"
+                            "from research_core.factor_lab.operators_ext import ts_median;"
+                            "print('ok')"],
+                           cwd=root, capture_output=True, text=True)
+    assert probe.returncode == 0, probe.stderr[-300:]
+
+
+def test_summary_flags_unresolved_operators():
+    pipeline = load_pipeline()
+    report = {"counts": {}, "with_formula": 62, "native_compiled": 43, "native_verified": 17,
+              "operator_gaps": {"NEWOP": ["HM:Z"]}}
+    patched = {"native_compiled": 53, "native_verified": 20}
+    line = pipeline.summary_text({"added": [], "changed": [], "removed": []}, report, {}, {},
+                                 {"waiting": 0, "fields": 0}, patched, ["NEWOP"])
+    assert "含算子补丁后：53 条进目标词汇、20 条过目标验证器" in line
+    assert "必须补进算子库" in line and "NEWOP" in line
+
+
 pytestmark_upstream = pytest.mark.skipif(not upstream.status()["available"],
                                          reason="上游 checkout 未初始化")
 

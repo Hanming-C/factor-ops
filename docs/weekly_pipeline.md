@@ -18,6 +18,8 @@ python3 tools/weekly_pipeline.py --panel <panel.parquet> --benchmark <index.parq
 |---|---|---|
 | 自包含编译 | `tools/agentmatrix_sync.py`（无真面板时只编译） | 打印退出码与最后几行日志 |
 | 原生编译与验证 | `tools/native_sync.py`：降级到目标词汇 → 目标算子执行 → 与本地引擎逐点比对 → 目标 `validate_submission` | 同上 |
+| 原生编译与验证（含算子补丁） | 把 `integrations/agentmatrix/*.patch` 套到上游的一份**临时拷贝**上再跑同一遍（子模块保持干净） | 同上 |
+| 算子缺口清单 | 对比上面两组结果：补丁盖住的 / **还需要补的** / 需要研究侧给口径的，写成 `reports/native/operator_gap_worklist.{md,json}` | 同上 |
 | 渲染对照页 | `tools/render_agentmatrix_view.py` | 同上 |
 | 留档 | 报告 + 各因子产物复制进 `reports/native/`（默认，可用 `--archive-dir` 改） | 同上 |
 | 取数清单 | 把「等真实列」的因子汇总成 `reports/native/data_needs_by_column.csv` / `data_needs_by_factor.csv` / `data_needs.json` | 同上 |
@@ -46,7 +48,21 @@ python3 tools/weekly_pipeline.py --panel <panel.parquet> --benchmark <index.parq
 
 摘要同时写到 `build/native_bundles/weekly_summary.txt`，并作为定时任务的投递内容进收件箱。
 
-## 四、自动化的边界（故意的）
+## 四、算子缺口不许搁置（硬要求）
+
+每周跑顺序是「基线上游」一遍、「基线上游 + 我们的算子补丁」再一遍，然后三分类：
+
+| 类别 | 含义 | 流水线行为 |
+|---|---|---|
+| 补丁已盖住 | 我们的扩展算子已经实现，只等上游合入 | 记入清单，不算失败 |
+| **还需要补的** | 补丁也没盖住 | **退出码非零**（周任务算未完成），并写清单：算子名、涉及因子、表达式、**字典里的原文定义与出处** |
+| 需要研究侧给口径 | 模型/映射类、未绑定窗口、原文非公式 | 列出并说明缺什么，不自己拍板 |
+
+定时任务会接着按清单把算子补上：登记本库算子 → 加进 `integrations/agentmatrix/operators_ext.py`
+→ `build_operator_patch.py` 重新生成补丁 → `operator_parity.py` 逐点比对必须一致 →
+重跑流水线。**有公式的因子都要跑通**，缺算子就补算子，不能停在"报告里提一句"。
+
+## 五、自动化的边界（故意的）
 
 | 不自动 | 原因 |
 |---|---|

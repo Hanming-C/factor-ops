@@ -37,7 +37,7 @@
     "origin_factor_id": "HM:BP",
     "calc_expr": "equity / cap",
     "native_formula": "(EQUITY / CAP)",
-    "generator": "factor-ops 1.2.0",
+    "generator": "factor-ops 1.3.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [],

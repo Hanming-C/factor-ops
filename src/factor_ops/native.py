@@ -32,7 +32,6 @@ NATIVE_OPS: dict[str, str] = {
     "sign": "SIGN",
     "rank": "RANK",
     "ts_rank": "TS_RANK",
-    "avg": "MEAN",
     "ts_mean": "MEAN",
     "stddev": "STD",
     "ts_std": "STD",
@@ -209,6 +208,17 @@ class _Lower:
 
         if name in NATIVE_EXT_OPS:
             return self._extension(name, NATIVE_EXT_OPS[name], args)
+
+        if name == "avg":
+            # 期初期末均值 (x_t + x_{t-n+1}) / 2，用差分恒等展开；n=1 时就是 x 本身
+            if len(args) not in (1, 2):
+                raise NativeError(STATUS_SYNTAX, "avg 需要 (x, n) 或只给 x")
+            inner = self.emit(args[0])
+            span = 2 if len(args) == 1 else int(float(_num(args[1])))
+            if span <= 1:
+                return inner
+            self.notes.append(f"avg(x,{span}) 展开为目标端的 ((x + (x - DELTA(x,{span - 1}))) / 2)")
+            return f"(({inner} + ({inner} - DELTA({inner}, {span - 1}))) / 2)"
 
         if name == "sqrt":
             # 目标端没有 SQRT，用幂运算表达：对非负输入恒等；负输入两端口径不同

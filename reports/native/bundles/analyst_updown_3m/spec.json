@@ -38,7 +38,7 @@
     "origin_factor_id": "HM:ANALYST_UPDOWN_3M",
     "calc_expr": "(n_up - n_down) / n_cover",
     "native_formula": "((N_UP - N_DOWN) / N_COVER)",
-    "generator": "factor-ops 1.2.0",
+    "generator": "factor-ops 1.3.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [],

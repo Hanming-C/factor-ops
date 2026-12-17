@@ -40,7 +40,7 @@
     "origin_factor_id": "HM:EPS_REV_3M",
     "calc_expr": "eps_fy1 / delay(eps_fy1, 90) - 1",
     "native_formula": "((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)",
-    "generator": "factor-ops 1.2.0",
+    "generator": "factor-ops 1.3.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

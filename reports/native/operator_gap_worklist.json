@@ -1,0 +1,186 @@
+{
+  "covered_by_patch": [
+    {
+      "operator": "GROUP_MEAN",
+      "factor_count": 2,
+      "factors": [
+        "HM:INDUSTRY_MOM_12_1",
+        "HM:产能周期文本因子"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:INDUSTRY_MOM_12_1",
+          "expression": "delay(close, 21) / delay(close, 252) - 1 - industry_mean(delay(close, 21) / delay(close, 252) - 1, industry)",
+          "definition": "个股 12-1 月收益减去同行业同口径收益，衡量行业内的相对强弱。",
+          "document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf"
+        },
+        {
+          "factor_id": "HM:产能周期文本因子",
+          "expression": "industry_mean(llm_tag(report_text, \"capacity_cycle\"), industry)",
+          "definition": "用大模型从行业研报中抽取产能周期标签，构造行业层面的景气与产能信号。",
+          "document": "https://finance.sina.com.cn/stock/stockzmt/2026-12-04/doc-inkaxhpq8738594.shtml"
+        }
+      ]
+    },
+    {
+      "operator": "MAX2",
+      "factor_count": 2,
+      "factors": [
+        "HM:SHADOW_RATIO_20",
+        "HM:TURNOVER_VOL_60"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:SHADOW_RATIO_20",
+          "expression": "ts_mean((close - low) / max(high - low, 1e-8), 20)",
+          "definition": "近 20 日收盘价在当日高低区间中所处位置的均值，衡量收盘强弱与买盘承接。",
+          "document": "真实A股行情/财务（新浪财经 akshare）· 输入：最高、最低、收盘"
+        },
+        {
+          "factor_id": "HM:TURNOVER_VOL_60",
+          "expression": "ts_std(turn, 60) / max(ts_mean(turn, 60), 1e-8)",
+          "definition": "近 60 日换手率的标准差与其均值之比，衡量换手率的稳定程度。",
+          "document": "真实A股行情/财务（新浪财经 akshare）· 输入：每日换手率"
+        }
+      ]
+    },
+    {
+      "operator": "MULTIRESID",
+      "factor_count": 1,
+      "factors": [
+        "HM:IVOL_60"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:IVOL_60",
+          "expression": "stddev(ols_resid(returns, factor_returns, 60), 60) * sqrt(252)",
+          "definition": "滚动剔除市场、规模、价值等风格暴露后残差的波动（年化），衡量特质风险。",
+          "document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf"
+        }
+      ]
+    },
+    {
+      "operator": "REGRESID",
+      "factor_count": 1,
+      "factors": [
+        "HM:IVOL_60_MKT"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:IVOL_60_MKT",
+          "expression": "stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)",
+          "definition": "个股收益中剔除市场（沪深300）联动后剩余部分的波动水平，取近 60 个交易日并年化。",
+          "document": "真实A股行情/财务（新浪财经 akshare）· 输入：个股日收益、沪深300指数日收益"
+        }
+      ]
+    },
+    {
+      "operator": "TS_MEDIAN",
+      "factor_count": 1,
+      "factors": [
+        "HM:TARGET_RETURN"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:TARGET_RETURN",
+          "expression": "ts_median(target_price, 20) / close - 1",
+          "definition": "有效目标价中位数相对当日未复权收盘价的上涨空间。",
+          "document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf"
+        }
+      ]
+    },
+    {
+      "operator": "VECMEDIAN25",
+      "factor_count": 1,
+      "factors": [
+        "HM:同行相对现金盈利 PR-CP"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:同行相对现金盈利 PR-CP",
+          "expression": "(cfo_ttm + rd_ttm) / ta - industry_median((cfo_ttm + rd_ttm) / ta, peers=25)",
+          "definition": "公司经营现金流与研发投入之和占总资产的比重，减去同行中位数，衡量相对现金盈利能力。",
+          "document": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7734979"
+        }
+      ]
+    },
+    {
+      "operator": "VECTOR_STD",
+      "factor_count": 1,
+      "factors": [
+        "HM:EST_DISPERSION"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:EST_DISPERSION",
+          "expression": "stddev(eps_est) / max(abs(ts_mean(eps_est)), 1e-8)",
+          "definition": "同一预测期分析师 EPS 预测的标准差与其均值之比，衡量预期分歧程度。",
+          "document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf"
+        }
+      ]
+    },
+    {
+      "operator": "ZSCORE",
+      "factor_count": 1,
+      "factors": [
+        "HM:研报文本复合因子"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:研报文本复合因子",
+          "expression": "zscore(industry_mean(llm_tag(report_text, \"capacity_cycle\"), industry)) + zscore(industry_mean(llm_tag(report_text, \"demand_structure\"), industry))",
+          "definition": "把产能周期与需求结构两类文本标签合成为研报文本复合信号。",
+          "document": "https://finance.sina.com.cn/stock/stockzmt/2026-12-04/doc-inkaxhpq8738594.shtml"
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "decision_pending": [
+    {
+      "factor_id": "HM:深度学习全频段融合因子",
+      "status": "BLOCKED_MODEL",
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:Score_v5 深度学习因子",
+      "status": "BLOCKED_MODEL",
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:GAN_GRU 因子",
+      "status": "BLOCKED_MODEL",
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:结构化情绪因子（特征解释 vs 残差）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:VolSDEFactor 符号波动率因子",
+      "status": "BLOCKED_MODEL",
+      "reason": "sde_vol 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:宏观新闻跳跃风险因子",
+      "status": "BLOCKED_MODEL",
+      "reason": "fama_macbeth 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:预期特质波动率 Expected IVOL",
+      "status": "BLOCKED_MODEL",
+      "reason": "expected_component 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:债券信号股票因子",
+      "status": "BLOCKED_MODEL",
+      "reason": "map_to_equity 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:SUE",
+      "status": "BLOCKED_WINDOW",
+      "reason": "窗口/次幂参数未绑定到具体数值：n"
+    }
+  ]
+}
