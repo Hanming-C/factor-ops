@@ -121,6 +121,8 @@ def main() -> None:
     parser.add_argument("--native-bundles", default=str(ROOT / "build" / "native_bundles"))
     parser.add_argument("--panel", default="")
     parser.add_argument("--benchmark", default="")
+    parser.add_argument("--archive-dir", default=str(ROOT / "reports" / "native"),
+                        help="结果快照落到哪个目录（默认进仓库的 reports/native）")
     parser.add_argument("--publish", action="store_true", help="发布到自己的仓库（不动目标仓库）")
     parser.add_argument("--site-repo", default=str(DEFAULT_SITE_REPO))
     args = parser.parse_args()
@@ -172,7 +174,8 @@ def main() -> None:
     stages["渲染对照页"] = "完成"
 
     # 4) 留档（仓库里能直接看结果，不必重跑）
-    archive = ROOT / "reports" / "native"
+    archive = Path(args.archive_dir)
+    archive.mkdir(parents=True, exist_ok=True)
     bytes_written = 0
     for name in ("native_report.json", "native_gaps.json"):
         source = Path(args.native_bundles) / name

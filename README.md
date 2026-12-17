@@ -3,7 +3,7 @@
 把「因子公式」变成「能算对的东西」：一套统一口径的算子 + 一个只认白名单的表达式引擎，
 再加两件验证工具（字典覆盖率、与既有真值逐点对照）。不含任何授权行情数据。
 
-- 当前版本 **1.1.0**。编译器是验证前的公式读取与计算层；两条产物路径：自包含实现（[接入说明](docs/target_agentmatrix.md)）与**目标原生公式**（[native_target](docs/native_target.md)）。
+- 当前版本 **1.2.0**。全自动流程见 [每周流水线](docs/weekly_pipeline.md)：一条命令跑完编译 → 目标验证 → 报告 → 上站点。编译器是验证前的公式读取与计算层；两条产物路径：自包含实现（[接入说明](docs/target_agentmatrix.md)）与**目标原生公式**（[native_target](docs/native_target.md)）。
 - 原生路径把公式降级到目标验证器自己的公式词汇，产物 `compute(panel)` 直接调用目标的 `compile_formula`，因此"目标算子库看不懂"这件事由目标解析器当场判定，不由我们声明。上游版本锁在 `upstream/LOCK.json`。
 - 算子口径写在 `registry/*.yaml`（唯一来源），代码只是实现。
 - 算子库回答「算得对不对」；验证器回答「有没有用」——两件事分开验。
@@ -17,6 +17,10 @@ pytest -q
 ```
 
 ```bash
+# 每周一条命令：字典 → 编译（自包含 + 原生）→ 目标验证 → 报告 → 上站点
+python3 tools/weekly_pipeline.py            # 本地全跑
+python3 tools/weekly_pipeline.py --publish  # 再发布到自己的仓库（不碰目标仓库）
+
 # 公式 → 目标原生提交（解析 + 目标算子执行 + 逐点比对 + 目标验证器本体）
 python3 tools/native_sync.py --out build/native_bundles
 python3 tools/native_sync.py --compile-only --require-complete   # 有缺口即退出 1
