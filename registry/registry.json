@@ -68,6 +68,9 @@
     "correlation": {
       "id": "STATS_CORRELATION",
       "name": "correlation",
+      "aliases": [
+        "ts_corr"
+      ],
       "name_zh": "滚动相关系数",
       "category": "statistics",
       "signature": "correlation(x, y, d) -> Series",
@@ -101,6 +104,9 @@
     "delay": {
       "id": "TS_DELAY",
       "name": "delay",
+      "aliases": [
+        "ts_delay"
+      ],
       "name_zh": "时间滞后",
       "category": "time_series",
       "signature": "delay(x, d) -> Series",
@@ -132,6 +138,43 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "delay.yaml"
+    },
+    "delta": {
+      "id": "OPS_DELTA",
+      "name": "delta",
+      "name_zh": "滞后差分",
+      "category": "time_series",
+      "signature": "delta(x, d) -> Series",
+      "definition": "当前减去前 d 个交易日的值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d + 1",
+      "min_history": "d + 1",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "delta(close, 1)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "当前减去前 d 个交易日的值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "aliases": [
+        "ts_delta"
+      ],
+      "_file": "delta.yaml"
     },
     "group_rank": {
       "id": "GROUP_RANK",
@@ -299,6 +342,73 @@
       "status": "tested",
       "_file": "max.yaml"
     },
+    "min": {
+      "id": "OPS_MIN",
+      "name": "min",
+      "name_zh": "逐元素最小值",
+      "category": "math",
+      "signature": "min(x, y) -> Series",
+      "definition": "逐元素取两者中小值",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "y"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "min(close, open)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "逐元素取两者中小值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "min.yaml"
+    },
+    "multi_resid": {
+      "id": "OPS_MULTI_RESID",
+      "name": "multi_resid",
+      "name_zh": "多因子回归当日残差",
+      "category": "time_series",
+      "signature": "multi_resid(y, x, d) -> Series",
+      "definition": "按股票滚动含截距最小二乘；x 必须为稳定顺序的多因子收益向量，秩不足返回缺失",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "y",
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "multi_resid(returns, factor_returns, 60)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "按股票滚动含截距最小二乘；x 必须为稳定顺序的多因子收益向量，秩不足返回缺失",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "multi_resid.yaml"
+    },
     "neutralize": {
       "id": "GROUP_NEUTRALIZE",
       "name": "neutralize",
@@ -404,6 +514,37 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "ols_slope.yaml"
+    },
+    "peer_median25": {
+      "id": "OPS_PEER_MEDIAN25",
+      "name": "peer_median25",
+      "name_zh": "同行中位数",
+      "category": "statistics",
+      "signature": "peer_median25(x) -> Series",
+      "definition": "恰好25家指定同行的数值向量取中位数，不按行业代替",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "peer_median25(peer_cash_profit_25)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "恰好25家指定同行的数值向量取中位数，不按行业代替",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "peer_median25.yaml"
     },
     "rank": {
       "id": "CROSS_RANK",
@@ -537,6 +678,9 @@
     "ts_count": {
       "id": "TS_COUNT",
       "name": "ts_count",
+      "aliases": [
+        "count"
+      ],
       "name_zh": "窗口内有效观测数",
       "category": "statistics",
       "signature": "ts_count(x, d) -> Series",
@@ -560,7 +704,7 @@
       "tests": "tests/test_new_ops.py",
       "reference_impl": "手算非缺失个数",
       "notes": [
-        "字典里的 count(x, 3y) 换算成交易日约 756。"
+        "非空观测数不等于分红事件数；年度事件须用各年事件数。"
       ],
       "owner": "Hanming-C",
       "version": "1.0.0",
@@ -666,6 +810,40 @@
       "status": "tested",
       "_file": "ts_median.yaml"
     },
+    "ts_min": {
+      "id": "OPS_TS_MIN",
+      "name": "ts_min",
+      "name_zh": "滚动最小值",
+      "category": "time_series",
+      "signature": "ts_min(x, d) -> Series",
+      "definition": "过去 d 个交易日最小值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "ts_min(close, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "过去 d 个交易日最小值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "ts_min.yaml"
+    },
     "ts_rank": {
       "id": "TS_RANK",
       "name": "ts_rank",
@@ -702,6 +880,9 @@
     "ts_std": {
       "id": "TS_STD",
       "name": "ts_std",
+      "aliases": [
+        "stddev"
+      ],
       "name_zh": "滚动标准差",
       "category": "statistics",
       "signature": "ts_std(x, d, ddof=0) -> Series",
@@ -733,6 +914,102 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "ts_std.yaml"
+    },
+    "ts_sum": {
+      "id": "OPS_TS_SUM",
+      "name": "ts_sum",
+      "name_zh": "滚动求和",
+      "category": "time_series",
+      "signature": "ts_sum(x, d) -> Series",
+      "definition": "过去 d 个交易日之和",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "ts_sum(volume, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "过去 d 个交易日之和",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "ts_sum.yaml"
+    },
+    "vector_mean": {
+      "id": "OPS_VECTOR_MEAN",
+      "name": "vector_mean",
+      "name_zh": "同一时点向量均值",
+      "category": "statistics",
+      "signature": "vector_mean(x) -> Series",
+      "definition": "同一股票同一时点的向量均值",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "vector_mean(eps_est)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "同一股票同一时点的向量均值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "vector_mean.yaml"
+    },
+    "vector_std": {
+      "id": "OPS_VECTOR_STD",
+      "name": "vector_std",
+      "name_zh": "同一时点向量总体标准差",
+      "category": "statistics",
+      "signature": "vector_std(x) -> Series",
+      "definition": "向量总体标准差，ddof=0",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "vector_std(eps_est)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "向量总体标准差，ddof=0",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "vector_std.yaml"
     },
     "winsorize": {
       "id": "CROSS_WINSORIZE",
@@ -804,25 +1081,38 @@
     "abs": "MATH_ABS",
     "avg": "TS_AVG",
     "correlation": "STATS_CORRELATION",
+    "ts_corr": "STATS_CORRELATION",
     "delay": "TS_DELAY",
+    "ts_delay": "TS_DELAY",
+    "delta": "OPS_DELTA",
+    "ts_delta": "OPS_DELTA",
     "group_rank": "GROUP_RANK",
     "industry_mean": "GROUP_MEAN",
     "industry_median": "GROUP_MEDIAN",
     "log": "MATH_LOG",
     "max": "MATH_MAX",
+    "min": "OPS_MIN",
+    "multi_resid": "OPS_MULTI_RESID",
     "neutralize": "GROUP_NEUTRALIZE",
     "ols_resid": "STATS_OLS_RESID",
     "ols_slope": "STATS_OLS_SLOPE",
+    "peer_median25": "OPS_PEER_MEDIAN25",
     "rank": "CROSS_RANK",
     "resid_std": "STATS_RESID_STD",
     "sign": "MATH_SIGN",
     "sqrt": "MATH_SQRT",
     "ts_count": "TS_COUNT",
+    "count": "TS_COUNT",
     "ts_max": "TS_MAX",
     "ts_mean": "TS_MEAN",
     "ts_median": "TS_MEDIAN",
+    "ts_min": "OPS_TS_MIN",
     "ts_rank": "TS_RANK",
     "ts_std": "TS_STD",
+    "stddev": "TS_STD",
+    "ts_sum": "OPS_TS_SUM",
+    "vector_mean": "OPS_VECTOR_MEAN",
+    "vector_std": "OPS_VECTOR_STD",
     "winsorize": "CROSS_WINSORIZE",
     "zscore": "CROSS_ZSCORE"
   }

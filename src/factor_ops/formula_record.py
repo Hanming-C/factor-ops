@@ -49,7 +49,8 @@ def parse_tree(text):
 def formula_record(record, result):
     has_files = result.compiled and all(result.files.get(f) for f in ('spec.json', 'factor.py', 'test_factor.py'))
     status = '没有公式' if not result.expression else ('可编译' if has_files else '等待数据')
-    text = result.expression
+    from .expr import clean
+    text = clean(record.get("calc_expr") or result.expression)
     need = result.reason
     if status == '没有公式':
         need = '字典未填写计算表达式。请根据原文补录，已有的构造说明保留在左栏。'
@@ -78,4 +79,6 @@ def formula_record(record, result):
     elif result.status == 'BLOCKED_OP':
         need = '需补充以下计算步骤的实现或对应输出：' + result.reason.removeprefix('未登记算子：')
     return {"factor_id": result.factor_id, "status": status, "original": record.get('calc_expr') or '',
-            "tree": parse_tree(text) if text else None, "needed": need}
+            "tree": parse_tree(text) if text else None, "needed": need,
+            "executable": result.expression if has_files else None,
+            "inputs": result.required_fields, "missing_ops": result.missing_ops}

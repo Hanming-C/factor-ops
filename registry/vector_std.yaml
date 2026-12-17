@@ -1,0 +1,22 @@
+id: "OPS_VECTOR_STD"
+name: "vector_std"
+name_zh: "同一时点向量总体标准差"
+category: "statistics"
+signature: "vector_std(x) -> Series"
+definition: "向量总体标准差，ddof=0"
+params: {}
+grouping: "同一行"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "1"
+min_history: "1"
+lookahead: false
+inputs: ["x"]
+outputs: ["原索引 Series"]
+example: "vector_std(eps_est)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_compiler_upgrade.py"
+reference_impl: "向量总体标准差，ddof=0"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["按输入可见时间对齐，不前向填充"]

@@ -85,7 +85,7 @@ def field_map_html(fields: list[str], groups: list[str]) -> str:
                         f"<td class='note'>按当日行业截面分组；需行业分类数据</td></tr>")
         else:
             rows.append(f"<tr><td><code>{esc(name)}</code></td><td>→</td><td>需数据源提供</td>"
-                        f"<td class='note'>本库面板无此列</td></tr>")
+                        f"<td class='note'>计算时须提供该列</td></tr>")
     if not rows:
         rows.append("<tr><td colspan=4 class='note'>该因子没有字段依赖</td></tr>")
     return "<table class='map'>" + "".join(rows) + "</table>"
@@ -137,6 +137,10 @@ def card(row: dict) -> str:
     body.append("</section>")
     # ② 编译器做的
     body.append("<section><h4>② 编译器做的事</h4>")
+    if item.get('executable') and item['executable'] != expression:
+        body.append(f"<p class='note'>转换后的表达式</p><pre>{esc(item['executable'])}</pre>")
+    if item.get('missing_ops'):
+        body.append(f"<p>需补实现：{esc(', '.join(item['missing_ops']))}</p>")
     if item['needed']:
         body.append(f"<p>{esc(item['needed'])}</p>")
     if row['fields'] or row['groups']:
@@ -256,6 +260,8 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
     for record in records:
         result = compile_record(record)
         entry = (state.get("factors") or {}).get(result.factor_id) or {}
+        if entry.get("verified_sha256") and entry.get("verified_sha256") != result.manifest()["files"]:
+            entry = {}
         expression = result.expression
         try:
             generated = generate(expression) if expression else None
@@ -304,7 +310,7 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         f"<small>生成于 {datetime.now().strftime('%Y-%m-%d %H:%M')}　｜　字典：{esc(display_path(dictionary))}"
         f"　｜　状态：{esc(display_path(bundles / '_state.json'))}</small></h1>",
         f"<p>共 {len(rows)} 条 · {with_expr} 条有计算表达式，其中 {structured} 条已转成机器可读的公式结构。</p>",
-        "<p class='note'>没有公式指未填写计算表达式。等待数据包括还需补参数、模型输出或计算实现的记录。可编译指已生成提交三文件，不代表因子有效。</p>",
+        "<p class='note'>没有公式指未填写计算表达式。等待数据包括还需补参数、模型输出或计算实现的记录。可编译指已生成提交三文件，仍须提供列出的输入；不代表已接入真实数据或因子有效。</p>",
         f"<div class='bar'>{bar}</div>",
         "<div class='toolbar'><button data-label='' class='on'>全部</button>", buttons,
         "<button data-open='1'>展开可见项</button><button data-open='0'>收起</button>",

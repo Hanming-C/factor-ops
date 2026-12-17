@@ -41,7 +41,12 @@ def load() -> list[dict]:
 
 def main() -> None:
     entries = load()
-    aliases = {name: entry["id"] for entry in entries for name in [entry["name"]]}
+    aliases = {}
+    for entry in entries:
+        for name in [entry['name'], *entry.get('aliases', [])]:
+            if name in aliases:
+                raise SystemExit(f'重复算子名或别名: {name}')
+            aliases[name] = entry['id']
     payload = {
         "version": "3.0.0",
         "operators": {entry["name"]: entry for entry in entries},

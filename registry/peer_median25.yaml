@@ -1,0 +1,22 @@
+id: "OPS_PEER_MEDIAN25"
+name: "peer_median25"
+name_zh: "同行中位数"
+category: "statistics"
+signature: "peer_median25(x) -> Series"
+definition: "恰好25家指定同行的数值向量取中位数，不按行业代替"
+params: {}
+grouping: "同一行"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "1"
+min_history: "1"
+lookahead: false
+inputs: ["x"]
+outputs: ["原索引 Series"]
+example: "peer_median25(peer_cash_profit_25)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_compiler_upgrade.py"
+reference_impl: "恰好25家指定同行的数值向量取中位数，不按行业代替"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["按输入可见时间对齐，不前向填充"]

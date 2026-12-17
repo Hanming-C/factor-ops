@@ -6,6 +6,21 @@
 **范围**：只做「格式适配 + 计算保真」。判定信号有没有用（IC/ICIR/成本/样本外）不在这里，
 也不调用对方任何会改仓库的流程。
 
+## 0.9.0 现行入口（下文历史统计不作当前覆盖率）
+
+```bash
+python3 tools/agentmatrix_sync.py --dictionary dictionary.csv --out build/check --no-verify --require-complete
+```
+
+只检查编译，不开验证器。每条公式保留 `metadata.original_expr` 与 `metadata.calc_expr`；调用 `factor.py` 的 `compute(panel)`，面板键为 date、code。缺输入时报错，不用模拟值补生产数据。`test_factor.py` 中的确定性数字仅测试程序。检查 `compile_gaps.json`（所有未编译表达式）和 `operator_gaps.json`（未实现调用到受影响因子的映射）。严格模式有缺口就退出 1；不阻止字典收录。普通增量同步也会重新检查，旧结果不作为本轮成功依据。
+
+已有算子的组合可通过字典可选列 `operator_defs`（JSON）声明，例如 `{"spread":{"args":["a","b"],"body":"(a-b)/b","source":"定义出处"}}`。调用 `spread(close,open)` 展开为对应算术树。只允许可信、已核对定义；不接受任意 Python。新算法需要实现引擎和独立代码生成两条路径并补测试，不自动推测定义。
+
+- `*_report_lag1/4` 和 `*_period_start` 必须提供当时可见的可比报告期值、计量期初值；不能用前一交易日替代。`dividend_events_y0…y2` 为近三个已实施年度现金分红事件次数。
+- `eps_est` 为同公司同预测期的分析师数值向量，总体标准差。`factor_returns` 为稳定顺序多因子向量，含截距，满窗回归取当日残差；不接受标量指数替代。
+- `peer_cash_profit_25` 由上游按原文名单提供 25 家同行现金盈利比值；`text_*` 接数值标签，不实现大模型抽取；`w_i`、`f_i` 逐项传入，不代选权重。
+- 原始口径仍需复核。能生成文件不表示预测模型已训练、字段已接通、因子有效或通过远端 CI。
+
 ## 一、目标端到底怎么读（取自对方仓库，只读引用）
 
 | 证据文件 | 读取规则 |

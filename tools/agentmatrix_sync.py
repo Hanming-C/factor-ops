@@ -50,9 +50,16 @@ def main() -> None:
     parser.add_argument("--export", default="", help="把 READY 产物复制成干净的 submissions 目录树")
     parser.add_argument("--full", action="store_true", help="忽略指纹，全部重编重验")
     parser.add_argument("--no-verify", action="store_true")
+    parser.add_argument('--require-complete', action='store_true',help='任何非空公式未编译则返回非零；只用于编译检查')
     args = parser.parse_args()
+    if args.require_complete and (not args.no_verify or args.export):
+        parser.error('--require-complete 须配 --no-verify 且不能导出')
 
     records = load_dictionary(Path(args.dictionary))
+    if args.require_complete:
+        ids = [str(r.get('factor_id') or '').strip() for r in records]
+        if not ids or not all(ids) or len(ids)!=len(set(ids)) or 'calc_expr' not in records[0]:
+            parser.error('字典为空、主键缺失/重复或缺少 calc_expr 列')
     ctx = load_reference(args.panel, args.benchmark or None) if args.panel else None
     result = sync(
         records,
@@ -65,12 +72,13 @@ def main() -> None:
         export_dir=Path(args.export) if args.export else None,
     )
     payload = result.as_json()
-    payload["new_ready"] = [
-        row["factor_name"] for row in result.rows
-        if row["status"] in ("COMPILED", "COMPILED_DEMO_BLOCKED")
-        and result.actions.get("NEW")
-    ][:20]
+    gaps = json.loads((Path(args.out)/'compile_gaps.json').read_text(encoding='utf-8'))
+    payload['uncompiled_formulas'] = len(gaps)
+    payload['unresolved_operators'] = sorted({op for row in gaps for op in row['missing_ops']})
+    payload['compiled_total'] = sum(row['status'].startswith('COMPILED') for row in result.rows)
     print(json.dumps(payload, ensure_ascii=False, indent=2))
+    if args.require_complete and gaps:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

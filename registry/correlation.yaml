@@ -3,6 +3,7 @@
 id: STATS_CORRELATION
 
 name: correlation
+aliases: [ts_corr]
 
 name_zh: 滚动相关系数
 

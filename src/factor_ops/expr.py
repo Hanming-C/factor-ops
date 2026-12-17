@@ -16,13 +16,18 @@ from .fields import known
 from .panel import Context, ContractError
 
 # 别名表（行业做法：算子名各家不同，登记别名即可互认，不必新增算子）
-# Qlib 用 Count(x, d)；Alpha101 用 sum(cond, d) 计数；本库规范名为 ts_count。
+# ts_count 统计非空值，不等同于条件为真的天数。
 ALIASES = {
+    "ts_delay": "delay", "ts_delta": "delta", "ts_corr": "correlation",
     "stddev": "ts_std",     # 老写法：标准差
-    "count": "ts_count",    # 窗口内条件成立天数
+    "count": "ts_count",    # 窗口内非空观测数
 }
 
 FUNCTIONS = {
+    "multi_resid": stats_ops.multi_resid,
+    "vector_mean": stats_ops.vector_mean,
+    "vector_std": stats_ops.vector_std,
+    "peer_median25": stats_ops.peer_median25,
     "delay": time_ops.delay,
     "delta": time_ops.delta,
     "ts_mean": time_ops.ts_mean,
@@ -60,9 +65,10 @@ for _alias, _target in ALIASES.items():
 # 滚动类算子，以及「窗口」在参数里的位置（ols_* / correlation 的窗口是第 3 个参数）
 ROLLING_WINDOW_INDEX = {
     "ts_mean": 1, "ts_std": 1, "stddev": 1, "ts_max": 1, "ts_min": 1, "ts_sum": 1,
-    "ts_median": 1, "ols_slope": 2, "ols_resid": 2, "correlation": 2, "resid_std": 2,
+    "multi_resid": 2, "ts_median": 1, "ols_slope": 2, "ols_resid": 2, "correlation": 2, "resid_std": 2,
     "ts_count": 1, "count": 1, "avg": 1, "ts_rank": 1,
 }
+ROLLING_WINDOW_INDEX["ts_corr"] = 2
 ROLLING_FUNCTIONS = tuple(ROLLING_WINDOW_INDEX)
 
 
@@ -180,6 +186,8 @@ def _eval(node, ctx: Context):
         name = getattr(node.func, "id", None)
         if name not in FUNCTIONS:
             raise ExprError("E_UNKNOWN_OP", "算子未登记：" + str(name))
+        if node.keywords:
+            raise ExprError("E_BAD_PARAM", "须先转换命名参数")
         arguments = [_eval(argument, ctx) for argument in node.args]
         try:
             return FUNCTIONS[name](ctx, *arguments)

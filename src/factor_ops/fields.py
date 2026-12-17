@@ -53,6 +53,29 @@ FIELD_CONTRACT = {
     "industry": {"unit": "分类", "axis": "exchange_session", "basis": "行业分类（申万或其他，须注明）", "blocked_if": "分类标准与层级不明"},
 }
 
+# Explicit upstream columns: no forward fill, imputation or model inference.
+for _base, _lags in {'holders': [1], 'fund_hold_mv':[1], 'free_float_cap':[1],
+                    'rev_q':[4], 'np_q':[4], 'gp_q':[4], 'roe_q':[4], 'np_yoy':[1]}.items():
+    for _lag in _lags:
+        FIELD_CONTRACT[f'{_base}_report_lag{_lag}'] = dict(FIELD_CONTRACT[_base],
+            basis=f'{_base} 前 {_lag} 个可比报告期的历史值，按当时披露版本提供',
+            blocked_if='缺期、修订回填或披露时间不明')
+for _base in ('equity','ta'):
+    FIELD_CONTRACT[_base+'_period_start'] = dict(FIELD_CONTRACT[_base],basis='与分子同一计量期的期初值：'+_base)
+for _tag in ('capacity_cycle','demand_structure'):
+    FIELD_CONTRACT['text_'+_tag] = dict(unit='数值标签',axis='exchange_session',basis='研报标签 '+_tag,
+        blocked_if='未注明模型版本、编码、报告发布时间或样本归属')
+for _k in range(1,65):
+    for _prefix, _basis in [('w','当期已知权重'), ('f','对应的分项因子值')]:
+        FIELD_CONTRACT[f'{_prefix}_{_k}'] = dict(unit='按分项声明',axis='exchange_session',basis=f'{_basis} {_k}',
+            blocked_if='权重来源、特征定义或可用时点不明确')
+
+FIELD_CONTRACT['peer_cash_profit_25'] = dict(unit='25个比值',axis='report_period',
+    basis='逐公司给出原文25家同行的 (cfo_ttm+rd_ttm)/ta 向量',blocked_if='同行不足或使用行业替代')
+for _i in range(3):
+    FIELD_CONTRACT[f'dividend_events_y{_i}'] = dict(unit='次',axis='report_period',
+        basis=f'最近已实施年度向前 {_i} 年的现金分红事件数',blocked_if='缺年以零填充')
+
 KNOWN_FIELDS = tuple(FIELD_CONTRACT)
 
 

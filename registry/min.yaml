@@ -1,0 +1,22 @@
+id: "OPS_MIN"
+name: "min"
+name_zh: "逐元素最小值"
+category: "math"
+signature: "min(x, y) -> Series"
+definition: "逐元素取两者中小值"
+params: {}
+grouping: "同一行"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "1"
+min_history: "1"
+lookahead: false
+inputs: ["x", "y"]
+outputs: ["原索引 Series"]
+example: "min(close, open)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_compiler_upgrade.py"
+reference_impl: "逐元素取两者中小值"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["按输入可见时间对齐，不前向填充"]

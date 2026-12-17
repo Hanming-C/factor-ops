@@ -100,3 +100,61 @@ REGISTRY = {
     "ols_resid": ols_resid,
     "ts_median": ts_median,
 }
+
+
+def _vector_stat(x, how, length=None):
+    def reduce_one(values):
+        if not isinstance(values,(list,tuple,np.ndarray)):
+            if pd.isna(values):
+                return np.nan
+            raise ValueError('需要同一时点的数值向量')
+        if np.ndim(values)!=1 or (length and len(values)!=length):
+            raise ValueError('向量维度不符')
+        s = pd.Series(values,dtype=float)
+        if s.empty or not np.isfinite(s).all():
+            return np.nan
+        return s.std(ddof=0) if how=='std' else getattr(s,how)()
+    return x.map(reduce_one).astype(float)
+
+
+def vector_std(ctx, x):
+    return _vector_stat(x, 'std')
+
+
+def vector_mean(ctx, x):
+    return _vector_stat(x, 'mean')
+
+
+def peer_median25(ctx, x):
+    return _vector_stat(x, 'median',25)
+
+def _multi_residual(panel, y, x, d):
+    out = pd.Series(np.nan,index=panel.index,dtype=float)
+    dim = None
+    for _, part in panel.sort_values(['code','date']).groupby('code'):
+        rows = []
+        for v in x.loc[part.index]:
+            if isinstance(v,(list,tuple,np.ndarray)):
+                if np.ndim(v)!=1 or len(v)<2 or len(v)+1>=d or (dim is not None and len(v)!=dim):
+                    raise ValueError('多因子收益维度不一致或回归自由度不足')
+                dim = len(v)
+                rows.append(v)
+            elif pd.isna(v):
+                rows.append(None)
+            else:
+                raise ValueError('多因子收益不能是单列标量')
+        if dim is None:
+            continue
+        X = np.asarray([[1.0,*(v if v is not None else [np.nan]*dim)] for v in rows],dtype=float)
+        Y = y.loc[part.index].to_numpy(dtype=float)
+        for stop in range(d,len(part)+1):
+            A, b = X[stop-d:stop], Y[stop-d:stop]
+            if np.isfinite(A).all() and np.isfinite(b).all():
+                coef, _, rank, _ = np.linalg.lstsq(A,b,rcond=None)
+                if rank==dim+1:
+                    out.loc[part.index[stop-1]] = b[-1]-A[-1]@coef
+    return out
+
+
+def multi_resid(ctx,y,x,d):
+    return _multi_residual(ctx.panel,y,x,d)

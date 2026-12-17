@@ -3,6 +3,7 @@
 id: TS_DELAY
 
 name: delay
+aliases: [ts_delay]
 
 name_zh: 时间滞后
 

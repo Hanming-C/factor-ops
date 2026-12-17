@@ -42,7 +42,7 @@ tests: tests/test_new_ops.py
 reference_impl: 手算非缺失个数
 
 notes:
-  - 字典里的 count(x, 3y) 换算成交易日约 756。
+  - 非空观测数不等于分红事件数；年度事件须用各年事件数。
 
 owner: Hanming-C
 

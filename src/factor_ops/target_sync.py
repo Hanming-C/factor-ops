@@ -78,6 +78,8 @@ def fingerprint(record: dict) -> str:
     relevant = {key: str(record.get(key) or "").strip() for key in
                 ("factor_id", "calc_expr", "name_cn", "definition", "formula_expr",
                  "coverage", "category", "subcategory")}
+    relevant["operator_defs"] = record.get("operator_defs") or {}
+    relevant["compiler"] = __version__
     payload = json.dumps(relevant, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -275,8 +277,7 @@ def render_report(result: SyncResult, *, title: str = "AgentMatrix 提交目录�
     for bucket, items in sorted(result.todos.items()):
         lines.append(f"| {bucket} | {len(items)} | `todo/{bucket}.md` |")
     lines.append(f"| duplicates | {len(result.duplicates)} | `todo/duplicates.md` |")
-    if result.todos.get("offline_fields"):
-        lines.append(f"| offline_fields | {len(result.todos['offline_fields'])} | `todo/offline_fields.md` |")
+    lines.append("\n未展开的算子见 `operator_gaps.json`；全部未编译公式见 `compile_gaps.json`，不以待办分组代替覆盖率。")
     if result.retired:
         lines += ["", "## 字典里已消失（标 RETIRED，产物保留）", ""]
         lines += [f"- {factor_id}" for factor_id in result.retired]
@@ -317,6 +318,11 @@ def sync(records: list[dict], *, out_dir: Path, state_path: Path | None = None,
         bundle_dir = out_dir / slug
         action = ACTION_CHANGED if full else plan(record, state, bundle_dir)
         result_compile = compile_record(record)
+        if result_compile.compiled and result_compile.slug != slug:
+            result_compile.slug = slug
+            spec = json.loads(result_compile.files['spec.json'])
+            spec['factor_name'] = slug
+            result_compile.files['spec.json'] = json.dumps(spec,ensure_ascii=False,indent=2)+'\n'
         entry = (state["factors"].get(factor_id) or {})
         previous_status = entry.get("status")
         bundle_missing = not (bundle_dir / "spec.json").exists()
@@ -338,7 +344,8 @@ def sync(records: list[dict], *, out_dir: Path, state_path: Path | None = None,
         if result_compile.compiled:
             write = (action in (ACTION_NEW, ACTION_CHANGED, ACTION_REBUILD) or full
                      or bundle_missing)
-            if write:
+            if write or any(not (bundle_dir/k).is_file() or (bundle_dir/k).read_text(encoding="utf-8") != val for k,val in result_compile.files.items()):
+                entry.update(ready=False, verify={}, verified_sha256=None)
                 bundle_dir.mkdir(parents=True, exist_ok=True)
                 for name, text in result_compile.files.items():
                     (bundle_dir / name).write_text(text, encoding="utf-8")
@@ -350,12 +357,15 @@ def sync(records: list[dict], *, out_dir: Path, state_path: Path | None = None,
                                     {"at": now(), "event": action.lower(), "status": result_compile.status}][-HISTORY_LIMIT:]
             entry["last_compiled"] = now()
             entry["bundle_sha256"] = _bundle_hashes(bundle_dir)
+        else:
+            entry.update(ready=False, verify={}, verified_sha256=None)
         state["factors"][factor_id] = entry
         result.rows.append({
             "factor_id": factor_id, "factor_name": slug, "status": result_compile.status,
             "demo_ready": result_compile.demo_ready, "required_fields": result_compile.required_fields,
             "functions": result_compile.functions, "library_fields": result_compile.fields,
             "expression": result_compile.expression, "reason": result_compile.reason,
+            "missing_ops": result_compile.missing_ops,
             "industry_category": result_compile.industry_category,
             "standard_form": result_compile.standard_form,
         })
@@ -400,6 +410,13 @@ def sync(records: list[dict], *, out_dir: Path, state_path: Path | None = None,
     result.actions = actions
     result.counts = {status: sum(1 for row in result.rows if row["status"] == status)
                      for status in sorted({row["status"] for row in result.rows})}
+    gaps = {}
+    for row in result.rows:
+        for name in row['missing_ops']:
+            gaps.setdefault(name, []).append(row['factor_id'])
+    pending = [r for r in result.rows if r['expression'] and r['status'] not in (STATUS_COMPILED,STATUS_DEMO_BLOCKED)]
+    (out_dir/'compile_gaps.json').write_text(json.dumps(pending,ensure_ascii=False,indent=2),encoding='utf-8')
+    (out_dir/'operator_gaps.json').write_text(json.dumps(gaps,ensure_ascii=False,indent=2),encoding='utf-8')
     result.todos = _write_todos(out_dir, result.rows, _find_duplicates(result.rows))
     result.duplicates = _find_duplicates(result.rows)
 

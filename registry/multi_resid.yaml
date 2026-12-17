@@ -1,0 +1,22 @@
+id: "OPS_MULTI_RESID"
+name: "multi_resid"
+name_zh: "多因子回归当日残差"
+category: "time_series"
+signature: "multi_resid(y, x, d) -> Series"
+definition: "按股票滚动含截距最小二乘；x 必须为稳定顺序的多因子收益向量，秩不足返回缺失"
+params: {"d": "正整数"}
+grouping: "按 code、date 升序"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "d"
+min_history: "d"
+lookahead: false
+inputs: ["y", "x", "d"]
+outputs: ["原索引 Series"]
+example: "multi_resid(returns, factor_returns, 60)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_compiler_upgrade.py"
+reference_impl: "按股票滚动含截距最小二乘；x 必须为稳定顺序的多因子收益向量，秩不足返回缺失"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["按输入可见时间对齐，不前向填充"]

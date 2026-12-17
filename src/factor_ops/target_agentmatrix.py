@@ -81,7 +81,7 @@ BLOCKED_DATA = "BLOCKED_DATA"
 
 # --------------------------------------------------------------------------- 确定性校验面板
 # 同一份源码同时用于「编译期算黄金值」和「生成的测试文件」——保证两边用的是同一块面板。
-PANEL_SOURCE = '''def _panel(periods: int = 320):
+PANEL_SOURCE = '''def _panel(periods: int = 540):
     """确定性合成面板（无随机数）：两只股票、不同价格水平，含换手率与基准收益。
 
     只用来核对契约与数值稳定性，不用于任何有效性判断。
@@ -120,20 +120,48 @@ def _reference_frame():
 '''
 
 
-def _namespace() -> dict:
+def _fixture(columns):
+    # Unit-test operands only. Never attached to runtime, CI demo or research data.
+    if not columns:
+        return PANEL_SOURCE
+    return PANEL_SOURCE + f"""
+_base_panel = _panel
+def _panel(periods=540):
+    data = _base_panel(periods)
+    for i, field in enumerate({columns!r}, 1):
+        if field == 'industry':
+            data[field] = data['code'].map({{'000001.XSHE':'A','600000.XSHG':'B'}})
+        elif field in ('peer_cash_profit_25','eps_est'):
+            data[field] = [list(range(j%4+1, j%4+26)) for j in range(len(data))]
+        elif field=='factor_returns':
+            data[field] = [[np.cos(j/5), np.sin(j/7)] for j in range(periods)]*2
+        elif field.startswith('dividend_events_y'):
+            data[field] = (np.arange(len(data))+i)%3
+        elif field not in data:
+            x = np.arange(len(data), dtype=float)
+            data[field] = i + 2 + np.sin(x/(i+1)) + x*0.001
+    if "float_shares" in data:
+        data["circulation_a"] = data.pop("float_shares")
+    return data
+"""
+
+
+def _namespace(columns=()) -> dict:
     """执行 PANEL_SOURCE，拿到与生成测试完全相同的面板构造器。"""
     import numpy as np  # noqa: F401  面板源码在命名空间里用到
     import pandas as pd  # noqa: F401
 
     scope: dict = {"pd": pd, "np": np}
-    exec(compile(PANEL_SOURCE, "<panel_source>", "exec"), scope)  # noqa: S102
+    exec(compile(_fixture(columns), "<panel_source>", "exec"), scope)  # noqa: S102
     return scope
 
 
-def _goldens(expression: str) -> list[tuple[str, str, float]]:
+def _goldens(expression: str, columns=()) -> list[tuple[str, str, float]]:
     """用参照引擎在确定性面板上取黄金值：每只股票的首个与末个有效点。"""
-    scope = _namespace()
+    scope = _namespace(columns)
     frame = scope["_reference_frame"]()
+    if "circulation_a" in frame:
+        frame["float_shares"] = frame["circulation_a"]
     values = evaluate(expression, Context(frame))
     rows: list[tuple[str, str, float]] = []
     working = frame.assign(_value=values.reindex(frame.index))
@@ -159,6 +187,8 @@ def slug_for(factor_id: str) -> str:
     slug = cleaned.strip("_")
     if not slug:
         slug = "factor_" + _hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+    if slug[0].isdigit():
+        slug = "factor_" + slug
     return slug[:48].strip("_") or "factor"
 
 
@@ -261,6 +291,7 @@ class CompileResult:
     demo_ready: bool = False
     files: dict[str, str] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    missing_ops: list[str] = field(default_factory=list)
     industry_category: str = ""   # 行业口径类别（不自己贴性质判断，见 factor_ops.notation）
     standard_form: str = ""       # 行业标准写法 / 应做什么
     industry_source: str = ""     # 该口径来自哪家平台
@@ -294,16 +325,16 @@ def _factor_py(record: dict, result_expression: str, display: str) -> str:
     doc = [
         f'"""{display or "因子"}（{slug_for(record.get("factor_id", ""))}）',
         "",
-        f"原始表达式：{result_expression}",
+        f"执行表达式：{result_expression}",
         "",
-        "本文件由 factor-ops 编译器生成：语义与 factor_ops.expr.evaluate 逐点一致，",
+        "本文件由 factor-ops 编译器生成，测试参考由独立表达式入口生成，",
         "只依赖 numpy / pandas / math，可直接被目标仓库的 submissions CI import 执行。口径：",
         "  * 按 code 分组、按 date 升序，禁止跨股票混窗；",
-        "  * 滚动窗口满窗口才出值，不足或窗内缺失一律 NaN；",
+        "  * 滚动统计按完整窗口计算；计数只统计非空值；",
         "  * 输出与输入面板索引严格对齐（不改行序、不改长度）。",
         '"""',
     ]
-    return "\n".join(doc) + "\n" + RUNTIME + "\n\n" + to_python(clean(result_expression)) + "\n"
+    return repr("\n".join(doc)[3:-3]) + "\n" + RUNTIME + "\n\n" + to_python(clean(result_expression)) + "\n"
 
 
 def _spec(record: dict, slug: str, fields: list[str], groups: list[str],
@@ -437,23 +468,31 @@ if __name__ == "__main__":
 '''
 
 
-def _test_file(record: dict, slug: str, expression: str) -> str:
-    scope = _namespace()
+def _test_file(record: dict, slug: str, expression: str, columns=()) -> str:
+    scope = _namespace(columns)
     frame = scope["_reference_frame"]()
+    if "circulation_a" in frame:
+        frame["float_shares"] = frame["circulation_a"]
     values = evaluate(expression, Context(frame))
+    if not values.dropna().map(lambda x: -float("inf") < x < float("inf")).all():
+        raise ExprError("E_DEGENERATE", "测试结果含无穷值")
     nonnull = int(values.notna().sum())
-    goldens = _goldens(expression)
+    goldens = _goldens(expression,columns)
+    if not goldens:
+        raise ExprError("E_DEGENERATE", "测试输入无有效点，需核对预热长度或计算定义")
     generated = generate(expression)
-    drop_map = {"returns": "close", "vwap": "amount", "turn": "turnover_rate", "amount": "amount"}
+    drop_map = {"returns": "close", "vwap": "amount", "turn": "turnover_rate", "amount": "amount", "float_shares":"circulation_a"}
     drop_field = drop_map.get(generated.fields[0], generated.fields[0]) if generated.fields else "close"
     cls = "".join(part.capitalize() for part in slug.split("_")) or "Factor"
-    header = TEST_HEADER.replace("{display}", record.get("name_cn") or slug).replace("{name}", slug)
+    header = TEST_HEADER.replace("{display}", slug).replace("{name}", slug)
     body = (TEST_BODY.replace("{cls}", cls).replace("{goldens}", repr(goldens))
             .replace("{nonnull}", str(nonnull)).replace("{drop_field}", drop_field))
-    return header + PANEL_SOURCE + body
+    if not evaluate(expression,Context(frame.groupby("code").head(5))).isna().any():
+        body = body.replace('self.assertTrue(result.isna().any(), "短面板应产生缺失，不许用更短窗口凑值")','self.assertTrue(result.notna().all(), "无预热的测试表达式应直接有值")')
+    return header + _fixture(columns) + body
 
 
-def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileResult:
+def _compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileResult:
     """把字典里的一行编译成提交三文件；不确定的一律停下并给出原因。"""
     factor_id = str(record.get("factor_id") or "").strip()
     slug = slug_for(factor_id)
@@ -522,12 +561,24 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
                              functions=info.functions, fields=info.fields)
 
     required, note_lines, unresolved = panel_fields(generated.fields, generated.groups)
-    if unresolved:
+    # Registered inputs are required at runtime, not at compile time.
+    from .fields import FIELD_CONTRACT
+    if ('factor_returns' in unresolved and 'multi_resid' not in info.functions) or 'dividend' in unresolved or ('eps_est' in unresolved and 'vector_mean' not in info.functions and 'vector_std' not in info.functions):
         return CompileResult(factor_id, slug, BLOCKED_DATA,
                              "字段无面板来源：" + ", ".join(unresolved), expression,
                              functions=info.functions, fields=info.fields,
                              required_fields=required)
 
+    for key in ('cap','float_shares'):
+        if key in generated.fields:
+            unresolved.append(key)
+    for key in unresolved:
+        if key not in required and key not in FIELD_SOURCES:
+            required.append(key)
+        contract = FIELD_CONTRACT[key]
+        note_lines.append(f"{key}：{contract['basis']}；禁止：{contract['blocked_if']}")
+    if unresolved:
+        note_lines.append('外部列须按 date、code 提供当时可见的值；单元测试仅用数学测试输入，不代表真实数据。')
     missing_demo = [name for name in required if name not in DEMO_COLUMNS]
     demo_ready = not missing_demo
     status = STATUS_COMPILED if demo_ready else STATUS_DEMO_BLOCKED
@@ -540,15 +591,37 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
             "spec.json": json.dumps(
                 _spec(record, slug, generated.fields, generated.groups, required, note_lines, expression),
                 ensure_ascii=False, indent=2) + "\n",
-            "test_factor.py": _test_file(record, slug, expression),
+            "test_factor.py": _test_file(record, slug, expression, unresolved),
         }
     except ExprError as error:
         # 参照面板拿不到字段 → 连黄金值都算不出来，不许生成无法自证的提交
         return CompileResult(factor_id, slug, BLOCKED_DATA,
-                             "参照面板缺字段，无法生成黄金值：" + error.message, expression,
+                             "未能生成测试参考值：" + error.message, expression,
                              functions=info.functions, fields=info.fields,
                              required_fields=required)
     notes = [*note_lines, f"目标契约：{TARGET_CONTRACT}",
              f"对方 demo 面板列：{', '.join(DEMO_COLUMNS)}"]
     return CompileResult(factor_id, slug, status, reason, expression, info.functions,
                          info.fields, required, demo_ready, files, notes)
+
+def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileResult:
+    from .lowering import lower
+    original = clean(str(record.get('calc_expr') or ''))
+    fid = str(record.get('factor_id') or '').strip()
+    try:
+        text, missing = lower(record)
+        result = _compile_record(dict(record,calc_expr=text),library_version=library_version)
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError, SyntaxError, OverflowError) as exc:
+        return CompileResult(fid,slug_for(fid),BLOCKED_WINDOW,str(exc),original)
+    result.missing_ops = missing
+    if result.compiled:
+        spec = json.loads(result.files['spec.json'])
+        spec['metadata']['original_expr'] = record.get('calc_expr')
+        if 'vector_std' in result.functions:
+            spec['parameters']['ddof'] = 0
+            spec['notes'].append('eps_est：公司、预测期和快照时点一致的分析师数值向量；总体标准差。')
+        if 'multi_resid' in result.functions:
+            spec['notes'].append('factor_returns：按日期提供等维、固定顺序的多因子收益向量；含截距，先取每窗末端残差，再依公式计算。')
+        spec['metadata']['operator_defs'] = record.get('operator_defs') or {}
+        result.files['spec.json'] = json.dumps(spec,ensure_ascii=False,indent=2)+'\n'
+    return result

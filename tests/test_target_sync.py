@@ -117,7 +117,7 @@ def test_blocked_items_land_in_todo_files(tmp_path: Path):
         record("HM:UNKNOWN_FIELD", "ts_mean(not_a_registered_field, 20)"),
         record("HM:UNBOUND", "stddev(eps_est)"),
         record("HM:NO_EXPR", ""),
-        record("HM:WANT_DATA", "ts_mean(np_ttm, 20)"),
+        record("HM:WANT_DATA", "ts_mean(factor_returns, 60)"),
     ]
     result = sync(records, out_dir=out, verify=False)
     assert result.todos["offline_fields"][0]["factor_id"] == "HM:MODEL_OUT", "模型类不该占算子需求单"

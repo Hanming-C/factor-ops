@@ -1,0 +1,22 @@
+id: "OPS_VECTOR_MEAN"
+name: "vector_mean"
+name_zh: "同一时点向量均值"
+category: "statistics"
+signature: "vector_mean(x) -> Series"
+definition: "同一股票同一时点的向量均值"
+params: {}
+grouping: "同一行"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "1"
+min_history: "1"
+lookahead: false
+inputs: ["x"]
+outputs: ["原索引 Series"]
+example: "vector_mean(eps_est)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_compiler_upgrade.py"
+reference_impl: "同一股票同一时点的向量均值"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["按输入可见时间对齐，不前向填充"]

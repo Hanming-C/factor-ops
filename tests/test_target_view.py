@@ -92,7 +92,7 @@ def test_labels_state_facts_not_judgements(tmp_path: Path):
     for banned in ("模型型", "不是单因子表达式", "写法不符合表达式语法"):
         assert banned not in page, f"标签不该出现自创说法：{banned}"
     assert "算子未注册" not in page and "表达式读不了" not in page, "内部状态码措辞不再对外出现"
-    assert "等待数据 (2)" in page and "756" not in page
+    assert "等待数据 (1)" in page and "dividend_events_y0" in page and "756 个交易日" not in page
     assert "字典类别：" in page and "风险 / 另类" in page, "性质要照录字典口径"
 
 
@@ -119,7 +119,8 @@ def test_formula_export(tmp_path):
     result = render_view(write_dictionary(tmp_path / "d.csv", records), tmp_path / "b")
     page = Path(result["out"]).read_text()
     data = json.loads(page.split('id="formulas">')[1].split('</script>')[0])
-    assert len(data) == 6 and all(x["status"] == "等待数据" and x["tree"] for x in data)
+    assert len(data) == 6 and all(x["tree"] for x in data)
+    assert [i for i,x in enumerate(data) if x["status"]=="可编译"] == [0,1,4]
     assert data[0]["tree"]["args"][0]["args"][1] == {"years": 3}
     assert data[1]["tree"]["kwargs"] == {"report": 1}
     assert data[2]["tree"]["args"][1] == {"parameter": "n"}

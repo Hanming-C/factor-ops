@@ -8,9 +8,11 @@ import 那个文件，不能让它反过来依赖我们的包。
 from __future__ import annotations
 
 import ast
+import inspect
+from .stats_ops import _multi_residual
 from dataclasses import dataclass
 
-from .expr import ExprError, clean
+from .expr import ExprError, clean, canonical
 from .fields import known
 
 RUNTIME = '''from __future__ import annotations
@@ -22,7 +24,7 @@ import pandas as pd
 
 
 ALIASES = {"amount": ("amount", "total_turnover", "value_traded"),
-           "turn": ("turn", "turnover_rate")}
+           "turn": ("turn", "turnover_rate"), "float_shares": ("circulation_a",)}
 
 
 def _prepare(panel: pd.DataFrame, columns) -> pd.DataFrame:
@@ -164,6 +166,23 @@ def _log(values):
     return np.log(values.where(values > 0))
 
 
+def _vector(series, op):
+    def reduce_row(row):
+        if not isinstance(row, (list, tuple, np.ndarray)):
+            if pd.isna(row):
+                return np.nan
+            raise ValueError("expected a vector: " + op)
+        arr = np.asarray(row, dtype=float)
+        if arr.ndim != 1 or (op == "peer_median25" and len(arr) != 25):
+            raise ValueError("vector length: " + op)
+        if not len(arr) or not np.isfinite(arr).all():
+            return np.nan
+        if op == "peer_median25":
+            return np.median(arr)
+        return np.mean(arr) if op == "vector_mean" else np.std(arr,ddof=0)
+    return series.map(reduce_row).astype(float)
+
+
 def _max2(a, b):
     with np.errstate(invalid="ignore"):
         return pd.Series(np.maximum(np.asarray(a, dtype="float64"), np.asarray(b, dtype="float64")),
@@ -175,6 +194,8 @@ def _min2(a, b):
         return pd.Series(np.minimum(np.asarray(a, dtype="float64"), np.asarray(b, dtype="float64")),
                          index=getattr(a, "index", None))
 '''
+
+RUNTIME += "\n" + inspect.getsource(_multi_residual)
 
 ROLLING = {"ts_mean": "mean", "ts_max": "max", "ts_min": "min", "ts_sum": "sum", "ts_median": "median"}
 GROUP_FIELDS = ("industry", "sector")
@@ -227,7 +248,9 @@ class _Generator:
         if isinstance(node, ast.Call):
             name = getattr(node.func, "id", "")
             arguments = [self.gen(argument) for argument in node.args]
-            return self._call(name, arguments)
+            if node.keywords:
+                raise ExprError("E_BAD_PARAM", "须先转换命名参数")
+            return self._call(canonical(name), arguments)
         raise ExprError("E_SYNTAX", "不支持的语法节点：" + type(node).__name__)
 
     def _call(self, name: str, args: list[str]) -> str:
@@ -248,12 +271,16 @@ class _Generator:
             return self._emit(f"({args[0]} + {base}) / 2.0")
         if name == "correlation":
             return self._emit(f"_corr(df, {args[0]}, {args[1]}, {args[2]})")
+        if name == "multi_resid":
+            return self._emit(f"_multi_residual(df, {args[0]}, {args[1]}, {args[2]})")
         if name == "ols_slope":
             return self._emit(f"_ols_slope(df, {args[0]}, {args[1]}, {args[2]})")
         if name == "ols_resid":
             return self._emit(f"_ols_resid(df, {args[0]}, {args[1]}, {args[2]})")
         if name == "resid_std":
             return self._emit(f"_resid_std(df, {args[0]}, {args[1]}, {args[2]})")
+        if name in ("vector_mean", "vector_std", "peer_median25"):
+            return self._emit(f"_vector({args[0]}, {name!r})")
         if name == "ts_count":
             return self._emit(f'_roll(df, {args[0]}.notna().astype("float64"), {args[1]}, "sum")')
         if name == "rank":
@@ -289,7 +316,7 @@ class _Generator:
 
     def _group_name(self, group_expression: str) -> str:
         if group_expression.startswith('df["') and group_expression.endswith('"]'):
-            return group_expression[4:-2]
+            return repr(group_expression[4:-2])
         raise ExprError("E_BAD_PARAM", "分组参数必须是字段名")
 
 

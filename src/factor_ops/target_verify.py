@@ -167,7 +167,7 @@ def _extra_inputs(ctx) -> dict[str, pd.Series]:
 def check_parity(bundle: Path, expression: str, ctx) -> dict:
     working = ctx.panel.copy()
     for name, values in _extra_inputs(ctx).items():
-        working[name] = pd.to_numeric(values.reindex(working.index), errors="coerce")
+        working[name] = values.reindex(working.index)
     try:
         produced = load_module(bundle / "factor.py", f"par_{bundle.name}").compute(working)
         reference = evaluate(expression, ctx)
@@ -180,7 +180,7 @@ def check_parity(bundle: Path, expression: str, ctx) -> dict:
     difference = (produced[common] - reference[common]).abs()
     denominator = reference[common].abs().clip(lower=1e-12)
     relative = (difference / denominator).fillna(0.0)
-    passed = mask_mismatch == 0 and (float(difference.max()) if len(difference) else 0.0) <= 1e-9
+    passed = bool(common.any()) and mask_mismatch == 0 and (float(difference.max()) if len(difference) else 0.0) <= 1e-9
     return {"status": "passed" if passed else "failed", "rows": int(len(working)),
             "common_valid": int(common.sum()), "mask_mismatch": mask_mismatch,
             "max_abs_diff": float(difference.max()) if len(difference) else 0.0,
