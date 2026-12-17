@@ -53,10 +53,23 @@ def git(command: list[str], stage: str, cwd: Path) -> str:
     return run(["git", *command], stage, cwd=cwd)
 
 
+def only_timestamp_changes(repo: Path, stage: str) -> bool:
+    """只有生成时间戳在变时不算改动——周报里的时间戳不该每周都造一次提交。"""
+    diff = git(["diff", "-U0"], stage, repo)
+    interesting = [line for line in diff.splitlines()
+                   if line[:1] in "+-" and not line.startswith(("+++", "---"))
+                   and "generated_at" not in line and "生成于" not in line]
+    return bool(diff.strip()) and not interesting
+
+
 def commit_and_push(repo: Path, message: str, stage: str) -> str:
     git(["add", "-A"], stage, repo)
     if not git(["status", "--porcelain"], stage, repo).strip():
         return "无改动"
+    if only_timestamp_changes(repo, stage):
+        git(["checkout", "--", "."], stage, repo)
+        git(["reset", "-q"], stage, repo)
+        return "无改动（只有生成时间戳变化）"
     git(["-c", "user.name=Hanming-C", "-c", "user.email=Hanming-C@users.noreply.github.com",
          "commit", "-qm", message], stage, repo)
     git(["push", "origin", "HEAD"], stage, repo)
@@ -134,6 +147,13 @@ def main() -> None:
 
     if not dictionary.is_file():
         raise SystemExit(f"没有字典：{dictionary}")
+    try:
+        import numpy  # noqa: F401,PLC0415
+        import pandas  # noqa: F401,PLC0415
+    except ImportError as exc:
+        raise SystemExit(f"当前解释器 {sys.executable} 缺依赖：{exc}\n"
+                         f"用 weekly_factor_pipeline.sh 启动（它会挑一个装好科学栈的 python3），"
+                         f"或设置 FACTOR_PIPELINE_PYTHON。")
     from factor_ops import upstream  # 延迟导入，便于先给出行内错误
 
     status = upstream.status()
