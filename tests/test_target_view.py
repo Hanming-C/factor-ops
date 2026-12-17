@@ -91,10 +91,27 @@ def test_labels_state_facts_not_judgements(tmp_path: Path):
     page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
     for banned in ("模型型", "不是单因子表达式", "写法不符合表达式语法"):
         assert banned not in page, f"标签不该出现自创说法：{banned}"
-    assert "算子未注册" in page and "表达式读不了" in page
+    assert "算子未注册" not in page and "表达式读不了" not in page, "内部状态码措辞不再对外出现"
     # 行业口径优先当标签；模型类要指到"应离线落成字段"而不是"缺算子"
     assert "模型/文本输出·应离线落成字段" in page, "模型类因子要按行业做法归类"
     assert "字典类别：" in page and "风险 / 另类" in page, "性质要照录字典口径"
+
+
+def test_filter_buttons_use_displayed_labels(tmp_path: Path):
+    """筛选按钮必须用"页面上显示的口径"，不能再用内部状态码措辞（曾出现「算子未注册 (7)」）。"""
+    import re as _re
+    dictionary = write_dictionary(tmp_path / "dictionary.csv", [
+        record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)"),
+        record("HM:NEW_ML", "dl_predict(model=GRU)"),
+        record("HM:NO_EXPR", ""),
+    ])
+    page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
+    assert "算子未注册 (" not in page and "表达式读不了 (" not in page
+    assert "模型/文本输出·应离线落成字段 (1)" in page
+    button_labels = set(_re.findall(r"<button data-label='([^']*)'", page)) - {""}
+    card_labels = set(_re.findall(r"data-label='([^']*)'", page))
+    assert button_labels <= card_labels, "按钮标签必须与卡片标签同源"
+    assert len(button_labels) >= 2
 
 
 def test_back_link_only_when_published(tmp_path: Path):

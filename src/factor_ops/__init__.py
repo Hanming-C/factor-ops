@@ -10,7 +10,7 @@ from .data import attach_index_returns, attach_industry, attach_pit_financials, 
 from .expr import ExprError, analyze, evaluate
 from .panel import Context, ContractError
 
-__version__ = "0.8.1"
+__version__ = "0.8.2"
 
 __all__ = [
     "Context",

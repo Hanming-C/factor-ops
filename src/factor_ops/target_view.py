@@ -147,7 +147,8 @@ def card(row: dict) -> str:
         cls = "warn" if status in ("BLOCKED_SYNTAX", "BLOCKED_OP") else cls
     expression = row["expression"] or "（字典未提供计算表达式）"
     body = [
-        f"<details class='card' data-status='{esc(status)}' data-name='{esc(row['factor_id'])} {esc(row['name_cn'])} {esc(expression)}'>",
+        f"<details class='card' data-status='{esc(status)}' data-label='{esc(label)}'"
+        f" data-name='{esc(row['factor_id'])} {esc(row['name_cn'])} {esc(expression)}'>",
         f"<summary><span class='dot {cls}'></span><b>{esc(row['name_cn'] or row['factor_id'])}</b>",
         f"<span class='mono tag'>{esc(row['factor_id'])}</span>",
         f"<span class='badge {cls}'>{esc(label)}</span>",
@@ -253,19 +254,19 @@ a.back { display:inline-block; margin-left:10px; font-size:12px; color:#2563eb; 
 
 JS = """
 const cards = [...document.querySelectorAll('details.card')];
-const filter = (status, text) => {
+const filter = (label, text) => {
   cards.forEach(el => {
-    const okStatus = !status || el.dataset.status === status;
+    const okStatus = !label || el.dataset.label === label;
     const okText = !text || (el.dataset.name || '').toLowerCase().includes(text);
     el.style.display = (okStatus && okText) ? '' : 'none';
   });
 };
 let current = '';
-document.querySelectorAll('.toolbar button[data-status]').forEach(btn => {
+document.querySelectorAll('.toolbar button[data-label]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.toolbar button[data-status]').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.toolbar button[data-label]').forEach(b => b.classList.remove('on'));
     btn.classList.add('on');
-    current = btn.dataset.status;
+    current = btn.dataset.label;
     filter(current, document.getElementById('q').value.toLowerCase());
   });
 });
@@ -330,9 +331,13 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         f"<i style='width:{count / len(rows) * 100:.2f}%;background:{colors.get(status, '#cbd2d9')}' "
         f"title='{esc(status)}: {count}'></i>" for status, count in sorted(counts.items(), key=lambda kv: -kv[1]))
 
+    label_counts: dict[str, int] = {}
+    for row in rows:
+        shown = row.get("industry_category") or STATUS_LABEL.get(row["status"], (row["status"],))[0]
+        label_counts[shown] = label_counts.get(shown, 0) + 1
     buttons = "".join(
-        f"<button data-status='{esc(status)}'>{esc(STATUS_LABEL.get(status, (status,))[0])} ({count})</button>"
-        for status, count in sorted(counts.items(), key=lambda kv: -kv[1]))
+        f"<button data-label='{esc(shown)}'>{esc(shown)} ({count})</button>"
+        for shown, count in sorted(label_counts.items(), key=lambda kv: (-kv[1], kv[0])))
 
     body = [
         "<!doctype html><meta charset=utf-8>",
@@ -356,7 +361,7 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         "跨资产等）以字典的「类别」为准，页面对每条都照录字典口径。</p>".format(
             compiled, counts.get("COMPILED", 0), counts.get("COMPILED_DEMO_BLOCKED", 0)),
         f"<div class='bar'>{bar}</div>",
-        "<div class='toolbar'><button data-status='' class='on'>全部</button>", buttons,
+        "<div class='toolbar'><button data-label='' class='on'>全部</button>", buttons,
         "<button data-open='1'>展开可见项</button><button data-open='0'>收起</button>",
         "<input id='q' placeholder='搜索因子 ID / 名称 / 表达式…'></div>",
         *[card(row) for row in rows],
