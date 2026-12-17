@@ -213,9 +213,12 @@ def gap_worklist(base: dict, patched: dict, records: dict) -> dict:
 
 
 def worklist_markdown(worklist: dict, patched: dict) -> str:
+    upstream_info = patched.get("upstream") or {}
     lines = ["# 算子缺口处置清单", "",
-             f"上游 commit：`{patched.get('upstream', {}).get('commit', '')[:12]}`"
-             f"（基线上游 + 我们的算子补丁）", ""]
+             f"上游 commit：`{upstream_info.get('commit', '')[:12]}`"
+             f"（基线上游 + 我们的算子补丁"
+             + (f"，补丁指纹 `{upstream_info['patch_sha256']}`" if upstream_info.get("patch_sha256") else "")
+             + "）", ""]
     unresolved = worklist["unresolved"]
     lines += ["## 一、必须补进算子库（补丁也没盖住）", ""]
     if unresolved:
@@ -351,6 +354,12 @@ def main() -> None:
             "原生编译与验证（含算子补丁）", env={"FACTOR_OPS_UPSTREAM": str(patched_root)})
         patched_report = json.loads(
             (patched_bundles / "native_report.json").read_text(encoding="utf-8"))
+        # 补丁环境是临时拷贝（没有提交历史），版本以上游锁定版为准
+        if not (patched_report.get("upstream") or {}).get("commit"):
+            patched_report.setdefault("upstream", {})["commit"] = status.get("commit", "")
+            patched_report["upstream"]["patch_sha256"] = hashlib.sha256(
+                (ROOT / "integrations" / "agentmatrix" / "agentmatrix-operators.patch")
+                .read_bytes()).hexdigest()[:16]
         unresolved_ops = sorted(patched_report.get("operator_gaps", {}))
         stages["含算子补丁"] = (f"{patched_report['native_verified']}/{patched_report['with_formula']} "
                                 f"过目标验证器")
