@@ -35,7 +35,7 @@ from .notation import (
     CATEGORY_UNREGISTERED_OP,
     classify,
 )
-from .expr import ExprError, analyze, clean, evaluate, window_argument
+from .expr import FUNCTIONS, ExprError, analyze, clean, evaluate, window_argument
 from .panel import Context
 
 TARGET_NAME = "agentmatrix-research"
@@ -195,6 +195,30 @@ def _windows(expression: str) -> list[int]:
         if isinstance(argument, ast.Constant) and isinstance(argument.value, int):
             found.append(int(argument.value))
     return sorted(set(found))
+
+
+def window_placeholders(expression: str) -> list[tuple[str, str]]:
+    """窗口参数写成了名字（如 ``stddev(surprise, n)`` 的 ``n``）——那是占位符，不是字段。
+
+    行业口径：窗口必须写成显式数值（Qlib / WorldQuant BRAIN 都不接受隐含窗口），
+    所以这类要归到「定义不全」，而不是「未注册字段」——避免把"原文没写窗口"说成"字段名写错"。
+    """
+    problems: list[tuple[str, str]] = []
+    try:
+        tree = ast.parse(clean(expression), mode="eval")
+    except SyntaxError:
+        return problems
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = getattr(node.func, "id", "") or ""
+        index = window_argument(name) if name in FUNCTIONS else -1
+        if index < 0 or index >= len(node.args):
+            continue
+        argument = node.args[index]
+        if isinstance(argument, ast.Name):
+            problems.append((argument.id, f"{name}(..., {argument.id}) 的窗口写成了名字 {argument.id}"))
+    return problems
 
 
 def _missing_window_arguments(expression: str) -> list[str]:
@@ -454,6 +478,18 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
                              functions=info.functions, fields=info.fields,
                              industry_category=verdict.category, standard_form=verdict.standard_form,
                              industry_source=verdict.source)
+    placeholders = window_placeholders(expression)
+    if placeholders:
+        names = {item[0] for item in placeholders}
+        info.unknown_fields = [item for item in info.unknown_fields if item not in names]
+        detail = "；".join(item[1] for item in placeholders)
+        return CompileResult(factor_id, slug, BLOCKED_WINDOW,
+                             f"窗口写成占位符：{detail}（回原文定窗口，不猜）", expression,
+                             functions=info.functions, fields=info.fields,
+                             industry_category=CATEGORY_INCOMPLETE,
+                             standard_form="把窗口写成显式数值（例：`stddev(surprise, 8)`）；"
+                                           "Qlib / BRAIN 同样不接受隐含窗口",
+                             industry_source=CATEGORY_SOURCE[CATEGORY_INCOMPLETE])
     if info.unknown_fields:
         return CompileResult(factor_id, slug, BLOCKED_FIELD,
                              "未登记字段：" + ", ".join(info.unknown_fields), expression,

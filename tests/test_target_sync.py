@@ -114,7 +114,7 @@ def test_blocked_items_land_in_todo_files(tmp_path: Path):
     records = [
         record("HM:MODEL_OUT", "dl_predict(model=GRU)"),          # 模型/文本 → 应离线落成字段
         record("HM:MISSING_OP", "ts_whatever(close, 20)"),        # 普通未注册算子 → 注册后可用
-        record("HM:UNKNOWN_FIELD", "ts_mean(factor_returns, 20)"),
+        record("HM:UNKNOWN_FIELD", "ts_mean(not_a_registered_field, 20)"),
         record("HM:UNBOUND", "stddev(eps_est)"),
         record("HM:NO_EXPR", ""),
         record("HM:WANT_DATA", "ts_mean(np_ttm, 20)"),

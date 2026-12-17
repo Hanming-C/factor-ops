@@ -4,6 +4,8 @@ id: TS_STD
 
 name: ts_std
 
+aliases: [stddev]
+
 name_zh: 滚动标准差
 
 category: statistics

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factor_ops.expr import ExprError, analyze, clean, evaluate
+from factor_ops.expr import ALIASES, FUNCTIONS, ExprError, analyze, canonical, clean, evaluate
 from factor_ops.panel import Context
 
 
@@ -107,3 +107,14 @@ def test_error_codes():
     with pytest.raises(ExprError) as error:
         evaluate("log(float_shares * close)", context)
     assert error.value.code == "E_MISSING_FIELD"
+
+
+def test_alias_table_points_to_registered_operators():
+    """别名只做映射，必须指向已注册的规范算子；别名出现在表达式里不得被当成未知算子。"""
+    for alias, target in ALIASES.items():
+        assert target in FUNCTIONS, f"别名 {alias} 指向未注册算子 {target}"
+        assert alias in FUNCTIONS, f"别名 {alias} 没有可用实现"
+        assert FUNCTIONS[alias] is FUNCTIONS[target], "别名必须与规范算子同一实现"
+    info = analyze("count(dividend, 20) / 3")
+    assert info.unknown_functions == [] and "dividend" in info.fields
+    assert canonical("count") == "ts_count" and canonical("ts_mean") == "ts_mean"

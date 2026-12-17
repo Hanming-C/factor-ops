@@ -102,7 +102,13 @@ def test_turnover_needs_column_outside_target_demo_panel():
 @pytest.mark.parametrize("expression,status", [
     ("", BLOCKED_EMPTY),
     ("dl_predict(model=GRU, features=[hf_bar])", BLOCKED_OP),
-    ("stddev(ols_resid(returns, factor_returns, 60), 60)", BLOCKED_FIELD),
+    # factor_returns 已登记进字段契约 → 从「未注册字段」变成「缺数据」（面板没有该列）
+    ("stddev(ols_resid(returns, factor_returns, 60), 60)", BLOCKED_DATA),
+    # 窗口写成名字是「定义不全」，不是「未注册字段」
+    ("(np_q - consensus_np_q) / stddev(surprise, n)", BLOCKED_WINDOW),
+    ("ts_mean(not_a_registered_field, 20)", BLOCKED_FIELD),
+    # 窗口位置写成名字（变量/占位符）同样属「定义不全」
+    ("stddev(eps_est, not_a_field)", BLOCKED_WINDOW),
     ("stddev(eps_est) / max(abs(ts_mean(eps_est)), 1e-8)", BLOCKED_WINDOW),
     ("holders / delay(holders, report=1) - 1", BLOCKED_WINDOW),  # 关键字给窗口，签名不认
     ("delay(close, 21) / delay(close, 252) % 2", BLOCKED_SYNTAX),

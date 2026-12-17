@@ -4,6 +4,8 @@ id: TS_COUNT
 
 name: ts_count
 
+aliases: [count]
+
 name_zh: 窗口内有效观测数
 
 category: statistics

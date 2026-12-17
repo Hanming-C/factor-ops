@@ -17,6 +17,8 @@ FIELD_CONTRACT = {
     "float_shares": {"unit": "股", "axis": "exchange_session", "basis": "当日已知流通股数", "blocked_if": "用总股本代替，或用最新股本回填历史"},
     "vwap": {"unit": "元", "axis": "exchange_session", "basis": "成交额 / 成交量", "blocked_if": "成交量单位不明"},
     "index_returns": {"unit": "小数", "axis": "exchange_session", "basis": "基准指数收盘价派生", "blocked_if": "基准与个股交易日历不一致"},
+    # 市场级（非个股）字段：按 date 对齐后广播到面板，用于剔除风格暴露
+    "factor_returns": {"unit": "小数", "axis": "exchange_session", "basis": "多因子收益序列（市场/规模/价值等），须声明是哪一套因子及其构造", "blocked_if": "用单一指数收益冒充多因子；因子定义与构造未声明"},
     "cap": {"unit": "元", "axis": "exchange_session", "basis": "总市值（未复权价 × 总股本）", "blocked_if": "股本口径不明"},
     "equity": {"unit": "元", "axis": "report_period", "basis": "归母净资产", "blocked_if": "用报告期代替公告日"},
     "ta": {"unit": "元", "axis": "report_period", "basis": "总资产", "blocked_if": "用报告期代替公告日"},
