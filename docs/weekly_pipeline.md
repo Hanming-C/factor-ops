@@ -20,6 +20,7 @@ python3 tools/weekly_pipeline.py --panel <panel.parquet> --benchmark <index.parq
 | 原生编译与验证 | `tools/native_sync.py`：降级到目标词汇 → 目标算子执行 → 与本地引擎逐点比对 → 目标 `validate_submission` | 同上 |
 | 渲染对照页 | `tools/render_agentmatrix_view.py` | 同上 |
 | 留档 | 报告 + 各因子产物复制进 `reports/native/`（默认，可用 `--archive-dir` 改） | 同上 |
+| 取数清单 | 把「等真实列」的因子汇总成 `reports/native/data_needs_by_column.csv` / `data_needs_by_factor.csv` / `data_needs.json` | 同上 |
 | 发布 | 只推自己的 `Hanming-C/factor-ops` 与 `Hanming-C/factor-catalog` | 同上 |
 
 任一阶段失败 → 打印**卡在哪一段**、原因、以及常见排查方向，退出码非零。

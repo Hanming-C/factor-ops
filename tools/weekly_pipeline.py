@@ -96,7 +96,54 @@ def diff_snapshot(previous: dict, current: dict) -> dict[str, list[str]]:
     return {"added": added, "changed": changed, "removed": removed}
 
 
-def render_summary(delta: dict, report: dict, stages: dict, published: dict) -> str:
+def write_data_needs(report: dict, out_dir: Path) -> dict:
+    """把「等数据」的因子汇总成取数清单：按列 + 按因子两份 CSV 加一份 JSON。
+
+    为什么会自动生成：等真实列的因子会随字典变化，清单不能是手抄的一次性文档。
+    """
+    import csv as _csv
+
+    from factor_ops.fields import FIELD_CONTRACT
+
+    waiting = [item for item in report.get("entries", [])
+               if item["status"] in ("NATIVE_DATA", "NATIVE_DEMO_WINDOW")]
+    by_field: dict[str, list[str]] = {}
+    for item in waiting:
+        for name in item["required_fields"]:
+            by_field.setdefault(name, []).append(item["factor_id"])
+
+    payload = {
+        "waiting": len(waiting),
+        "field_count": len(by_field),
+        "fields": {name: {"contract": FIELD_CONTRACT.get(name, {}), "factors": sorted(ids)}
+                   for name, ids in sorted(by_field.items())},
+        "without_contract": sorted(name for name in by_field if name not in FIELD_CONTRACT),
+        "factors": [{"factor_id": item["factor_id"], "formula": item["native_formula"],
+                     "fields": item["required_fields"], "reason": item.get("reason", "")}
+                    for item in waiting],
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "data_needs.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with (out_dir / "data_needs_by_column.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = _csv.writer(handle)
+        writer.writerow(["列名", "单位", "轴", "口径", "缺失时禁止", "涉及因子数", "涉及因子"])
+        for name, item in payload["fields"].items():
+            contract = item["contract"]
+            writer.writerow([name, contract.get("unit", ""), contract.get("axis", ""),
+                             contract.get("basis", ""), contract.get("blocked_if", ""),
+                             len(item["factors"]), " / ".join(item["factors"])])
+    with (out_dir / "data_needs_by_factor.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = _csv.writer(handle)
+        writer.writerow(["因子ID", "目标公式", "需要的列数", "需要的列", "当前状态说明"])
+        for item in payload["factors"]:
+            writer.writerow([item["factor_id"], item["formula"], len(item["fields"]),
+                             " / ".join(item["fields"]), item["reason"]])
+    return {"waiting": len(waiting), "fields": len(by_field),
+            "without_contract": payload["without_contract"]}
+
+
+def summary_text(delta: dict, report: dict, stages: dict, published: dict, needs: dict) -> str:
     counts = report.get("counts", {})
     with_formula = report.get("with_formula", 0)
     compiled = report.get("native_compiled", 0)
@@ -118,7 +165,7 @@ def render_summary(delta: dict, report: dict, stages: dict, published: dict) -> 
     if counts.get("BLOCKED_MODEL"):
         lines.append(f"需模型/映射实现（不是算子问题）：{counts['BLOCKED_MODEL']} 条。")
     if counts.get("NATIVE_DATA"):
-        lines.append(f"等真实基本面列的：{counts['NATIVE_DATA']} 条。")
+        lines.append(f"等真实基本面列的：{counts['NATIVE_DATA']} 条（取数清单：{needs['waiting']} 条、{needs['fields']} 列）。")
     if counts.get("NATIVE_MISMATCH"):
         lines.append(f"两端口径有差异、需要你拍板的：{counts['NATIVE_MISMATCH']} 条。")
     lines.append("发布：" + "；".join(f"{name} → {value}" for name, value in published.items()) if published else "本次未发布。")
@@ -235,7 +282,9 @@ def main() -> None:
         "last_counts": report.get("counts", {}),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    summary = render_summary(delta, report, stages, published)
+    needs = write_data_needs(report, archive)
+    stages["取数清单"] = f"{needs['waiting']} 条 / {needs['fields']} 列"
+    summary = summary_text(delta, report, stages, published, needs)
     (Path(args.native_bundles) / "weekly_summary.txt").write_text(summary + "\n", encoding="utf-8")
     print(json.dumps({"delta": {key: len(value) for key, value in delta.items()},
                       "counts": report.get("counts", {}),

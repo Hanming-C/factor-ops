@@ -52,10 +52,31 @@ def test_summary_lists_gaps_and_open_questions():
     report = {"counts": {"BLOCKED_MODEL": 7, "NATIVE_DATA": 24, "NATIVE_MISMATCH": 1},
               "with_formula": 62, "native_compiled": 43, "native_verified": 17,
               "operator_gaps": {"ZSCORE": ["HM:X"]}}
-    text = pipeline.render_summary({"added": ["HM:Y"], "changed": [], "removed": []},
-                                   report, {"原生编译与验证": "17/62"}, {"factor-ops": "abc123"})
+    text = pipeline.summary_text({"added": ["HM:Y"], "changed": [], "removed": []},
+                                 report, {"原生编译与验证": "17/62"}, {"factor-ops": "abc123"},
+                                 {"waiting": 25, "fields": 70, "without_contract": []})
     assert "ZSCORE×1" in text and "需模型/映射实现" in text and "拍板" in text
     assert "factor-ops → abc123" in text and "HM:Y" in text
+    assert "取数清单：25 条、70 列" in text
+
+
+def test_data_needs_lists_columns_with_contracts(tmp_path):
+    """取数清单要能自动生成：按列一份、按因子一份，口径取自字段契约。"""
+    pipeline = load_pipeline()
+    report = {"entries": [
+        {"factor_id": "HM:BP", "status": "NATIVE_DATA", "native_formula": "(EQUITY / CAP)",
+         "required_fields": ["cap", "equity"], "reason": "目标 demo 面板没有这些列"},
+        {"factor_id": "HM:VOL_20", "status": "NATIVE_VERIFIED", "native_formula": "STD(RETURNS, 20)",
+         "required_fields": ["returns"], "reason": ""},
+    ]}
+    needs = pipeline.write_data_needs(report, tmp_path)
+    assert needs == {"waiting": 1, "fields": 2, "without_contract": []}
+    by_column = (tmp_path / "data_needs_by_column.csv").read_text(encoding="utf-8-sig")
+    assert "cap" in by_column and "总市值" in by_column and "equity" in by_column
+    by_factor = (tmp_path / "data_needs_by_factor.csv").read_text(encoding="utf-8-sig")
+    assert "HM:BP" in by_factor and "HM:VOL_20" not in by_factor
+    payload = json.loads((tmp_path / "data_needs.json").read_text(encoding="utf-8"))
+    assert payload["fields"]["cap"]["factors"] == ["HM:BP"]
 
 
 pytestmark_upstream = pytest.mark.skipif(not upstream.status()["available"],

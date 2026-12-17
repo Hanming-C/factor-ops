@@ -1,0 +1,71 @@
+﻿列名,单位,轴,口径,缺失时禁止,涉及因子数,涉及因子
+cap,元,exchange_session,总市值（未复权价 × 总股本）,股本口径不明,6,HM:BP / HM:CFP_TTM / HM:DIVYIELD / HM:EP_TTM / HM:SP_TTM / HM:总量净股票发行 NSI
+cfo_ttm,元,report_period,经营现金流 TTM,报告期代替公告日,3,HM:ACCRUALS / HM:CFO_NI / HM:CFP_TTM
+close,元,exchange_session,复权（默认口径）,混用复权与原价、来源未声明,1,HM:长期动量 MOM_24_1
+cogs_ttm,元,report_period,营业成本 TTM,报告期代替公告日,1,HM:GPOA
+dividend_12m,元/股,report_period,近 12 个月每股分红（含税）,未做除权调整,1,HM:DIVYIELD
+dividend_events_y0,次,report_period,最近已实施年度向前 0 年的现金分红事件数,缺年以零填充,1,HM:DIV_STABILITY
+dividend_events_y1,次,report_period,最近已实施年度向前 1 年的现金分红事件数,缺年以零填充,1,HM:DIV_STABILITY
+dividend_events_y2,次,report_period,最近已实施年度向前 2 年的现金分红事件数,缺年以零填充,1,HM:DIV_STABILITY
+eps_fy1,元/股,report_period,一致预期未来 12 个月 EPS,预期快照日期不明,1,HM:EPS_REV_3M
+equity,元,report_period,归母净资产,用报告期代替公告日,2,HM:BP / HM:ROE_TTM
+equity_period_start,元,report_period,与分子同一计量期的期初值：equity,用报告期代替公告日,1,HM:ROE_TTM
+f_1,按分项声明,exchange_session,对应的分项因子值 1,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_10,按分项声明,exchange_session,对应的分项因子值 10,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_11,按分项声明,exchange_session,对应的分项因子值 11,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_12,按分项声明,exchange_session,对应的分项因子值 12,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_13,按分项声明,exchange_session,对应的分项因子值 13,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_14,按分项声明,exchange_session,对应的分项因子值 14,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_15,按分项声明,exchange_session,对应的分项因子值 15,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_16,按分项声明,exchange_session,对应的分项因子值 16,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_2,按分项声明,exchange_session,对应的分项因子值 2,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_3,按分项声明,exchange_session,对应的分项因子值 3,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_4,按分项声明,exchange_session,对应的分项因子值 4,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_5,按分项声明,exchange_session,对应的分项因子值 5,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_6,按分项声明,exchange_session,对应的分项因子值 6,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_7,按分项声明,exchange_session,对应的分项因子值 7,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_8,按分项声明,exchange_session,对应的分项因子值 8,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+f_9,按分项声明,exchange_session,对应的分项因子值 9,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+free_float_cap,元,exchange_session,自由流通市值,股本口径不明,1,HM:FUND_HOLD_DELTA
+free_float_cap_report_lag1,元,exchange_session,free_float_cap 前 1 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:FUND_HOLD_DELTA
+fund_hold_mv,元,exchange_session,公募基金持仓市值,报告期未对齐,1,HM:FUND_HOLD_DELTA
+fund_hold_mv_report_lag1,元,exchange_session,fund_hold_mv 前 1 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:FUND_HOLD_DELTA
+gp_q,元,report_period,单季毛利,用累计值当单季,1,HM:GROSSPROFIT_YOY
+gp_q_report_lag4,元,report_period,gp_q 前 4 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:GROSSPROFIT_YOY
+held_shares,股,report_period,被质押标的持股,公告日未对齐,1,HM:PLEDGE_RATIO
+holders,户,report_period,股东户数,公告日未对齐,1,HM:SHARECOUNT_CHANGE
+holders_report_lag1,户,report_period,holders 前 1 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:SHARECOUNT_CHANGE
+n_cover,个,exchange_session,覆盖分析师家数,快照日期不明,1,HM:ANALYST_UPDOWN_3M
+n_down,个,exchange_session,近 N 日下调评级家数,评级变动日期不明,1,HM:ANALYST_UPDOWN_3M
+n_up,个,exchange_session,近 N 日上调评级家数,评级变动日期不明,1,HM:ANALYST_UPDOWN_3M
+net_issuance,元,exchange_session,净股票发行额（全市场口径）,口径未声明,1,HM:总量净股票发行 NSI
+np_q,元,report_period,单季归母净利润,用累计值当单季,1,HM:NP_YOY
+np_q_report_lag4,元,report_period,np_q 前 4 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:NP_YOY
+np_ttm,元,report_period,归母净利润 TTM,报告期代替公告日,5,HM:ACCRUALS / HM:CFO_NI / HM:EP_TTM / HM:ROA_TTM / HM:ROE_TTM
+np_yoy,小数,report_period,单季净利润同比,与上一年同季未对齐,1,HM:NP_ACCEL
+np_yoy_report_lag1,小数,report_period,np_yoy 前 1 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:NP_ACCEL
+pledged_shares,股,report_period,质押股数,公告日未对齐,1,HM:PLEDGE_RATIO
+rev_q,元,report_period,单季营业收入,用累计值当单季,1,HM:REV_YOY
+rev_q_report_lag4,元,report_period,rev_q 前 4 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:REV_YOY
+rev_ttm,元,report_period,营业收入 TTM,报告期代替公告日,2,HM:GPOA / HM:SP_TTM
+roe_q,小数,report_period,单季 ROE（归母）,年化口径未声明,1,HM:ROE_DELTA_YOY
+roe_q_report_lag4,小数,report_period,roe_q 前 4 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:ROE_DELTA_YOY
+ta,元,report_period,总资产,用报告期代替公告日,4,HM:ACCRUALS / HM:GPOA / HM:LEV / HM:ROA_TTM
+ta_period_start,元,report_period,与分子同一计量期的期初值：ta,用报告期代替公告日,3,HM:ACCRUALS / HM:GPOA / HM:ROA_TTM
+total_liab,元,report_period,总负债,报告期代替公告日,1,HM:LEV
+w_1,按分项声明,exchange_session,当期已知权重 1,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_10,按分项声明,exchange_session,当期已知权重 10,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_11,按分项声明,exchange_session,当期已知权重 11,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_12,按分项声明,exchange_session,当期已知权重 12,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_13,按分项声明,exchange_session,当期已知权重 13,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_14,按分项声明,exchange_session,当期已知权重 14,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_15,按分项声明,exchange_session,当期已知权重 15,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_16,按分项声明,exchange_session,当期已知权重 16,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_2,按分项声明,exchange_session,当期已知权重 2,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_3,按分项声明,exchange_session,当期已知权重 3,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_4,按分项声明,exchange_session,当期已知权重 4,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_5,按分项声明,exchange_session,当期已知权重 5,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_6,按分项声明,exchange_session,当期已知权重 6,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_7,按分项声明,exchange_session,当期已知权重 7,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_8,按分项声明,exchange_session,当期已知权重 8,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）
+w_9,按分项声明,exchange_session,当期已知权重 9,权重来源、特征定义或可用时点不明确,1,HM:综合量价因子（16个高频量价合成）

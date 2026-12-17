@@ -1,0 +1,1060 @@
+{
+  "waiting": 25,
+  "field_count": 70,
+  "fields": {
+    "cap": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "总市值（未复权价 × 总股本）",
+        "blocked_if": "股本口径不明"
+      },
+      "factors": [
+        "HM:BP",
+        "HM:CFP_TTM",
+        "HM:DIVYIELD",
+        "HM:EP_TTM",
+        "HM:SP_TTM",
+        "HM:总量净股票发行 NSI"
+      ]
+    },
+    "cfo_ttm": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "经营现金流 TTM",
+        "blocked_if": "报告期代替公告日"
+      },
+      "factors": [
+        "HM:ACCRUALS",
+        "HM:CFO_NI",
+        "HM:CFP_TTM"
+      ]
+    },
+    "close": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "复权（默认口径）",
+        "blocked_if": "混用复权与原价、来源未声明"
+      },
+      "factors": [
+        "HM:长期动量 MOM_24_1"
+      ]
+    },
+    "cogs_ttm": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "营业成本 TTM",
+        "blocked_if": "报告期代替公告日"
+      },
+      "factors": [
+        "HM:GPOA"
+      ]
+    },
+    "dividend_12m": {
+      "contract": {
+        "unit": "元/股",
+        "axis": "report_period",
+        "basis": "近 12 个月每股分红（含税）",
+        "blocked_if": "未做除权调整"
+      },
+      "factors": [
+        "HM:DIVYIELD"
+      ]
+    },
+    "dividend_events_y0": {
+      "contract": {
+        "unit": "次",
+        "axis": "report_period",
+        "basis": "最近已实施年度向前 0 年的现金分红事件数",
+        "blocked_if": "缺年以零填充"
+      },
+      "factors": [
+        "HM:DIV_STABILITY"
+      ]
+    },
+    "dividend_events_y1": {
+      "contract": {
+        "unit": "次",
+        "axis": "report_period",
+        "basis": "最近已实施年度向前 1 年的现金分红事件数",
+        "blocked_if": "缺年以零填充"
+      },
+      "factors": [
+        "HM:DIV_STABILITY"
+      ]
+    },
+    "dividend_events_y2": {
+      "contract": {
+        "unit": "次",
+        "axis": "report_period",
+        "basis": "最近已实施年度向前 2 年的现金分红事件数",
+        "blocked_if": "缺年以零填充"
+      },
+      "factors": [
+        "HM:DIV_STABILITY"
+      ]
+    },
+    "eps_fy1": {
+      "contract": {
+        "unit": "元/股",
+        "axis": "report_period",
+        "basis": "一致预期未来 12 个月 EPS",
+        "blocked_if": "预期快照日期不明"
+      },
+      "factors": [
+        "HM:EPS_REV_3M"
+      ]
+    },
+    "equity": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "归母净资产",
+        "blocked_if": "用报告期代替公告日"
+      },
+      "factors": [
+        "HM:BP",
+        "HM:ROE_TTM"
+      ]
+    },
+    "equity_period_start": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "与分子同一计量期的期初值：equity",
+        "blocked_if": "用报告期代替公告日"
+      },
+      "factors": [
+        "HM:ROE_TTM"
+      ]
+    },
+    "f_1": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 1",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_10": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 10",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_11": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 11",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_12": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 12",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_13": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 13",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_14": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 14",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_15": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 15",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_16": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 16",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_2": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 2",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_3": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 3",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_4": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 4",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_5": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 5",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_6": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 6",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_7": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 7",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_8": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 8",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "f_9": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "对应的分项因子值 9",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "free_float_cap": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "自由流通市值",
+        "blocked_if": "股本口径不明"
+      },
+      "factors": [
+        "HM:FUND_HOLD_DELTA"
+      ]
+    },
+    "free_float_cap_report_lag1": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "free_float_cap 前 1 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:FUND_HOLD_DELTA"
+      ]
+    },
+    "fund_hold_mv": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "公募基金持仓市值",
+        "blocked_if": "报告期未对齐"
+      },
+      "factors": [
+        "HM:FUND_HOLD_DELTA"
+      ]
+    },
+    "fund_hold_mv_report_lag1": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "fund_hold_mv 前 1 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:FUND_HOLD_DELTA"
+      ]
+    },
+    "gp_q": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "单季毛利",
+        "blocked_if": "用累计值当单季"
+      },
+      "factors": [
+        "HM:GROSSPROFIT_YOY"
+      ]
+    },
+    "gp_q_report_lag4": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "gp_q 前 4 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:GROSSPROFIT_YOY"
+      ]
+    },
+    "held_shares": {
+      "contract": {
+        "unit": "股",
+        "axis": "report_period",
+        "basis": "被质押标的持股",
+        "blocked_if": "公告日未对齐"
+      },
+      "factors": [
+        "HM:PLEDGE_RATIO"
+      ]
+    },
+    "holders": {
+      "contract": {
+        "unit": "户",
+        "axis": "report_period",
+        "basis": "股东户数",
+        "blocked_if": "公告日未对齐"
+      },
+      "factors": [
+        "HM:SHARECOUNT_CHANGE"
+      ]
+    },
+    "holders_report_lag1": {
+      "contract": {
+        "unit": "户",
+        "axis": "report_period",
+        "basis": "holders 前 1 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:SHARECOUNT_CHANGE"
+      ]
+    },
+    "n_cover": {
+      "contract": {
+        "unit": "个",
+        "axis": "exchange_session",
+        "basis": "覆盖分析师家数",
+        "blocked_if": "快照日期不明"
+      },
+      "factors": [
+        "HM:ANALYST_UPDOWN_3M"
+      ]
+    },
+    "n_down": {
+      "contract": {
+        "unit": "个",
+        "axis": "exchange_session",
+        "basis": "近 N 日下调评级家数",
+        "blocked_if": "评级变动日期不明"
+      },
+      "factors": [
+        "HM:ANALYST_UPDOWN_3M"
+      ]
+    },
+    "n_up": {
+      "contract": {
+        "unit": "个",
+        "axis": "exchange_session",
+        "basis": "近 N 日上调评级家数",
+        "blocked_if": "评级变动日期不明"
+      },
+      "factors": [
+        "HM:ANALYST_UPDOWN_3M"
+      ]
+    },
+    "net_issuance": {
+      "contract": {
+        "unit": "元",
+        "axis": "exchange_session",
+        "basis": "净股票发行额（全市场口径）",
+        "blocked_if": "口径未声明"
+      },
+      "factors": [
+        "HM:总量净股票发行 NSI"
+      ]
+    },
+    "np_q": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "单季归母净利润",
+        "blocked_if": "用累计值当单季"
+      },
+      "factors": [
+        "HM:NP_YOY"
+      ]
+    },
+    "np_q_report_lag4": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "np_q 前 4 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:NP_YOY"
+      ]
+    },
+    "np_ttm": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "归母净利润 TTM",
+        "blocked_if": "报告期代替公告日"
+      },
+      "factors": [
+        "HM:ACCRUALS",
+        "HM:CFO_NI",
+        "HM:EP_TTM",
+        "HM:ROA_TTM",
+        "HM:ROE_TTM"
+      ]
+    },
+    "np_yoy": {
+      "contract": {
+        "unit": "小数",
+        "axis": "report_period",
+        "basis": "单季净利润同比",
+        "blocked_if": "与上一年同季未对齐"
+      },
+      "factors": [
+        "HM:NP_ACCEL"
+      ]
+    },
+    "np_yoy_report_lag1": {
+      "contract": {
+        "unit": "小数",
+        "axis": "report_period",
+        "basis": "np_yoy 前 1 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:NP_ACCEL"
+      ]
+    },
+    "pledged_shares": {
+      "contract": {
+        "unit": "股",
+        "axis": "report_period",
+        "basis": "质押股数",
+        "blocked_if": "公告日未对齐"
+      },
+      "factors": [
+        "HM:PLEDGE_RATIO"
+      ]
+    },
+    "rev_q": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "单季营业收入",
+        "blocked_if": "用累计值当单季"
+      },
+      "factors": [
+        "HM:REV_YOY"
+      ]
+    },
+    "rev_q_report_lag4": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "rev_q 前 4 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:REV_YOY"
+      ]
+    },
+    "rev_ttm": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "营业收入 TTM",
+        "blocked_if": "报告期代替公告日"
+      },
+      "factors": [
+        "HM:GPOA",
+        "HM:SP_TTM"
+      ]
+    },
+    "roe_q": {
+      "contract": {
+        "unit": "小数",
+        "axis": "report_period",
+        "basis": "单季 ROE（归母）",
+        "blocked_if": "年化口径未声明"
+      },
+      "factors": [
+        "HM:ROE_DELTA_YOY"
+      ]
+    },
+    "roe_q_report_lag4": {
+      "contract": {
+        "unit": "小数",
+        "axis": "report_period",
+        "basis": "roe_q 前 4 个可比报告期的历史值，按当时披露版本提供",
+        "blocked_if": "缺期、修订回填或披露时间不明"
+      },
+      "factors": [
+        "HM:ROE_DELTA_YOY"
+      ]
+    },
+    "ta": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "总资产",
+        "blocked_if": "用报告期代替公告日"
+      },
+      "factors": [
+        "HM:ACCRUALS",
+        "HM:GPOA",
+        "HM:LEV",
+        "HM:ROA_TTM"
+      ]
+    },
+    "ta_period_start": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "与分子同一计量期的期初值：ta",
+        "blocked_if": "用报告期代替公告日"
+      },
+      "factors": [
+        "HM:ACCRUALS",
+        "HM:GPOA",
+        "HM:ROA_TTM"
+      ]
+    },
+    "total_liab": {
+      "contract": {
+        "unit": "元",
+        "axis": "report_period",
+        "basis": "总负债",
+        "blocked_if": "报告期代替公告日"
+      },
+      "factors": [
+        "HM:LEV"
+      ]
+    },
+    "w_1": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 1",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_10": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 10",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_11": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 11",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_12": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 12",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_13": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 13",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_14": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 14",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_15": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 15",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_16": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 16",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_2": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 2",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_3": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 3",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_4": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 4",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_5": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 5",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_6": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 6",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_7": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 7",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_8": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 8",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    },
+    "w_9": {
+      "contract": {
+        "unit": "按分项声明",
+        "axis": "exchange_session",
+        "basis": "当期已知权重 9",
+        "blocked_if": "权重来源、特征定义或可用时点不明确"
+      },
+      "factors": [
+        "HM:综合量价因子（16个高频量价合成）"
+      ]
+    }
+  },
+  "without_contract": [],
+  "factors": [
+    {
+      "factor_id": "HM:综合量价因子（16个高频量价合成）",
+      "formula": "((((((((((((((((W_1 * F_1) + (W_2 * F_2)) + (W_3 * F_3)) + (W_4 * F_4)) + (W_5 * F_5)) + (W_6 * F_6)) + (W_7 * F_7)) + (W_8 * F_8)) + (W_9 * F_9)) + (W_10 * F_10)) + (W_11 * F_11)) + (W_12 * F_12)) + (W_13 * F_13)) + (W_14 * F_14)) + (W_15 * F_15)) + (W_16 * F_16))",
+      "fields": [
+        "f_1",
+        "f_10",
+        "f_11",
+        "f_12",
+        "f_13",
+        "f_14",
+        "f_15",
+        "f_16",
+        "f_2",
+        "f_3",
+        "f_4",
+        "f_5",
+        "f_6",
+        "f_7",
+        "f_8",
+        "f_9",
+        "w_1",
+        "w_10",
+        "w_11",
+        "w_12",
+        "w_13",
+        "w_14",
+        "w_15",
+        "w_16",
+        "w_2",
+        "w_3",
+        "w_4",
+        "w_5",
+        "w_6",
+        "w_7",
+        "w_8",
+        "w_9"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:长期动量 MOM_24_1",
+      "formula": "((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 504))) - 1)",
+      "fields": [
+        "close"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:总量净股票发行 NSI",
+      "formula": "(SUM(NET_ISSUANCE, 252) / CAP)",
+      "fields": [
+        "cap",
+        "net_issuance"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:BP",
+      "formula": "(EQUITY / CAP)",
+      "fields": [
+        "cap",
+        "equity"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:EP_TTM",
+      "formula": "(NP_TTM / CAP)",
+      "fields": [
+        "cap",
+        "np_ttm"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:SP_TTM",
+      "formula": "(REV_TTM / CAP)",
+      "fields": [
+        "cap",
+        "rev_ttm"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:CFP_TTM",
+      "formula": "(CFO_TTM / CAP)",
+      "fields": [
+        "cap",
+        "cfo_ttm"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:DIVYIELD",
+      "formula": "(DIVIDEND_12M / CAP)",
+      "fields": [
+        "cap",
+        "dividend_12m"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:ROE_TTM",
+      "formula": "(NP_TTM / ((EQUITY + EQUITY_PERIOD_START) / 2))",
+      "fields": [
+        "equity",
+        "equity_period_start",
+        "np_ttm"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:ROA_TTM",
+      "formula": "(NP_TTM / ((TA + TA_PERIOD_START) / 2))",
+      "fields": [
+        "np_ttm",
+        "ta",
+        "ta_period_start"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:GPOA",
+      "formula": "((REV_TTM - COGS_TTM) / ((TA + TA_PERIOD_START) / 2))",
+      "fields": [
+        "cogs_ttm",
+        "rev_ttm",
+        "ta",
+        "ta_period_start"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:CFO_NI",
+      "formula": "(CFO_TTM / NP_TTM)",
+      "fields": [
+        "cfo_ttm",
+        "np_ttm"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:ACCRUALS",
+      "formula": "((NP_TTM - CFO_TTM) / ((TA + TA_PERIOD_START) / 2))",
+      "fields": [
+        "cfo_ttm",
+        "np_ttm",
+        "ta",
+        "ta_period_start"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:LEV",
+      "formula": "(TOTAL_LIAB / TA)",
+      "fields": [
+        "ta",
+        "total_liab"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:REV_YOY",
+      "formula": "((REV_Q / REV_Q_REPORT_LAG4) - 1)",
+      "fields": [
+        "rev_q",
+        "rev_q_report_lag4"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:NP_YOY",
+      "formula": "((NP_Q / NP_Q_REPORT_LAG4) - 1)",
+      "fields": [
+        "np_q",
+        "np_q_report_lag4"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:ROE_DELTA_YOY",
+      "formula": "(ROE_Q - ROE_Q_REPORT_LAG4)",
+      "fields": [
+        "roe_q",
+        "roe_q_report_lag4"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:GROSSPROFIT_YOY",
+      "formula": "((GP_Q / GP_Q_REPORT_LAG4) - 1)",
+      "fields": [
+        "gp_q",
+        "gp_q_report_lag4"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:NP_ACCEL",
+      "formula": "(NP_YOY - NP_YOY_REPORT_LAG1)",
+      "fields": [
+        "np_yoy",
+        "np_yoy_report_lag1"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:EPS_REV_3M",
+      "formula": "((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)",
+      "fields": [
+        "eps_fy1"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:ANALYST_UPDOWN_3M",
+      "formula": "((N_UP - N_DOWN) / N_COVER)",
+      "fields": [
+        "n_cover",
+        "n_down",
+        "n_up"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:DIV_STABILITY",
+      "formula": "(((DIVIDEND_EVENTS_Y0 + DIVIDEND_EVENTS_Y1) + DIVIDEND_EVENTS_Y2) / 3)",
+      "fields": [
+        "dividend_events_y0",
+        "dividend_events_y1",
+        "dividend_events_y2"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:FUND_HOLD_DELTA",
+      "formula": "((FUND_HOLD_MV / FREE_FLOAT_CAP) - (FUND_HOLD_MV_REPORT_LAG1 / FREE_FLOAT_CAP_REPORT_LAG1))",
+      "fields": [
+        "free_float_cap",
+        "free_float_cap_report_lag1",
+        "fund_hold_mv",
+        "fund_hold_mv_report_lag1"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:PLEDGE_RATIO",
+      "formula": "(PLEDGED_SHARES / HELD_SHARES)",
+      "fields": [
+        "held_shares",
+        "pledged_shares"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:SHARECOUNT_CHANGE",
+      "formula": "((HOLDERS / HOLDERS_REPORT_LAG1) - 1)",
+      "fields": [
+        "holders",
+        "holders_report_lag1"
+      ],
+      "reason": ""
+    }
+  ]
+}
