@@ -1,0 +1,70 @@
+{
+  "patch": "/Users/hanmingcui/Desktop/factor-ops/integrations/agentmatrix/agentmatrix-operators.patch",
+  "dictionary": "/Users/hanmingcui/Desktop/quant_research/site/factor-db/data/dictionary.csv",
+  "limit": "全部",
+  "extension_available": [
+    "GROUP_MEAN",
+    "GROUP_MEDIAN",
+    "GROUP_RANK",
+    "MAX2",
+    "MIN2",
+    "MULTIRESID",
+    "REGRESID",
+    "RESIDUAL_STD",
+    "TS_COUNT",
+    "TS_MEDIAN",
+    "VECMEDIAN25",
+    "VECTOR_MEAN",
+    "VECTOR_STD",
+    "WINSORIZE",
+    "ZSCORE"
+  ],
+  "extension_missing": [],
+  "before": {
+    "compiled": 43,
+    "verified": 17,
+    "operator_gaps": {
+      "GROUP_MEAN": [
+        "HM:INDUSTRY_MOM_12_1",
+        "HM:产能周期文本因子"
+      ],
+      "MAX2": [
+        "HM:SHADOW_RATIO_20",
+        "HM:TURNOVER_VOL_60"
+      ],
+      "MULTIRESID": [
+        "HM:IVOL_60"
+      ],
+      "REGRESID": [
+        "HM:IVOL_60_MKT"
+      ],
+      "TS_MEDIAN": [
+        "HM:TARGET_RETURN"
+      ],
+      "VECMEDIAN25": [
+        "HM:同行相对现金盈利 PR-CP"
+      ],
+      "VECTOR_STD": [
+        "HM:EST_DISPERSION"
+      ],
+      "ZSCORE": [
+        "HM:研报文本复合因子"
+      ]
+    }
+  },
+  "after": {
+    "compiled": 53,
+    "verified": 20,
+    "operator_gaps": {}
+  },
+  "gained_factors": [
+    "GROUP_MEAN",
+    "MAX2",
+    "MULTIRESID",
+    "REGRESID",
+    "TS_MEDIAN",
+    "VECMEDIAN25",
+    "VECTOR_STD",
+    "ZSCORE"
+  ]
+}

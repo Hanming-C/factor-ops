@@ -41,7 +41,7 @@
     "origin_factor_id": "HM:GPOA",
     "calc_expr": "(rev_ttm - cogs_ttm) / ((ta + ta_period_start) / 2)",
     "native_formula": "((REV_TTM - COGS_TTM) / ((TA + TA_PERIOD_START) / 2))",
-    "generator": "factor-ops 1.0.0",
+    "generator": "factor-ops 1.1.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

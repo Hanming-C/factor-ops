@@ -38,7 +38,7 @@
     "origin_factor_id": "HM:MAXRET_20",
     "calc_expr": "ts_max(returns, 20)",
     "native_formula": "MAX(RETURNS, 20)",
-    "generator": "factor-ops 1.0.0",
+    "generator": "factor-ops 1.1.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

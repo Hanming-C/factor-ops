@@ -140,6 +140,67 @@ def demo_columns() -> set[str]:
     }
 
 
+#: 上游没有、由我们补的算子：名字 → 探测公式（真的编译并调用一次才算“有”）。
+EXTENSION_PROBES: dict[str, str] = {
+    "ZSCORE": "ZSCORE(CLOSE)",
+    "WINSORIZE": "WINSORIZE(CLOSE)",
+    "TS_MEDIAN": "TS_MEDIAN(CLOSE, 5)",
+    "TS_COUNT": "TS_COUNT(CLOSE, 5)",
+    "MAX2": "MAX2(CLOSE, OPEN)",
+    "MIN2": "MIN2(CLOSE, OPEN)",
+    "GROUP_MEAN": "GROUP_MEAN(CLOSE, INDUSTRY)",
+    "GROUP_MEDIAN": "GROUP_MEDIAN(CLOSE, INDUSTRY)",
+    "GROUP_RANK": "GROUP_RANK(CLOSE, INDUSTRY)",
+    "REGRESID": "REGRESID(CLOSE, OPEN, 5)",
+    "RESIDUAL_STD": "RESIDUAL_STD(CLOSE, OPEN, 5)",
+    "MULTIRESID": "MULTIRESID(CLOSE, VECTORS, 5)",
+    "VECTOR_STD": "VECTOR_STD(VECTORS)",
+    "VECTOR_MEAN": "VECTOR_MEAN(VECTORS)",
+    "VECMEDIAN25": "VECMEDIAN25(PEERS25)",
+}
+
+
+def probe_panel() -> pd.DataFrame:
+    """给能力探测用的小面板：含分组列与向量列，窗口 5 能满窗。"""
+    dates = pd.date_range("2021-01-01", periods=12, freq="B")
+    records = []
+    for index, code in enumerate(["a", "b"]):
+        for step, date in enumerate(dates):
+            close = 10.0 + index + 0.1 * step
+            records.append({
+                "date": date, "code": code, "open": close - 0.1,
+                "high": close + 0.2, "low": close - 0.2, "close": close,
+                "volume": 1_000 + step, "amount": (1_000 + step) * close,
+                "industry": "I" + str(index), "float_shares": 1.0e9,
+                "turnover_rate": 0.01,
+                "vectors": [float(step + j) for j in range(3)],
+                "peers25": [float(step + j) for j in range(25)],
+            })
+    return pd.DataFrame(records)
+
+
+@functools.lru_cache(maxsize=1)
+def capabilities() -> dict:
+    """逐条探测扩展算子：真的编译 + 真的在探测面板上算一次。
+
+    探测失败（没打补丁的上游）就把该名字记为不可用，编译器据此报缺口，绝不假装支持。
+    """
+    available: dict[str, bool] = {}
+    panel = probe_panel()
+    for name, formula in EXTENSION_PROBES.items():
+        try:
+            function = compile_formula(formula, alpha_name="_probe")
+            function(panel)
+            available[name] = True
+        except Exception:
+            available[name] = False
+    return {
+        "extension": available,
+        "extended": sorted(name for name, ok in available.items() if ok),
+        "base": ["INDNEUTRALIZE"],
+    }
+
+
 def status() -> dict:
     """Facts about the environment, for reports and the CLI banner."""
     payload = {"available": False, "root": "", "commit": "", "locked": lock()}
@@ -149,6 +210,7 @@ def status() -> dict:
         payload["available"] = True
         fc = formula_compiler()
         payload["operators"] = sorted(fc._PANEL_OPERATORS) + sorted(fc._SERIES_OPERATORS) + sorted(fc._WIDE_OPERATORS)
+        payload["extension"] = capabilities()["extension"]
     except UpstreamNotAvailable as exc:
         payload["reason"] = str(exc)
     return payload

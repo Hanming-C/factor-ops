@@ -1,5 +1,18 @@
 # 变更记录
 
+## 1.1.0 — 把缺的算子补上（加法式补丁 + 逐点比对）
+
+新增 `integrations/agentmatrix/operators_ext.py`：15 个目标词汇表还没有的算子，按上游风格实现，
+语义对齐本库已登记口径（满窗、ddof=0、缺失即缺失）。`tools/build_operator_patch.py` 自动生成
+**只增不改**的补丁（`git apply --check` 自检 + 15 项真调用探测），`tools/operator_parity.py`
+把新算子与本地引擎逐点比对（15/15 通过，最大相对差 2.3e-09），`tools/verify_operator_patch.py`
+给出补丁前后全量对照。编译器的词汇表现在按**能力探测**工作：上游没打补丁就老实报缺口
+（缺的名字用目标侧的算子名），绝不假装支持。
+
+实测：进目标词汇 43 → **53**（62 条有公式），过目标验证器 17 → **20**，缺的算子只剩
+`dl_predict`、`sde_vol`、`expected_component`、`fama_macbeth`、`map_to_equity` 五个模型/映射类。
+测试 140 → **145**。
+
 ## 1.0.0 — 原生目标路径：产物直接跑在目标算子库上
 
 上游 `AgentMatrixLab/agentmatrix-research` 以只读子模块锁定到 `64c063a`（Apache-2.0，见 `upstream/LOCK.json`）。

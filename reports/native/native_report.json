@@ -1,6 +1,6 @@
 {
-  "tool": "factor-ops 1.0.0",
-  "generated_at": "2026-12-17T14:27:51+08:00",
+  "tool": "factor-ops 1.1.0",
+  "generated_at": "2026-12-17T14:50:43+08:00",
   "upstream": {
     "available": true,
     "root": "/Users/hanmingcui/Desktop/factor-ops/upstream/agentmatrix-research",
@@ -73,67 +73,100 @@
       "REGBETA",
       "SMA",
       "WMA"
-    ]
+    ],
+    "extension": {
+      "ZSCORE": false,
+      "WINSORIZE": false,
+      "TS_MEDIAN": false,
+      "TS_COUNT": false,
+      "MAX2": false,
+      "MIN2": false,
+      "GROUP_MEAN": false,
+      "GROUP_MEDIAN": false,
+      "GROUP_RANK": false,
+      "REGRESID": false,
+      "RESIDUAL_STD": false,
+      "MULTIRESID": false,
+      "VECTOR_STD": false,
+      "VECTOR_MEAN": false,
+      "VECMEDIAN25": false
+    }
   },
   "dictionary": "/Users/hanmingcui/Desktop/quant_research/site/factor-db/data/dictionary.csv",
   "stage": "full",
   "counts": {
-    "BLOCKED_UPSTREAM_OP": 17,
+    "BLOCKED_UPSTREAM_OP": 10,
     "NATIVE_VERIFIED": 17,
     "NATIVE_MISMATCH": 1,
     "NATIVE_DATA": 24,
     "BLOCKED_EMPTY": 25,
+    "BLOCKED_MODEL": 7,
     "BLOCKED_SYNTAX": 1,
     "NATIVE_DEMO_WINDOW": 1,
     "BLOCKED_WINDOW": 1
   },
   "with_formula": 62,
   "operator_gaps": {
-    "dl_predict": [
-      "HM:GAN_GRU 因子",
-      "HM:Score_v5 深度学习因子",
-      "HM:深度学习全频段融合因子"
-    ],
-    "expected_component": [
-      "HM:预期特质波动率 Expected IVOL"
-    ],
-    "fama_macbeth": [
-      "HM:宏观新闻跳跃风险因子"
-    ],
-    "industry_mean": [
+    "GROUP_MEAN": [
       "HM:INDUSTRY_MOM_12_1",
       "HM:产能周期文本因子"
     ],
-    "map_to_equity": [
-      "HM:债券信号股票因子"
-    ],
-    "max": [
+    "MAX2": [
       "HM:SHADOW_RATIO_20",
       "HM:TURNOVER_VOL_60"
     ],
-    "multi_resid": [
+    "MULTIRESID": [
       "HM:IVOL_60"
     ],
-    "ols_resid": [
+    "REGRESID": [
       "HM:IVOL_60_MKT"
     ],
-    "peer_median25": [
-      "HM:同行相对现金盈利 PR-CP"
-    ],
-    "sde_vol": [
-      "HM:VolSDEFactor 符号波动率因子"
-    ],
-    "ts_median": [
+    "TS_MEDIAN": [
       "HM:TARGET_RETURN"
     ],
-    "vector_std": [
+    "VECMEDIAN25": [
+      "HM:同行相对现金盈利 PR-CP"
+    ],
+    "VECTOR_STD": [
       "HM:EST_DISPERSION"
     ],
-    "zscore": [
+    "ZSCORE": [
       "HM:研报文本复合因子"
     ]
   },
   "field_gaps": {},
+  "patch_ops": {},
+  "model_blocked": [
+    {
+      "factor_id": "HM:深度学习全频段融合因子",
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:Score_v5 深度学习因子",
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:GAN_GRU 因子",
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:VolSDEFactor 符号波动率因子",
+      "reason": "sde_vol 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:宏观新闻跳跃风险因子",
+      "reason": "fama_macbeth 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:预期特质波动率 Expected IVOL",
+      "reason": "expected_component 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:债券信号股票因子",
+      "reason": "map_to_equity 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    }
+  ],
+  "depends_on_patch": 0,
   "entries": [
     {
       "factor_id": "HM:IVOL_60_MKT",
@@ -143,10 +176,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "ols_resid"
+        "REGRESID"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 ols_resid"
+      "reason": "目标端还没有 REGRESID（需要补算子）"
     },
     {
       "factor_id": "HM:AMPLITUDE_20",
@@ -160,6 +194,7 @@
         "low"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,1) 展开为目标端的 (x - DELTA(x,1))"
       ],
@@ -228,6 +263,7 @@
         "returns"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -294,6 +330,7 @@
         "turnover_rate"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -360,6 +397,7 @@
         "returns"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "sqrt 降到目标端幂运算 (x ^ 0.5)：仅对非负输入等价，逐点比对为最终判据"
       ],
@@ -428,6 +466,7 @@
         "returns"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "sqrt 降到目标端幂运算 (x ^ 0.5)：仅对非负输入等价，逐点比对为最终判据"
       ],
@@ -496,6 +535,7 @@
         "turnover_rate"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -560,10 +600,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "max"
+        "MAX2"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标端只有窗口 MAX，没有逐元素 max"
+      "reason": "目标端还没有 MAX2（需要补算子）"
     },
     {
       "factor_id": "HM:BETA_252",
@@ -576,6 +617,7 @@
         "returns"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -643,6 +685,7 @@
         "float_shares"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -709,6 +752,7 @@
         "close"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,21) 展开为目标端的 (x - DELTA(x,21))",
         "delay(x,252) 展开为目标端的 (x - DELTA(x,252))"
@@ -778,6 +822,7 @@
         "close"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,63) 展开为目标端的 (x - DELTA(x,63))"
       ],
@@ -847,6 +892,7 @@
         "returns"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -914,6 +960,7 @@
         "open"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -981,6 +1028,7 @@
         "open"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,1) 展开为目标端的 (x - DELTA(x,1))"
       ],
@@ -1049,6 +1097,7 @@
         "close"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,21) 展开为目标端的 (x - DELTA(x,21))"
       ],
@@ -1115,10 +1164,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "max"
+        "MAX2"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标端只有窗口 MAX，没有逐元素 max"
+      "reason": "目标端还没有 MAX2（需要补算子）"
     },
     {
       "factor_id": "HM:KPLUS_20",
@@ -1133,6 +1183,7 @@
         "open"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,1) 展开为目标端的 (x - DELTA(x,1))",
         "delay(x,1) 展开为目标端的 (x - DELTA(x,1))"
@@ -1202,6 +1253,7 @@
         "close"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,21) 展开为目标端的 (x - DELTA(x,21))",
         "delay(x,126) 展开为目标端的 (x - DELTA(x,126))"
@@ -1273,6 +1325,7 @@
         "low"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,1) 展开为目标端的 (x - DELTA(x,1))"
       ],
@@ -1372,6 +1425,7 @@
         "w_9"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -1430,6 +1484,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1441,6 +1496,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1452,6 +1508,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1463,10 +1520,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "industry_mean"
+        "GROUP_MEAN"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 industry_mean"
+      "reason": "目标端还没有 GROUP_MEAN（需要补算子）"
     },
     {
       "factor_id": "HM:研报文本复合因子",
@@ -1476,49 +1534,47 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "zscore"
+        "ZSCORE"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 zscore"
+      "reason": "目标端还没有 ZSCORE（需要补算子）"
     },
     {
       "factor_id": "HM:深度学习全频段融合因子",
       "slug": "factor_38ce8b45",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "dl_predict(model=GRU_GAN_Transformer, features=[hf_bar, lf_daily])  # 月度/周度频率输出",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "dl_predict"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 dl_predict"
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:Score_v5 深度学习因子",
       "slug": "score_v5",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "dl_predict(model=score_v5, features=[price_volume, fundamental])  # 模型未公开",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "dl_predict"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 dl_predict"
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:GAN_GRU 因子",
       "slug": "gan_gru",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "dl_predict(model=GAN_GRU, features=[price_volume])",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "dl_predict"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 dl_predict"
+      "reason": "dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:结构化情绪因子（特征解释 vs 残差）",
@@ -1528,34 +1584,33 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
     },
     {
       "factor_id": "HM:VolSDEFactor 符号波动率因子",
       "slug": "volsdefactor",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "sde_vol(symbolic_regression(X), ou_params)  # 公式由符号回归搜索得到",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "sde_vol"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 sde_vol"
+      "reason": "sde_vol 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:宏观新闻跳跃风险因子",
       "slug": "factor_816c284a",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "fama_macbeth(rebalance=annual, signals=jump_features(news_macro_classified))",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "fama_macbeth"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 fama_macbeth"
+      "reason": "fama_macbeth 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:同行相对现金盈利 PR-CP",
@@ -1565,36 +1620,35 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "peer_median25"
+        "VECMEDIAN25"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 peer_median25"
+      "reason": "目标端还没有 VECMEDIAN25（需要补算子）"
     },
     {
       "factor_id": "HM:预期特质波动率 Expected IVOL",
       "slug": "expected_ivol",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "expected_component(ivol)  # 把 ivol 拆成 predict(ivol_{t+1} ~ X_t) 与暂时分量",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "expected_component"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 expected_component"
+      "reason": "expected_component 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:债券信号股票因子",
       "slug": "factor_85bc1a56",
-      "status": "BLOCKED_UPSTREAM_OP",
+      "status": "BLOCKED_MODEL",
       "expression": "map_to_equity(pca(bond_features_26))  # 26 个债券特征的共同变动映射到发行人股票",
       "native_formula": null,
       "required_fields": [],
-      "missing": [
-        "map_to_equity"
-      ],
+      "missing": [],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 map_to_equity"
+      "reason": "map_to_equity 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
     },
     {
       "factor_id": "HM:长期动量 MOM_24_1",
@@ -1606,6 +1660,7 @@
         "close"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,21) 展开为目标端的 (x - DELTA(x,21))",
         "delay(x,504) 展开为目标端的 (x - DELTA(x,504))"
@@ -1670,6 +1725,7 @@
         "net_issuance"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -1698,6 +1754,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1709,6 +1766,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1720,6 +1778,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1731,6 +1790,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1742,6 +1802,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1753,6 +1814,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1764,6 +1826,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1775,6 +1838,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1786,6 +1850,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1797,6 +1862,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1808,6 +1874,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1819,6 +1886,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1830,6 +1898,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1841,6 +1910,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1852,6 +1922,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1863,6 +1934,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1874,6 +1946,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1885,6 +1958,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1896,6 +1970,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1907,6 +1982,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1918,6 +1994,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1929,6 +2006,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "没有计算表达式"
     },
@@ -1943,6 +2021,7 @@
         "equity"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -1974,6 +2053,7 @@
         "np_ttm"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2005,6 +2085,7 @@
         "rev_ttm"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2036,6 +2117,7 @@
         "cfo_ttm"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2067,6 +2149,7 @@
         "dividend_12m"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2099,6 +2182,7 @@
         "np_ttm"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2132,6 +2216,7 @@
         "ta_period_start"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2166,6 +2251,7 @@
         "ta_period_start"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2199,6 +2285,7 @@
         "np_ttm"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2232,6 +2319,7 @@
         "ta_period_start"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2265,6 +2353,7 @@
         "total_liab"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2296,6 +2385,7 @@
         "rev_q_report_lag4"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2327,6 +2417,7 @@
         "np_q_report_lag4"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2358,6 +2449,7 @@
         "roe_q_report_lag4"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2389,6 +2481,7 @@
         "gp_q_report_lag4"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2420,6 +2513,7 @@
         "np_yoy_report_lag1"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2448,6 +2542,7 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "窗口/次幂参数未绑定到具体数值：n"
     },
@@ -2461,6 +2556,7 @@
         "eps_fy1"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [
         "delay(x,90) 展开为目标端的 (x - DELTA(x,90))"
       ],
@@ -2494,6 +2590,7 @@
         "n_up"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2523,10 +2620,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "vector_std"
+        "VECTOR_STD"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 vector_std"
+      "reason": "目标端还没有 VECTOR_STD（需要补算子）"
     },
     {
       "factor_id": "HM:TARGET_RETURN",
@@ -2536,10 +2634,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "ts_median"
+        "TS_MEDIAN"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 ts_median"
+      "reason": "目标端还没有 TS_MEDIAN（需要补算子）"
     },
     {
       "factor_id": "HM:INDUSTRY_MOM_12_1",
@@ -2549,13 +2648,14 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "industry_mean"
+        "GROUP_MEAN"
       ],
+      "requires_patch": [],
       "notes": [
         "delay(x,21) 展开为目标端的 (x - DELTA(x,21))",
         "delay(x,252) 展开为目标端的 (x - DELTA(x,252))"
       ],
-      "reason": "目标算子库没有 industry_mean"
+      "reason": "目标端还没有 GROUP_MEAN（需要补算子）"
     },
     {
       "factor_id": "HM:IVOL_60",
@@ -2565,10 +2665,11 @@
       "native_formula": null,
       "required_fields": [],
       "missing": [
-        "multi_resid"
+        "MULTIRESID"
       ],
+      "requires_patch": [],
       "notes": [],
-      "reason": "目标算子库没有 multi_resid"
+      "reason": "目标端还没有 MULTIRESID（需要补算子）"
     },
     {
       "factor_id": "HM:DIV_STABILITY",
@@ -2582,6 +2683,7 @@
         "dividend_events_y2"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2616,6 +2718,7 @@
         "fund_hold_mv_report_lag1"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2649,6 +2752,7 @@
         "pledged_shares"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2680,6 +2784,7 @@
         "returns"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {
@@ -2747,6 +2852,7 @@
         "holders_report_lag1"
       ],
       "missing": [],
+      "requires_patch": [],
       "notes": [],
       "reason": "",
       "verification": {

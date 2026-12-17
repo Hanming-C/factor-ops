@@ -1,0 +1,31 @@
+{
+  "operators": {
+    "GROUP_MEAN": [
+      "HM:INDUSTRY_MOM_12_1",
+      "HM:产能周期文本因子"
+    ],
+    "MAX2": [
+      "HM:SHADOW_RATIO_20",
+      "HM:TURNOVER_VOL_60"
+    ],
+    "MULTIRESID": [
+      "HM:IVOL_60"
+    ],
+    "REGRESID": [
+      "HM:IVOL_60_MKT"
+    ],
+    "TS_MEDIAN": [
+      "HM:TARGET_RETURN"
+    ],
+    "VECMEDIAN25": [
+      "HM:同行相对现金盈利 PR-CP"
+    ],
+    "VECTOR_STD": [
+      "HM:EST_DISPERSION"
+    ],
+    "ZSCORE": [
+      "HM:研报文本复合因子"
+    ]
+  },
+  "fields": {}
+}

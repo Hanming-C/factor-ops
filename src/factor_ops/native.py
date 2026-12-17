@@ -46,6 +46,28 @@ NATIVE_OPS: dict[str, str] = {
     "ols_slope": "REGBETA",
 }
 
+#: 目标端**现有词汇之外**的算子：我们算子 → (目标名, 形态)。
+#: 只有该名字在上游探测通过（真的编译并算过一次）时才会被使用，否则按缺口上报。
+NATIVE_EXT_OPS: dict[str, tuple[str, str]] = {
+    "zscore": ("ZSCORE", "panel1"),
+    "winsorize": ("WINSORIZE", "panel1"),
+    "ts_median": ("TS_MEDIAN", "windowed"),
+    "ts_count": ("TS_COUNT", "windowed"),
+    "count": ("TS_COUNT", "windowed"),
+    "vector_std": ("VECTOR_STD", "panel1"),
+    "vector_mean": ("VECTOR_MEAN", "panel1"),
+    "peer_median25": ("VECMEDIAN25", "panel1"),
+    "max": ("MAX2", "elem2"),
+    "min": ("MIN2", "elem2"),
+    "industry_mean": ("GROUP_MEAN", "group"),
+    "industry_median": ("GROUP_MEDIAN", "group"),
+    "group_rank": ("GROUP_RANK", "group"),
+    "neutralize": ("INDNEUTRALIZE", "group"),
+    "ols_resid": ("REGRESID", "reg2"),
+    "resid_std": ("RESIDUAL_STD", "reg2"),
+    "multi_resid": ("MULTIRESID", "reg2"),
+}
+
 #: 需要 (x, d) 两个参数、且目标端按窗口透传的算子。
 NATIVE_WINDOWED = {"MEAN", "STD", "SUM", "MAX", "MIN", "TS_RANK", "DELTA"}
 
@@ -65,6 +87,13 @@ STATUS_OP = "BLOCKED_UPSTREAM_OP"
 STATUS_PARSE = "BLOCKED_UPSTREAM_PARSE"
 STATUS_FIELDS = "BLOCKED_FIELDS"
 STATUS_WINDOW = "BLOCKED_WINDOW"
+STATUS_MODEL = "BLOCKED_MODEL"
+
+#: 不是算子问题的名字：训练/推理、符号回归、映射等，补算子库也解决不了，单独归类。
+MODEL_OPS = frozenset({
+    "dl_predict", "sde_vol", "expected_component", "fama_macbeth", "map_to_equity",
+    "symbolic_regression", "pca", "resid",
+})
 STATUS_SYNTAX = "BLOCKED_SYNTAX"
 STATUS_EMPTY = "BLOCKED_EMPTY"
 
@@ -99,6 +128,37 @@ def _num(node: ast.AST) -> str:
     if value.is_integer():
         return str(int(value))
     return repr(value)
+
+
+def extension_available(name: str) -> bool:
+    """上游探测（真的编译 + 算一次）通过才认为这个扩展算子可用。
+
+    目标本来就有的名字（如 INDNEUTRALIZE）按基础词汇算，不需要补丁。
+    """
+    try:
+        capabilities = upstream.capabilities()
+    except upstream.UpstreamNotAvailable:
+        return False
+    return name in capabilities["base"] or bool(capabilities["extension"].get(name))
+
+
+def requires_patch(formula: str) -> list[str]:
+    """公式里用到哪些「目标还没有、需要补丁」的算子（按名字在公式里出现判断）。"""
+    if not formula:
+        return []
+    try:
+        extension = upstream.capabilities()["extension"]
+    except upstream.UpstreamNotAvailable:
+        return []
+    return sorted(name for name in upstream.EXTENSION_PROBES
+                  if extension.get(name) and name in formula)
+
+
+def group_field(node: ast.AST) -> str:
+    """组内算子的第二个参数必须是裸字段名（目标端只接受列名，不接受表达式）。"""
+    if isinstance(node, ast.Name) and known(node.id):
+        return node.id.upper()
+    raise NativeError(STATUS_SYNTAX, "组内算子的分组参数必须是已登记字段名，如 industry")
 
 
 class _Lower:
@@ -147,6 +207,9 @@ class _Lower:
             self.notes.append(f"delay(x,{window}) 展开为目标端的 (x - DELTA(x,{window}))")
             return f"(({inner}) - DELTA({inner}, {window}))"
 
+        if name in NATIVE_EXT_OPS:
+            return self._extension(name, NATIVE_EXT_OPS[name], args)
+
         if name == "sqrt":
             # 目标端没有 SQRT，用幂运算表达：对非负输入恒等；负输入两端口径不同
             # （目标 signed_power 给负根，本库给缺失），由逐点比对兜底。
@@ -159,6 +222,9 @@ class _Lower:
             self.missing.append(name)
             raise NativeError(STATUS_OP, f"目标端只有窗口 {name.upper()}，没有逐元素 {name}", [name])
 
+        if name in MODEL_OPS:
+            raise NativeError(STATUS_MODEL, f"{name} 属于模型/映射类实现，不是算子库能补的："
+                                            f"需要先确定模型与输入口径")
         if name not in NATIVE_OPS:
             self.missing.append(name)
             raise NativeError(STATUS_OP, f"目标算子库没有 {name}", [name])
@@ -167,7 +233,7 @@ class _Lower:
         if target in NATIVE_WINDOWED:
             if len(args) == 1:
                 # 例：stddev(eps_est) 是同一时点的向量统计，目标端没有对应算子
-                gap = "vector_std" if target == "STD" else "vector_mean"
+                gap = NATIVE_EXT_OPS["vector_std" if target == "STD" else "vector_mean"][0]
                 self.missing.append(gap)
                 raise NativeError(STATUS_OP, f"{name} 无窗口时是向量统计，目标端没有 {gap}", [gap])
             if len(args) != 2:
@@ -192,6 +258,34 @@ class _Lower:
         if len(args) != 1:
             raise NativeError(STATUS_SYNTAX, f"{name} 只需要一个参数")
         return f"{target}({self.emit(args[0])})"
+
+    def _extension(self, name: str, spec: tuple[str, str], args: list[ast.AST]) -> str:
+        """目标现有词汇之外的算子：可用就落地，不可用就按缺口上报（名字给目标侧的名字）。"""
+        target, shape = spec
+        if not extension_available(target):
+            self.missing.append(target)
+            raise NativeError(STATUS_OP, f"目标端还没有 {target}（需要补算子）", [target])
+        if shape == "group":
+            if len(args) != 2:
+                raise NativeError(STATUS_SYNTAX, f"{name} 需要 (x, 分组字段)")
+            return f"{target}({self.emit(args[0])}, {group_field(args[1])})"
+        if shape == "panel1":
+            if len(args) != 1:
+                raise NativeError(STATUS_SYNTAX, f"{name} 只需要一个参数")
+            return f"{target}({self.emit(args[0])})"
+        if shape == "elem2":
+            if len(args) != 2:
+                raise NativeError(STATUS_SYNTAX, f"{name} 需要两个参数")
+            return f"{target}({self.emit(args[0])}, {self.emit(args[1])})"
+        if shape == "windowed":
+            if len(args) != 2:
+                raise NativeError(STATUS_SYNTAX, f"{name} 需要 (x, d)")
+            return f"{target}({self.emit(args[0])}, {_num(args[1])})"
+        if shape == "reg2":
+            if len(args) != 3:
+                raise NativeError(STATUS_SYNTAX, f"{name} 需要 (y, x, d)")
+            return f"{target}({self.emit(args[0])}, {self.emit(args[1])}, {_num(args[2])})"
+        raise NativeError(STATUS_SYNTAX, f"未知形态 {shape}")
 
 
 def to_native(expression: str, *, verify: bool = True) -> NativeLowering:
@@ -365,7 +459,8 @@ if __name__ == "__main__":
 '''
 
 
-def _spec(record: dict, slug: str, lowering: NativeLowering, required: list[str]) -> dict:
+def _spec(record: dict, slug: str, lowering: NativeLowering, required: list[str],
+          patch_ops: list[str] | None = None) -> dict:
     functions = analyze(lowering.expression).functions
     return {
         "factor_name": slug,
@@ -389,6 +484,8 @@ def _spec(record: dict, slug: str, lowering: NativeLowering, required: list[str]
         "tags": [tag for tag in (record.get("category", ""), record.get("subcategory", "")) if tag],
         "notes": [
             f"目标公式：{lowering.formula}",
+            *([f"依赖算子补丁：{', '.join(patch_ops)}；补丁合入目标仓库前不要在那边提交这条。"]
+              if patch_ops else []),
             f"规范表达式：{lowering.expression}",
             *lowering.notes,
             "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。",
@@ -468,6 +565,7 @@ class NativeBundle:
     reason: str = ""
     missing: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    requires_patch: list[str] = field(default_factory=list)
 
     @property
     def compiled(self) -> bool:
@@ -499,14 +597,16 @@ def compile_record(record: dict, *, with_golden: bool = True) -> NativeBundle:
     periods = history_days(lowering.expression)
     can_golden = set(required) <= set(golden_panel(periods).columns)
     values = golden(lowering.expression, lowering.formula) if (with_golden and can_golden) else None
+    patch_ops = requires_patch(lowering.formula)
     display = record.get("name_cn") or slug
     files = {
         "factor.py": FACTOR_HEADER.format(display=display, slug=slug, formula=lowering.formula,
                                           expression=lowering.expression, commit=upstream.commit(),
                                           version=__version__, required=required),
-        "spec.json": json.dumps(_spec(record, slug, lowering, required), ensure_ascii=False, indent=2) + "\n",
+        "spec.json": json.dumps(_spec(record, slug, lowering, required, patch_ops),
+                                 ensure_ascii=False, indent=2) + "\n",
         "test_factor.py": TEST_FILE.format(display=display, slug=slug, golden=values,
                                           periods=periods, required=required),
     }
     return NativeBundle(STATUS_OK, slug, lowering.formula, files=files, required=required,
-                        notes=lowering.notes)
+                        notes=lowering.notes, requires_patch=patch_ops)

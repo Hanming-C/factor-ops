@@ -39,7 +39,7 @@
     "origin_factor_id": "HM:FUND_HOLD_DELTA",
     "calc_expr": "fund_hold_mv / free_float_cap - fund_hold_mv_report_lag1 / free_float_cap_report_lag1",
     "native_formula": "((FUND_HOLD_MV / FREE_FLOAT_CAP) - (FUND_HOLD_MV_REPORT_LAG1 / FREE_FLOAT_CAP_REPORT_LAG1))",
-    "generator": "factor-ops 1.0.0",
+    "generator": "factor-ops 1.1.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [],

@@ -37,7 +37,7 @@
     "origin_factor_id": "HM:NP_ACCEL",
     "calc_expr": "np_yoy - np_yoy_report_lag1",
     "native_formula": "(NP_YOY - NP_YOY_REPORT_LAG1)",
-    "generator": "factor-ops 1.0.0",
+    "generator": "factor-ops 1.1.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [],

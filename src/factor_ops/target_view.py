@@ -184,6 +184,7 @@ def native_block(native: dict) -> str:
         "BLOCKED_UPSTREAM_OP": "缺目标算子",
         "BLOCKED_FIELDS": "缺字段定义",
         "BLOCKED_WINDOW": "窗口未绑定",
+        "BLOCKED_MODEL": "需模型实现（非算子问题）",
         "BLOCKED_SYNTAX": "原文不是公式",
         "BLOCKED_EMPTY": "没有公式",
     }.get(status, status)
@@ -321,7 +322,25 @@ def load_native(native_report) -> dict:
     return {entry.get("factor_id", ""): entry for entry in data.get("entries", [])}
 
 
-def native_summary(entries: dict, gaps: list[str]) -> str:
+def patch_line(summary_file) -> str:
+    """补丁后的对照（若仓库里留了 reports/operator-patch/summary.json）。"""
+    if not summary_file:
+        return ""
+    path = Path(summary_file)
+    if not path.exists():
+        return ""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        after = data["after"]
+        gained = data.get("gained_factors") or []
+    except Exception:
+        return ""
+    return (f"<p class='note'>另外准备了目标算子补丁（15 个新算子，只增不改）：补上后进目标词汇 "
+            f"<b>{after['compiled']} 条</b>、过目标验证器 <b>{after['verified']} 条</b>；"
+            f"涉及 {esc('、'.join(gained))}。</p>")
+
+
+def native_summary(entries: dict, gaps: list[str], patch_summary=None) -> str:
     """页面顶部一句话结论：多少条进了目标词汇、多少条过它自己的验证器。"""
     if not entries:
         return ""
@@ -330,19 +349,24 @@ def native_summary(entries: dict, gaps: list[str]) -> str:
     verified = sum(1 for item in entries.values() if item.get("status") == "NATIVE_VERIFIED")
     pct = lambda n: f"{n / with_formula * 100:.1f}%" if with_formula else "—"
     listing = "".join(f"<code>{esc(name)}</code> " for name in gaps)
+    model_blocked = sum(1 for item in entries.values() if item.get("status") == "BLOCKED_MODEL")
     return (
         "<div class='native-box'>"
         f"<p><b>原生通道</b>：{with_formula} 条有公式 → <b>{compiled} 条（{pct(compiled)}）</b>已降级成目标公式词汇，"
         f"其中 <b>{verified} 条（{pct(verified)}）</b>通过目标验证器本体（含它自己的 IC / 覆盖率检查）。</p>"
-        + (f"<p class='note'>目标还没有的算子：{listing}</p>" if listing else "")
+        + (f"<p class='note'>目标还没有的算子（可补）：{listing}</p>" if listing else "")
+        + (f"<p class='note'>另有 {model_blocked} 条卡在模型/映射实现上（不是算子问题）。</p>"
+           if model_blocked else "")
         + "<p class='note'>原生通道的产物 <code>factor.py</code> 直接调用目标 <code>compile_formula</code>，"
           "计算走目标自己的算子库，没有第二套实现。</p>"
-        "</div>"
+        + patch_line(patch_summary)
+        + "</div>"
     )
 
 
 def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
-                back_url: str | None = None, native_report=None) -> dict:
+                back_url: str | None = None, native_report=None,
+                patch_summary=None) -> dict:
     """渲染对照页；返回 {out, records, compiled, ready, counts}。"""
     dictionary = Path(dictionary).expanduser()
     bundles = Path(bundles)
@@ -411,7 +435,7 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         f"<p>共 {len(rows)} 条 · {with_expr} 条有计算表达式，其中 {structured} 条已转成机器可读的公式结构。</p>",
         "<p class='note'>没有公式指未填写计算表达式。等待数据包括还需补参数、模型输出或计算实现的记录。可编译指已生成提交三文件，仍须提供列出的输入；不代表已接入真实数据或因子有效。</p>",
         f"<div class='bar'>{bar}</div>",
-        native_summary(native_entries, native_gaps),
+        native_summary(native_entries, native_gaps, patch_summary),
         "<div class='toolbar'><button data-label='' class='on'>全部</button>", buttons,
         "<button data-open='1'>展开可见项</button><button data-open='0'>收起</button>",
         "<input id='q' placeholder='搜索因子 ID / 名称 / 表达式…'></div>",

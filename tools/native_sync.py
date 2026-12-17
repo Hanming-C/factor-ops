@@ -67,6 +67,7 @@ def main() -> None:
             "native_formula": bundle.formula,
             "required_fields": bundle.required,
             "missing": bundle.missing,
+            "requires_patch": bundle.requires_patch,
             "notes": bundle.notes,
             "reason": bundle.reason,
         }
@@ -89,12 +90,24 @@ def main() -> None:
         statuses[entry["status"]] += 1
         entries.append(entry)
 
+    patch_ops: dict[str, list[str]] = {}
+    for item in entries:
+        for name in item.get("requires_patch") or []:
+            patch_ops.setdefault(name, []).append(item["factor_id"])
+
     gaps: dict[str, list[str]] = {}
     field_gaps: dict[str, list[str]] = {}
     for item in entries:
-        bucket = field_gaps if item["status"] == "BLOCKED_FIELDS" else gaps
+        if item["status"] == "BLOCKED_FIELDS":
+            bucket = field_gaps
+        elif item["status"] == "BLOCKED_MODEL":
+            continue  # 模型类没有“缺的算子”，理由在 reason 里
+        else:
+            bucket = gaps
         for name in item["missing"]:
             bucket.setdefault(name, []).append(item["factor_id"])
+    model_rows = [{"factor_id": item["factor_id"], "reason": item["reason"]}
+                  for item in entries if item["status"] == "BLOCKED_MODEL"]
 
     report = {
         "tool": f"factor-ops {__version__}",
@@ -106,6 +119,9 @@ def main() -> None:
         "with_formula": sum(1 for item in entries if item["expression"]),
         "operator_gaps": {name: sorted(ids) for name, ids in sorted(gaps.items())},
         "field_gaps": {name: sorted(ids) for name, ids in sorted(field_gaps.items())},
+        "patch_ops": {name: sorted(ids) for name, ids in sorted(patch_ops.items())},
+        "model_blocked": model_rows,
+        "depends_on_patch": sum(1 for item in entries if item.get("requires_patch")),
         "entries": entries,
     }
     (out / "native_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -129,6 +145,8 @@ def main() -> None:
         "native_verified_ratio": round(verified / with_formula, 4) if with_formula else None,
         "operator_gaps": {name: len(ids) for name, ids in report["operator_gaps"].items()},
         "field_gaps": {name: len(ids) for name, ids in report["field_gaps"].items()},
+        "depends_on_patch": report["depends_on_patch"],
+        "model_blocked": len(report["model_blocked"]),
         "report": str(out / "native_report.json"),
     }, ensure_ascii=False, indent=2))
     if args.require_complete and done != with_formula:

@@ -33,11 +33,13 @@ def main() -> None:
     parser.add_argument("--out", default="")
     parser.add_argument("--back-url", default="", help="发布到站点时给一个「返回」链接，例如 ../index.html")
     parser.add_argument("--native-report", default="", help="tools/native_sync.py 产出的 native_report.json")
+    parser.add_argument("--patch-summary", default="", help="tools/verify_operator_patch.py 存下的 summary.json")
     args = parser.parse_args()
     result = render_view(Path(args.dictionary), Path(args.bundles),
                          Path(args.out) if args.out else None,
                          back_url=args.back_url or None,
-                         native_report=args.native_report or None)
+                         native_report=args.native_report or None,
+                         patch_summary=args.patch_summary or None)
     print(json.dumps(result, ensure_ascii=False, indent=1))
 
 

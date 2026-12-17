@@ -71,10 +71,11 @@ def _compute(files: dict, panel: pd.DataFrame, tmp=Path("/tmp")):
 
 
 @pytest.mark.parametrize("expression, status, missing", [
-    ("zscore(np_ttm)", native.STATUS_OP, ["zscore"]),
-    ("max(close, open)", native.STATUS_OP, ["max"]),
-    ("ts_median(close, 20)", native.STATUS_OP, ["ts_median"]),
-    ("stddev(eps_est)", native.STATUS_OP, ["vector_std"]),
+    # 缺缺口时上报的是**目标侧**的算子名（可操作），不是本库的内部名字
+    ("zscore(np_ttm)", native.STATUS_OP, ["ZSCORE"]),
+    ("max(close, open)", native.STATUS_OP, ["MAX2"]),
+    ("ts_median(close, 20)", native.STATUS_OP, ["TS_MEDIAN"]),
+    ("stddev(eps_est)", native.STATUS_OP, ["VECTOR_STD"]),
     ("stddev(returns, n)", native.STATUS_WINDOW, []),
     ("mystery_field / close", native.STATUS_FIELDS, ["mystery_field"]),
     ("", native.STATUS_EMPTY, []),
@@ -179,7 +180,7 @@ def test_cli_writes_report_and_respects_require_complete(tmp_path):
     report = json.loads((out / "native_report.json").read_text(encoding="utf-8"))
     assert report["counts"]["NATIVE_OK"] == 1
     assert report["counts"]["BLOCKED_UPSTREAM_OP"] == 1
-    assert report["operator_gaps"]["zscore"] == ["HM:B"]
+    assert report["operator_gaps"]["ZSCORE"] == ["HM:B"]
 
     dictionary.write_text('factor_id,calc_expr\nHM:C,"ts_mean(close, 5)"\n', encoding="utf-8")
     ok = subprocess.run([sys.executable, str(tool), "--dictionary", str(dictionary),

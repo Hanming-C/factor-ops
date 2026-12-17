@@ -37,7 +37,7 @@
     "origin_factor_id": "HM:DIVYIELD",
     "calc_expr": "dividend_12m / cap",
     "native_formula": "(DIVIDEND_12M / CAP)",
-    "generator": "factor-ops 1.0.0",
+    "generator": "factor-ops 1.1.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [],

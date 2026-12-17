@@ -83,14 +83,35 @@ build/native_bundles/native_gaps.json     算子缺口 / 字段缺口
 - 逐元素 `max/min`：目标只有窗口版 `MAX/MIN`，没有逐元素版，因此
   `max(std, 1e-8)` 这类写法无法原样表达，直接报缺口。
 
-## 六、结果与展示
+## 六、补齐目标算子库
+
+缺口不是终点：能补的算子按上游风格实现并做成**只增不改**的补丁，放在
+[`integrations/agentmatrix/`](../integrations/agentmatrix/README.md)。
+
+```bash
+python3 tools/build_operator_patch.py       # 生成补丁 + 自检能否套上 + 15 项探测
+python3 tools/operator_parity.py            # 新增算子 vs 本库引擎逐点比对
+python3 tools/verify_operator_patch.py --save reports/operator-patch   # 补丁前后全量对照
+```
+
+实测（同一份字典、同一上游 commit）：
+
+| | 进目标词汇 | 过目标验证器 | 缺的算子 |
+|---|---:|---:|---|
+| 补丁前 | 43 / 62 | 17 | 13 个 |
+| 补丁后 | **53 / 62** | **20** | 5 个（全是模型/映射类，不是算子） |
+
+新增算子与本库引擎逐点比对：15/15 通过，最大相对差 2.3e-09（其余 0.0）。
+用到新算子的生成物会在 `spec.json` 里写 `依赖算子补丁：…`，机器可读字段是 `requires_patch`。
+
+## 七、结果与展示
 
 - 结果快照（含 43 份产物与逐条明细）：[`reports/native/`](../reports/native/README.md)
 - 在线对照页（每张卡片第 ④ 栏即原生通道）：<https://hanming-c.github.io/factor-catalog/agentmatrix/>
 - 页面由 `tools/render_agentmatrix_view.py --native-report build/native_bundles/native_report.json` 生成；
   原生通道的统计只来自 `native_report.json`，页面不手工写数字。
 
-## 七、验收命令
+## 八、验收命令
 
 ```bash
 # 全量：编译 + 目标算子 + 逐点比对 + 目标验证器
