@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""每周一条命令跑完整条链：字典 → 编译（自包含 + 原生）→ 目标验证 → 报告 → 发布。
+
+设计边界（与使用者的约定一致）：
+
+* **全流程自动**：从字典到"编译 + 验证 + 报告 + 上站点"不需要人工介入；
+* **不做决策**：口径分歧、缺算子的数学定义、模型类记录，一律只**列出并说明**，不擅自决定；
+* **不碰目标仓库**：往老师仓库提交永远另行人工处理，本脚本只发布到自己的仓库。
+
+    python3 tools/weekly_pipeline.py                    # 本地全跑，不发布
+    python3 tools/weekly_pipeline.py --publish          # 再发布到自己的两个仓库
+    python3 tools/weekly_pipeline.py --panel <parquet> --benchmark <parquet>   # 连真面板验证一起跑
+
+退出码非零 = 有阶段失败，输出会说明卡在哪一段。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+DEFAULT_DICTIONARY = Path.home() / "Desktop/quant_research/site/factor-db/data/dictionary.csv"
+DEFAULT_STATE = Path.home() / "Desktop/quant_research/pipeline_state.json"
+DEFAULT_SITE_REPO = Path.home() / "Desktop/factor-catalog-publish"
+SITE_REMOTE = "git@github.com:Hanming-C/factor-catalog.git"
+OPS_REMOTE = "git@github.com:Hanming-C/factor-ops.git"
+
+
+class StageFailed(RuntimeError):
+    def __init__(self, stage: str, detail: str):
+        super().__init__(f"[{stage}] {detail}")
+        self.stage = stage
+        self.detail = detail
+
+
+def run(command: list[str], stage: str, *, cwd: Path | None = None) -> str:
+    result = subprocess.run(command, cwd=str(cwd or ROOT), capture_output=True, text=True)
+    if result.returncode != 0:
+        tail = (result.stderr or result.stdout).strip().splitlines()[-6:]
+        raise StageFailed(stage, f"{Path(command[1]).name} 退出码 {result.returncode}：" + " / ".join(tail))
+    return result.stdout
+
+
+def git(command: list[str], stage: str, cwd: Path) -> str:
+    return run(["git", *command], stage, cwd=cwd)
+
+
+def commit_and_push(repo: Path, message: str, stage: str) -> str:
+    git(["add", "-A"], stage, repo)
+    if not git(["status", "--porcelain"], stage, repo).strip():
+        return "无改动"
+    git(["-c", "user.name=Hanming-C", "-c", "user.email=Hanming-C@users.noreply.github.com",
+         "commit", "-qm", message], stage, repo)
+    git(["push", "origin", "HEAD"], stage, repo)
+    return git(["rev-parse", "--short", "HEAD"], stage, repo).strip()
+
+
+def fingerprint(record: dict) -> str:
+    payload = f"{record.get('factor_id','')}|{record.get('calc_expr','')}|{record.get('name_cn','')}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def snapshot(dictionary: Path) -> dict[str, str]:
+    import csv
+
+    with dictionary.open(encoding="utf-8-sig") as handle:
+        return {row.get("factor_id", ""): fingerprint(row) for row in csv.DictReader(handle)
+                if row.get("factor_id")}
+
+
+def diff_snapshot(previous: dict, current: dict) -> dict[str, list[str]]:
+    added = sorted(set(current) - set(previous))
+    removed = sorted(set(previous) - set(current))
+    changed = sorted(fid for fid in set(previous) & set(current) if previous[fid] != current[fid])
+    return {"added": added, "changed": changed, "removed": removed}
+
+
+def render_summary(delta: dict, report: dict, stages: dict, published: dict) -> str:
+    counts = report.get("counts", {})
+    with_formula = report.get("with_formula", 0)
+    compiled = report.get("native_compiled", 0)
+    verified = report.get("native_verified", 0)
+    gaps = report.get("operator_gaps", {})
+    lines = [
+        f"本周同步：新增 {len(delta['added'])} 条、变更 {len(delta['changed'])} 条、移除 {len(delta['removed'])} 条。",
+        f"原生通道：{with_formula} 条有公式 → {compiled} 条进目标词汇、{verified} 条过目标验证器。",
+    ]
+    if delta["added"]:
+        lines.append("新增：" + "、".join(delta["added"][:12]) + ("…" if len(delta["added"]) > 12 else ""))
+    if delta["changed"]:
+        lines.append("变更：" + "、".join(delta["changed"][:12]) + ("…" if len(delta["changed"]) > 12 else ""))
+    if gaps:
+        lines.append("目标还没有的算子（可用 tools/build_operator_patch.py 补）："
+                     + "、".join(f"{name}×{len(ids)}" for name, ids in sorted(gaps.items())))
+    else:
+        lines.append("目标算子缺口：无。")
+    if counts.get("BLOCKED_MODEL"):
+        lines.append(f"需模型/映射实现（不是算子问题）：{counts['BLOCKED_MODEL']} 条。")
+    if counts.get("NATIVE_DATA"):
+        lines.append(f"等真实基本面列的：{counts['NATIVE_DATA']} 条。")
+    if counts.get("NATIVE_MISMATCH"):
+        lines.append(f"两端口径有差异、需要你拍板的：{counts['NATIVE_MISMATCH']} 条。")
+    lines.append("发布：" + "；".join(f"{name} → {value}" for name, value in published.items()) if published else "本次未发布。")
+    lines.append("各阶段：" + "；".join(f"{name} {value}" for name, value in stages.items()))
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dictionary", default=str(DEFAULT_DICTIONARY))
+    parser.add_argument("--state", default=str(DEFAULT_STATE))
+    parser.add_argument("--self-bundles", default=str(ROOT / "build" / "agentmatrix_bundles"))
+    parser.add_argument("--native-bundles", default=str(ROOT / "build" / "native_bundles"))
+    parser.add_argument("--panel", default="")
+    parser.add_argument("--benchmark", default="")
+    parser.add_argument("--publish", action="store_true", help="发布到自己的仓库（不动目标仓库）")
+    parser.add_argument("--site-repo", default=str(DEFAULT_SITE_REPO))
+    args = parser.parse_args()
+
+    dictionary = Path(args.dictionary).expanduser()
+    state_path = Path(args.state).expanduser()
+    stages: dict[str, str] = {}
+    published: dict[str, str] = {}
+
+    if not dictionary.is_file():
+        raise SystemExit(f"没有字典：{dictionary}")
+    from factor_ops import upstream  # 延迟导入，便于先给出行内错误
+
+    status = upstream.status()
+    if not status["available"]:
+        raise SystemExit("上游 checkout 不可用：" + status.get("reason", "")
+                         + "\n先执行：git submodule update --init --depth 1")
+
+    previous = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
+    current = snapshot(dictionary)
+    delta = diff_snapshot(previous.get("factors", {}), current)
+
+    # 1) 自包含路径（老通道：自带实现的提交三文件）
+    command = [sys.executable, str(ROOT / "tools" / "agentmatrix_sync.py"),
+               "--dictionary", str(dictionary), "--out", args.self_bundles]
+    if args.panel:
+        command += ["--panel", args.panel]
+        if args.benchmark:
+            command += ["--benchmark", args.benchmark]
+    else:
+        command += ["--no-verify"]
+    run(command, "自包含编译")
+    stages["自包含编译"] = "完成"
+
+    # 2) 原生路径（降级到目标词汇 + 目标算子执行 + 逐点比对 + 目标验证器）
+    run([sys.executable, str(ROOT / "tools" / "native_sync.py"),
+         "--dictionary", str(dictionary), "--out", args.native_bundles], "原生编译与验证")
+    report = json.loads((Path(args.native_bundles) / "native_report.json").read_text(encoding="utf-8"))
+    stages["原生编译与验证"] = f"{report['native_verified']}/{report['with_formula']} 过目标验证器"
+
+    # 3) 对照页
+    view = Path(args.self_bundles) / "view.html"
+    patch_summary = ROOT / "reports" / "operator-patch" / "summary.json"
+    run([sys.executable, str(ROOT / "tools" / "render_agentmatrix_view.py"),
+         "--dictionary", str(dictionary), "--bundles", args.self_bundles,
+         "--native-report", str(Path(args.native_bundles) / "native_report.json"),
+         "--patch-summary", str(patch_summary) if patch_summary.is_file() else "",
+         "--out", str(view), "--back-url", "../index.html"], "渲染对照页")
+    stages["渲染对照页"] = "完成"
+
+    # 4) 留档（仓库里能直接看结果，不必重跑）
+    archive = ROOT / "reports" / "native"
+    bytes_written = 0
+    for name in ("native_report.json", "native_gaps.json"):
+        source = Path(args.native_bundles) / name
+        if source.is_file():
+            shutil.copy2(source, archive / name)
+            bytes_written += source.stat().st_size
+    bundles = archive / "bundles"
+    shutil.rmtree(bundles, ignore_errors=True)
+    bundles.mkdir(parents=True, exist_ok=True)
+    for directory in sorted(Path(args.native_bundles).iterdir()):
+        if (directory / "test_factor.py").is_file():
+            shutil.copytree(directory, bundles / directory.name)
+    stages["留档"] = f"{len(list(bundles.iterdir()))} 份产物 / {bytes_written // 1024} KB 报告"
+
+    # 5) 发布（只到自己仓库）
+    if args.publish:
+        ops = commit_and_push(ROOT, "chore(pipeline): 每周同步快照与对照页", "发布 factor-ops")
+        published["factor-ops"] = ops
+        site = Path(args.site_repo).expanduser()
+        if not site.exists():
+            run(["git", "clone", "-q", SITE_REMOTE, str(site)], "发布站点")
+        else:
+            git(["pull", "--ff-only", "-q"], "发布站点", site)
+        (site / "agentmatrix").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(view, site / "agentmatrix" / "index.html")
+        shutil.copy2(Path(args.native_bundles) / "native_report.json",
+                     site / "agentmatrix" / "native_report.json")
+        published["factor-catalog"] = commit_and_push(site, "site: 每周同步对照页与原生报告", "发布站点")
+        stages["发布"] = "完成"
+
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps({
+        "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "dictionary": str(dictionary),
+        "upstream_commit": status.get("commit", ""),
+        "factors": current,
+        "last_counts": report.get("counts", {}),
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    summary = render_summary(delta, report, stages, published)
+    (Path(args.native_bundles) / "weekly_summary.txt").write_text(summary + "\n", encoding="utf-8")
+    print(json.dumps({"delta": {key: len(value) for key, value in delta.items()},
+                      "counts": report.get("counts", {}),
+                      "published": published, "state": str(state_path)}, ensure_ascii=False, indent=2))
+    print("\n" + summary)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except StageFailed as failure:
+        print(json.dumps({"status": "failed", "stage": failure.stage, "detail": failure.detail},
+                         ensure_ascii=False, indent=2))
+        raise SystemExit(1)

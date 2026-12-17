@@ -109,6 +109,13 @@ def main() -> None:
     model_rows = [{"factor_id": item["factor_id"], "reason": item["reason"]}
                   for item in entries if item["status"] == "BLOCKED_MODEL"]
 
+    native_states = ("NATIVE_OK", "NATIVE_VERIFIED", "NATIVE_DATA", "NATIVE_DEMO_WINDOW",
+                     "NATIVE_UNVERIFIED", "NATIVE_MISMATCH")
+    with_formula = sum(1 for item in entries if item["expression"])
+    compiled_native = sum(statuses.get(name, 0) for name in native_states)
+    verified_native = statuses.get("NATIVE_VERIFIED", 0)
+    ratio = lambda n: round(n / with_formula, 4) if with_formula else None  # noqa: E731
+
     report = {
         "tool": f"factor-ops {__version__}",
         "generated_at": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -116,7 +123,11 @@ def main() -> None:
         "dictionary": str(Path(args.dictionary).expanduser()),
         "stage": "compile-only" if args.compile_only else ("no-validator" if args.no_validator else "full"),
         "counts": dict(statuses),
-        "with_formula": sum(1 for item in entries if item["expression"]),
+        "with_formula": with_formula,
+        "native_compiled": compiled_native,
+        "native_compiled_ratio": ratio(compiled_native),
+        "native_verified": verified_native,
+        "native_verified_ratio": ratio(verified_native),
         "operator_gaps": {name: sorted(ids) for name, ids in sorted(gaps.items())},
         "field_gaps": {name: sorted(ids) for name, ids in sorted(field_gaps.items())},
         "patch_ops": {name: sorted(ids) for name, ids in sorted(patch_ops.items())},
@@ -129,11 +140,7 @@ def main() -> None:
         {"operators": report["operator_gaps"], "fields": report["field_gaps"]},
         ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    with_formula = report["with_formula"]
-    native_states = ("NATIVE_OK", "NATIVE_VERIFIED", "NATIVE_DATA", "NATIVE_DEMO_WINDOW",
-                     "NATIVE_UNVERIFIED", "NATIVE_MISMATCH")
-    done = sum(statuses.get(name, 0) for name in native_states)
-    verified = statuses.get("NATIVE_VERIFIED", 0)
+    done, verified = report["native_compiled"], report["native_verified"]
     print(json.dumps({
         "upstream_commit": (report["upstream"].get("commit") or "")[:12],
         "records": len(entries),
