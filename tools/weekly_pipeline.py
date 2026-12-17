@@ -55,7 +55,7 @@ def git(command: list[str], stage: str, cwd: Path) -> str:
 
 def only_timestamp_changes(repo: Path, stage: str) -> bool:
     """只有生成时间戳在变时不算改动——周报里的时间戳不该每周都造一次提交。"""
-    diff = git(["diff", "-U0"], stage, repo)
+    diff = git(["diff", "HEAD", "-U0"], stage, repo)
     interesting = [line for line in diff.splitlines()
                    if line[:1] in "+-" and not line.startswith(("+++", "---"))
                    and "generated_at" not in line and "生成于" not in line]
