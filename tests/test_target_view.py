@@ -42,12 +42,13 @@ def test_render_view_contains_three_columns(tmp_path: Path):
         record("HM:VOL_20", "ts_std(returns, 20) * sqrt(252)"),
         record("HM:TURNOVER_20", "ts_mean(turn, 20)"),
         record("HM:NEW_ML", "dl_predict(model=GRU)"),
+        record("HM:NEW_OP", "ts_whatever(close, 20)"),
         record("HM:NO_EXPR", ""),
     ])
     out = tmp_path / "view.html"
     result = render_view(dictionary, tmp_path / "bundles", out)
 
-    assert result["records"] == 4 and result["compiled"] == 2
+    assert result["records"] == 5 and result["compiled"] == 2
     assert Path(result["out"]).exists()
     page = Path(result["out"]).read_text(encoding="utf-8")
 
@@ -60,8 +61,9 @@ def test_render_view_contains_three_columns(tmp_path: Path):
     assert "windows=[20]" in page
     assert "def compute(panel" in page
     # 阻断：给出待办归属，且不假装有产物
-    assert "算子需求单" in page and "未生成产物" in page
-    assert page.count("<details class='card'") == 4
+    # 模型类按行业口径归到"离线字段单"；普通未知算子才进"算子需求单"
+    assert "离线字段单" in page and "算子需求单" in page and "未生成产物" in page
+    assert page.count("<details class='card'") == 5
 
 
 def test_render_view_shows_verification_when_state_has_it(tmp_path: Path):
@@ -87,9 +89,11 @@ def test_labels_state_facts_not_judgements(tmp_path: Path):
         record("HM:DIV_STABILITY", "count(dividend, 3y) / 3", category="盈利质量", subcategory="分红"),
     ])
     page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
-    for banned in ("模型型", "不是单因子表达式"):
-        assert banned not in page, f"标签不该出现性质判断词：{banned}"
-    assert "阻断 · 算子未登记" in page and "阻断 · 写法不符合表达式语法" in page
+    for banned in ("模型型", "不是单因子表达式", "写法不符合表达式语法"):
+        assert banned not in page, f"标签不该出现自创说法：{banned}"
+    assert "算子未注册" in page and "表达式读不了" in page
+    # 行业口径优先当标签；模型类要指到"应离线落成字段"而不是"缺算子"
+    assert "模型/文本输出·应离线落成字段" in page, "模型类因子要按行业做法归类"
     assert "字典类别：" in page and "风险 / 另类" in page, "性质要照录字典口径"
 
 

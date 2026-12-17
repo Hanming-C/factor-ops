@@ -28,6 +28,13 @@ from dataclasses import dataclass, field
 
 from . import __version__
 from .codegen import RUNTIME, generate, to_python
+from .notation import (
+    CATEGORY_INCOMPLETE,
+    CATEGORY_SOURCE,
+    CATEGORY_UNREGISTERED_FIELD,
+    CATEGORY_UNREGISTERED_OP,
+    classify,
+)
 from .expr import ExprError, analyze, clean, evaluate, window_argument
 from .panel import Context
 
@@ -230,6 +237,9 @@ class CompileResult:
     demo_ready: bool = False
     files: dict[str, str] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    industry_category: str = ""   # 行业口径类别（不自己贴性质判断，见 factor_ops.notation）
+    standard_form: str = ""       # 行业标准写法 / 应做什么
+    industry_source: str = ""     # 该口径来自哪家平台
 
     @property
     def compiled(self) -> bool:
@@ -432,28 +442,44 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
         status = BLOCKED_SYNTAX
         if info.error.startswith("E_EMPTY"):
             status = BLOCKED_EMPTY
+        verdict = classify(expression, info.unknown_functions)
         return CompileResult(factor_id, slug, status, info.error, expression,
-                             functions=info.functions, fields=info.fields)
+                             functions=info.functions, fields=info.fields,
+                             industry_category=verdict.category, standard_form=verdict.standard_form,
+                             industry_source=verdict.source)
     if info.unknown_functions:
+        verdict = classify(expression, info.unknown_functions)
         return CompileResult(factor_id, slug, BLOCKED_OP,
                              "未登记算子：" + ", ".join(info.unknown_functions), expression,
-                             functions=info.functions, fields=info.fields)
+                             functions=info.functions, fields=info.fields,
+                             industry_category=verdict.category, standard_form=verdict.standard_form,
+                             industry_source=verdict.source)
     if info.unknown_fields:
         return CompileResult(factor_id, slug, BLOCKED_FIELD,
                              "未登记字段：" + ", ".join(info.unknown_fields), expression,
-                             functions=info.functions, fields=info.fields)
+                             functions=info.functions, fields=info.fields,
+                             industry_category=CATEGORY_UNREGISTERED_FIELD,
+                             standard_form="解法是提供该字段的数据（或按行业做法显式声明字段别名），不是改公式；"
+                                           "Qlib 同样只认已登记的字段（`$field` / 点时 `$$field`）",
+                             industry_source=CATEGORY_SOURCE[CATEGORY_UNREGISTERED_FIELD])
     unbound = _missing_window_arguments(expression)
     if unbound:
         return CompileResult(factor_id, slug, BLOCKED_WINDOW,
                              "窗口/参数待确认：" + "；".join(unbound) + "（回原文确认，不猜）",
-                             expression, functions=info.functions, fields=info.fields)
+                             expression, functions=info.functions, fields=info.fields,
+                             industry_category=CATEGORY_INCOMPLETE,
+                             standard_form="把窗口/参数写成显式数值后即可表达；Qlib / BRAIN 同样不接受隐含窗口",
+                             industry_source=CATEGORY_SOURCE[CATEGORY_INCOMPLETE])
     try:
         generated = generate(expression)
     except Exception as error:  # noqa: BLE001  生成期错误按语法/参数分别归因
         code = getattr(error, "code", "")
         if code == "E_SYNTAX":
+            verdict = classify(expression, info.unknown_functions)
             return CompileResult(factor_id, slug, BLOCKED_SYNTAX, f"非单因子表达式：{error}", expression,
-                                 functions=info.functions, fields=info.fields)
+                                 functions=info.functions, fields=info.fields,
+                                 industry_category=verdict.category, standard_form=verdict.standard_form,
+                                 industry_source=verdict.source)
         return CompileResult(factor_id, slug, BLOCKED_WINDOW,
                              "参数不合法：位置参数（窗口/滞后天数）缺失或写法与签名不符，回原文确认"
                              f"（底层报错 {type(error).__name__}）", expression,

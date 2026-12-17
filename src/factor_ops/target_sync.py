@@ -54,7 +54,18 @@ TODO_BUCKETS = {
     BLOCKED_DATA: ("data", "缺数据：字段已登记但当前数据源没有"),
     BLOCKED_WINDOW: ("definitions", "定义不全：窗口/参数未绑定，需回原文确认"),
     BLOCKED_EMPTY: ("definitions", "字典没有计算表达式"),
-    BLOCKED_SYNTAX: ("definitions", "不是单因子表达式（模型/流程型）"),
+    BLOCKED_SYNTAX: ("definitions", "表达式读不了：按行业口径分类后处理"),
+}
+
+# 行业口径 → 待办单据（优先于内部状态码；模型/文本类不该占算子需求单）
+TODO_BUCKETS_BY_INDUSTRY = {
+    "记法差异·可转写": ("notation", "可转写：改成标准记法即可（不需要新算子）"),
+    "未注册算子": ("operators", "注册自定义算子后可用（Qlib：qlib.init(custom_ops=[...])）"),
+    "未注册字段·需提供该字段": ("fields", "字段未登记：写进契约并给出口径"),
+    "模型/文本输出·应离线落成字段": ("offline_fields", "模型/文本先离线算成字段，表达式只做统计变换——不占算子需求单"),
+    "复合因子·权重需显式": ("definitions", "复合因子：展开成显式加权和并写清权重"),
+    "非闭式表达式·需注册算子或落字段": ("custom_ops", "非闭式（回归/优化）设定：注册自定义算子，或离线落成字段"),
+    "定义不全·窗口或分组需显式": ("definitions", "定义不全：窗口/分组/权重需显式，不许猜"),
 }
 
 
@@ -171,9 +182,12 @@ class SyncResult:
 
 def _write_todos(out_dir: Path, rows: list[dict], duplicates: list[dict]) -> dict:
     """把阻断项自动归类成需求单，每条附示例表达式与受影响因子。"""
-    buckets: dict[str, list[dict]] = {"operators": [], "fields": [], "data": [], "definitions": []}
+    buckets: dict[str, list[dict]] = {"notation": [], "operators": [], "custom_ops": [],
+                                      "offline_fields": [], "fields": [], "data": [], "definitions": []}
     for row in rows:
-        bucket = TODO_BUCKETS.get(row["status"], (None, None))[0]
+        industry = (row.get("industry_category") or "").strip()
+        bucket = (TODO_BUCKETS_BY_INDUSTRY.get(industry)
+                  or TODO_BUCKETS.get(row["status"], (None, None)))[0]
         if not bucket:
             continue
         buckets[bucket].append({
@@ -182,11 +196,15 @@ def _write_todos(out_dir: Path, rows: list[dict], duplicates: list[dict]) -> dic
             "reason": row["reason"],
             "functions": row.get("functions", ""),
             "fields": row.get("library_fields", ""),
+            "industry": industry,
         })
     todo_dir = out_dir / "todo"
     todo_dir.mkdir(parents=True, exist_ok=True)
     titles = {
-        "operators": "算子需求单（缺算子）",
+        "notation": "记法转写单（改成标准记法即可）",
+        "operators": "算子需求单（注册自定义算子后可用）",
+        "custom_ops": "自定义算子单（非闭式：回归/优化设定）",
+        "offline_fields": "离线字段单（模型/文本输出——先落成字段，不占算子需求单）",
         "fields": "字段需求单（未登记字段）",
         "data": "数据需求单（字段已登记、数据源没有）",
         "definitions": "定义待补单（窗口/参数/表达式不全）",
@@ -195,8 +213,8 @@ def _write_todos(out_dir: Path, rows: list[dict], duplicates: list[dict]) -> dic
         lines = [f"# {titles[bucket]}", "",
                  f"共 {len(items)} 条。补齐后重跑 `python3 tools/agentmatrix_sync.py` 会自动转入产物。", ""]
         if items:
-            lines += ["| 因子 | 表达式 | 原因 |", "|---|---|---|"]
-            lines += [f"| {item['factor_id']} | `{item['expression'][:90]}` | {item['reason']} |"
+            lines += ["| 因子 | 表达式 | 行业口径 | 原因 |", "|---|---|---|---|"]
+            lines += [f"| {item['factor_id']} | `{item['expression'][:90]}` | {item['industry'] or '—'} | {item['reason']} |"
                       for item in sorted(items, key=lambda entry: entry["factor_id"])]
         (todo_dir / f"{bucket}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     lines = ["# 重复候选（同一表达式多个因子 ID）", "",
@@ -257,6 +275,8 @@ def render_report(result: SyncResult, *, title: str = "AgentMatrix 提交目录�
     for bucket, items in sorted(result.todos.items()):
         lines.append(f"| {bucket} | {len(items)} | `todo/{bucket}.md` |")
     lines.append(f"| duplicates | {len(result.duplicates)} | `todo/duplicates.md` |")
+    if result.todos.get("offline_fields"):
+        lines.append(f"| offline_fields | {len(result.todos['offline_fields'])} | `todo/offline_fields.md` |")
     if result.retired:
         lines += ["", "## 字典里已消失（标 RETIRED，产物保留）", ""]
         lines += [f"- {factor_id}" for factor_id in result.retired]
@@ -336,6 +356,8 @@ def sync(records: list[dict], *, out_dir: Path, state_path: Path | None = None,
             "demo_ready": result_compile.demo_ready, "required_fields": result_compile.required_fields,
             "functions": result_compile.functions, "library_fields": result_compile.fields,
             "expression": result_compile.expression, "reason": result_compile.reason,
+            "industry_category": result_compile.industry_category,
+            "standard_form": result_compile.standard_form,
         })
 
     # 字典里已消失的因子：标 RETIRED，保留产物，不静默删除

@@ -90,21 +90,42 @@ def test_expression_change_rebuilds_and_records_history(tmp_path: Path):
     assert [entry["event"] for entry in history] == ["new", "changed"]
 
 
+def test_model_ops_go_to_offline_fields_not_operators(tmp_path):
+    """模型/文本类因子按行业口径归到"离线落成字段"，不该占算子需求单。"""
+    from factor_ops.target_sync import _write_todos
+    rows = [
+        {"factor_id": "HM:A", "status": "BLOCKED_OP", "expression": "dl_predict(model=x)",
+         "reason": "未登记算子：dl_predict", "industry_category": "模型/文本输出·应离线落成字段",
+         "functions": "dl_predict", "library_fields": ""},
+        {"factor_id": "HM:B", "status": "BLOCKED_OP", "expression": "ts_whatever(close, 20)",
+         "reason": "未登记算子：ts_whatever", "industry_category": "未注册算子",
+         "functions": "ts_whatever", "library_fields": "close"},
+    ]
+    _write_todos(tmp_path, rows, [])
+    offline = (tmp_path / "todo" / "offline_fields.md").read_text(encoding="utf-8")
+    operators = (tmp_path / "todo" / "operators.md").read_text(encoding="utf-8")
+    assert "HM:A" in offline and "HM:A" not in operators
+    assert "HM:B" in operators and "HM:B" not in offline
+    assert "行业口径" in operators
+
+
 def test_blocked_items_land_in_todo_files(tmp_path: Path):
     out = tmp_path / "bundles"
     records = [
-        record("HM:MISSING_OP", "dl_predict(model=GRU)"),
+        record("HM:MODEL_OUT", "dl_predict(model=GRU)"),          # 模型/文本 → 应离线落成字段
+        record("HM:MISSING_OP", "ts_whatever(close, 20)"),        # 普通未注册算子 → 注册后可用
         record("HM:UNKNOWN_FIELD", "ts_mean(factor_returns, 20)"),
         record("HM:UNBOUND", "stddev(eps_est)"),
         record("HM:NO_EXPR", ""),
         record("HM:WANT_DATA", "ts_mean(np_ttm, 20)"),
     ]
     result = sync(records, out_dir=out, verify=False)
+    assert result.todos["offline_fields"][0]["factor_id"] == "HM:MODEL_OUT", "模型类不该占算子需求单"
     assert result.todos["operators"][0]["factor_id"] == "HM:MISSING_OP"
     assert result.todos["fields"][0]["factor_id"] == "HM:UNKNOWN_FIELD"
     assert {item["factor_id"] for item in result.todos["definitions"]} == {"HM:UNBOUND", "HM:NO_EXPR"}
     assert result.todos["data"][0]["factor_id"] == "HM:WANT_DATA"
-    for bucket in ("operators", "fields", "data", "definitions"):
+    for bucket in ("operators", "fields", "data", "definitions", "offline_fields"):
         text = (out / "todo" / f"{bucket}.md").read_text(encoding="utf-8")
         assert "补齐后重跑" in text
 

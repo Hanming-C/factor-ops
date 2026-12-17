@@ -38,11 +38,21 @@ STATUS_LABEL = {
     "COMPILED": ("可编译 · demo 可跑", "ok"),
     "COMPILED_DEMO_BLOCKED": ("可编译 · demo 缺字段", "warn"),
     "BLOCKED_DATA": ("阻断 · 缺数据", "bad"),
-    "BLOCKED_OP": ("阻断 · 算子未登记", "bad"),
-    "BLOCKED_FIELD": ("阻断 · 字段未登记", "bad"),
-    "BLOCKED_WINDOW": ("阻断 · 窗口/参数未绑定", "bad"),
-    "BLOCKED_SYNTAX": ("阻断 · 写法不符合表达式语法", "bad"),
+    "BLOCKED_OP": ("算子未注册", "bad"),
+    "BLOCKED_FIELD": ("字段未登记", "bad"),
+    "BLOCKED_WINDOW": ("窗口/参数未绑定", "bad"),
+    "BLOCKED_SYNTAX": ("表达式读不了", "bad"),
     "BLOCKED_EMPTY": ("阻断 · 字典无计算表达式", "mute"),
+}
+# 行业口径 → 待办单（与 target_sync 的归类保持一致，显示用）
+TODO_BUCKET_BY_INDUSTRY = {
+    "记法差异·可转写": "记法转写单",
+    "未注册算子": "算子需求单",
+    "未注册字段·需提供该字段": "字段需求单",
+    "模型/文本输出·应离线落成字段": "离线字段单",
+    "复合因子·权重需显式": "定义待补单",
+    "非闭式表达式·需注册算子或落字段": "自定义算子单",
+    "定义不全·窗口或分组需显式": "定义待补单",
 }
 TODO_BUCKET = {
     "BLOCKED_OP": "算子需求单",
@@ -132,12 +142,16 @@ def verify_html(verify: dict | None) -> str:
 def card(row: dict) -> str:
     status = row["status"]
     label, cls = STATUS_LABEL.get(status, (status, "mute"))
+    if row.get("industry_category"):
+        label = row["industry_category"]      # 行业口径优先当标签（不再自创说法）
+        cls = "warn" if status in ("BLOCKED_SYNTAX", "BLOCKED_OP") else cls
     expression = row["expression"] or "（字典未提供计算表达式）"
     body = [
         f"<details class='card' data-status='{esc(status)}' data-name='{esc(row['factor_id'])} {esc(row['name_cn'])} {esc(expression)}'>",
         f"<summary><span class='dot {cls}'></span><b>{esc(row['name_cn'] or row['factor_id'])}</b>",
         f"<span class='mono tag'>{esc(row['factor_id'])}</span>",
         f"<span class='badge {cls}'>{esc(label)}</span>",
+        f"<span class='mono tag'>{esc(status if row.get('industry_category') else '')}</span>",
         f"<span class='mono expr-inline'>{esc(expression[:70])}</span></summary>",
         "<div class='cols'>",
     ]
@@ -163,8 +177,13 @@ def card(row: dict) -> str:
     params.append(f"目标契约 {TARGET_CONTRACT}")
     params.append(f"对方 demo 面板列：{'/'.join(DEMO_COLUMNS)}")
     body.append("<ul class='tight'>" + "".join(f"<li>{esc(p)}</li>" for p in params) + "</ul>")
+    if row.get("industry_category"):
+        body.append(f"<p class='note'><b>行业口径：</b>{esc(row['industry_category'])}"
+                    f"（依据：{esc(row['industry_source'])}）</p>")
+        if row.get("standard_form"):
+            body.append(f"<p class='note'><b>标准写法：</b>{esc(row['standard_form'])}</p>")
     if row["reason"]:
-        bucket = TODO_BUCKET.get(status)
+        bucket = TODO_BUCKET_BY_INDUSTRY.get(row.get("industry_category") or "") or TODO_BUCKET.get(status)
         tail = f"（待办归属：{esc(bucket)}）" if bucket else ""
         body.append(f"<p class='note'>判定：{esc(row['reason'])}{tail}</p>")
     body.append("</section>")
@@ -279,6 +298,9 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
             "factor_id": result.factor_id,
             "name_cn": (record.get("name_cn") or "").strip(),
             "category": (record.get("category") or "").strip(),
+            "industry_category": result.industry_category,
+            "standard_form": result.standard_form,
+            "industry_source": result.industry_source,
             "subcategory": (record.get("subcategory") or "").strip(),
             "definition": (record.get("definition") or "").strip(),
             "source": (record.get("link_original") or record.get("data_source") or "").strip(),
