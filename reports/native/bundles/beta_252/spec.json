@@ -39,7 +39,7 @@
     "origin_factor_id": "HM:BETA_252",
     "calc_expr": "ols_slope(returns, index_returns, 252)",
     "native_formula": "REGBETA(RETURNS, INDEX_RETURNS, 252)",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

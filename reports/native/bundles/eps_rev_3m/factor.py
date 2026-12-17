@@ -3,7 +3,7 @@
 原始表达式：eps_fy1 / delay(eps_fy1, 90) - 1
 目标公式：((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)
 上游版本：64c063a7479ca3ad29c08a1b097baff8a2a1cca2
-生成：factor-ops 1.1.0
+生成：factor-ops 1.2.0
 
 compute(panel) 直接调用目标仓库的 formula_compiler.compile_formula，因此计算走的是
 目标自己的算子库，没有第二套实现。字段口径见 spec.json 的 required_fields。

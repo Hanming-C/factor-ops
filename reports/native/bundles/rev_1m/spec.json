@@ -40,7 +40,7 @@
     "origin_factor_id": "HM:REV_1M",
     "calc_expr": "-(close / delay(close, 21) - 1)",
     "native_formula": "(-((CLOSE / ((CLOSE) - DELTA(CLOSE, 21))) - 1))",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

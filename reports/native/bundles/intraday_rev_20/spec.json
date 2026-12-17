@@ -40,7 +40,7 @@
     "origin_factor_id": "HM:INTRADAY_REV_20",
     "calc_expr": "-ts_mean(close / open - 1, 20)",
     "native_formula": "(-MEAN(((CLOSE / OPEN) - 1), 20))",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

@@ -3,7 +3,7 @@
 原始表达式：np_yoy - np_yoy_report_lag1
 目标公式：(NP_YOY - NP_YOY_REPORT_LAG1)
 上游版本：64c063a7479ca3ad29c08a1b097baff8a2a1cca2
-生成：factor-ops 1.1.0
+生成：factor-ops 1.2.0
 
 compute(panel) 直接调用目标仓库的 formula_compiler.compile_formula，因此计算走的是
 目标自己的算子库，没有第二套实现。字段口径见 spec.json 的 required_fields。

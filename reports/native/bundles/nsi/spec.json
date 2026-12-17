@@ -39,7 +39,7 @@
     "origin_factor_id": "HM:总量净股票发行 NSI",
     "calc_expr": "ts_sum(net_issuance, 252) / cap",
     "native_formula": "(SUM(NET_ISSUANCE, 252) / CAP)",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

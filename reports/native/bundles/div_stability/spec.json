@@ -40,7 +40,7 @@
     "origin_factor_id": "HM:DIV_STABILITY",
     "calc_expr": "(dividend_events_y0 + dividend_events_y1 + dividend_events_y2) / 3",
     "native_formula": "(((DIVIDEND_EVENTS_Y0 + DIVIDEND_EVENTS_Y1) + DIVIDEND_EVENTS_Y2) / 3)",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

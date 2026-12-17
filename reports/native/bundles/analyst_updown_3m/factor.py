@@ -3,7 +3,7 @@
 原始表达式：(n_up - n_down) / n_cover
 目标公式：((N_UP - N_DOWN) / N_COVER)
 上游版本：64c063a7479ca3ad29c08a1b097baff8a2a1cca2
-生成：factor-ops 1.1.0
+生成：factor-ops 1.2.0
 
 compute(panel) 直接调用目标仓库的 formula_compiler.compile_formula，因此计算走的是
 目标自己的算子库，没有第二套实现。字段口径见 spec.json 的 required_fields。

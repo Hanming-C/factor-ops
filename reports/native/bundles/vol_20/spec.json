@@ -40,7 +40,7 @@
     "origin_factor_id": "HM:VOL_20",
     "calc_expr": "ts_std(returns, 20) * sqrt(252)",
     "native_formula": "(STD(RETURNS, 20) * ((252) ^ 0.5))",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [

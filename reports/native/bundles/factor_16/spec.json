@@ -67,7 +67,7 @@
     "origin_factor_id": "HM:综合量价因子（16个高频量价合成）",
     "calc_expr": "w_1 * f_1 + w_2 * f_2 + w_3 * f_3 + w_4 * f_4 + w_5 * f_5 + w_6 * f_6 + w_7 * f_7 + w_8 * f_8 + w_9 * f_9 + w_10 * f_10 + w_11 * f_11 + w_12 * f_12 + w_13 * f_13 + w_14 * f_14 + w_15 * f_15 + w_16 * f_16",
     "native_formula": "((((((((((((((((W_1 * F_1) + (W_2 * F_2)) + (W_3 * F_3)) + (W_4 * F_4)) + (W_5 * F_5)) + (W_6 * F_6)) + (W_7 * F_7)) + (W_8 * F_8)) + (W_9 * F_9)) + (W_10 * F_10)) + (W_11 * F_11)) + (W_12 * F_12)) + (W_13 * F_13)) + (W_14 * F_14)) + (W_15 * F_15)) + (W_16 * F_16))",
-    "generator": "factor-ops 1.1.0",
+    "generator": "factor-ops 1.2.0",
     "target": "agentmatrix-native",
     "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
     "windows": [],
