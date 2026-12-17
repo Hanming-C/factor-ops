@@ -1,0 +1,58 @@
+{
+  "factor_name": "gpoa",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "毛利/平均总资产",
+  "factor_id": "HM:GPOA",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[6]FamaFrench2015-FiveFactor.pdf ; https://hanming-c.github.io/factor-lit/pdf/[7]HouXueZhang-NBERw18435.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
+  "formula": "((REV_TTM - COGS_TTM) / ((TA + TA_PERIOD_START) / 2))",
+  "description": "营业收入减营业成本（滚动 12 个月）与平均总资产之比，衡量资产创造毛利的效率。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "cogs_ttm",
+    "rev_ttm",
+    "ta",
+    "ta_period_start"
+  ],
+  "parameters": {
+    "windows": [
+      2
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "盈利质量",
+    "毛利资产比"
+  ],
+  "notes": [
+    "目标公式：((REV_TTM - COGS_TTM) / ((TA + TA_PERIOD_START) / 2))",
+    "规范表达式：(rev_ttm - cogs_ttm) / ((ta + ta_period_start) / 2)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:GPOA",
+    "calc_expr": "(rev_ttm - cogs_ttm) / ((ta + ta_period_start) / 2)",
+    "native_formula": "((REV_TTM - COGS_TTM) / ((TA + TA_PERIOD_START) / 2))",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      2
+    ],
+    "functions": [],
+    "source_fields": [
+      "cogs_ttm",
+      "rev_ttm",
+      "ta",
+      "ta_period_start"
+    ]
+  }
+}

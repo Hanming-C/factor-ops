@@ -1,0 +1,56 @@
+{
+  "factor_name": "roe_ttm",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "TTM ROE",
+  "factor_id": "HM:ROE_TTM",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[2]王熙-A股市场的时变多因子模型.pdf ; https://hanming-c.github.io/factor-lit/pdf/[6]FamaFrench2015-FiveFactor.pdf ; https://hanming-c.github.io/factor-lit/pdf/[7]HouXueZhang-NBERw18435.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
+  "formula": "(NP_TTM / ((EQUITY + EQUITY_PERIOD_START) / 2))",
+  "description": "归母净利润（滚动 12 个月）与平均归母净资产之比，衡量股东资金的盈利效率。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "equity",
+    "equity_period_start",
+    "np_ttm"
+  ],
+  "parameters": {
+    "windows": [
+      2
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "盈利质量",
+    "资本回报"
+  ],
+  "notes": [
+    "目标公式：(NP_TTM / ((EQUITY + EQUITY_PERIOD_START) / 2))",
+    "规范表达式：np_ttm / ((equity + equity_period_start) / 2)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:ROE_TTM",
+    "calc_expr": "np_ttm / ((equity + equity_period_start) / 2)",
+    "native_formula": "(NP_TTM / ((EQUITY + EQUITY_PERIOD_START) / 2))",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      2
+    ],
+    "functions": [],
+    "source_fields": [
+      "equity",
+      "equity_period_start",
+      "np_ttm"
+    ]
+  }
+}

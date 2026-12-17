@@ -83,7 +83,14 @@ build/native_bundles/native_gaps.json     算子缺口 / 字段缺口
 - 逐元素 `max/min`：目标只有窗口版 `MAX/MIN`，没有逐元素版，因此
   `max(std, 1e-8)` 这类写法无法原样表达，直接报缺口。
 
-## 六、验收命令
+## 六、结果与展示
+
+- 结果快照（含 43 份产物与逐条明细）：[`reports/native/`](../reports/native/README.md)
+- 在线对照页（每张卡片第 ④ 栏即原生通道）：<https://hanming-c.github.io/factor-catalog/agentmatrix/>
+- 页面由 `tools/render_agentmatrix_view.py --native-report build/native_bundles/native_report.json` 生成；
+  原生通道的统计只来自 `native_report.json`，页面不手工写数字。
+
+## 七、验收命令
 
 ```bash
 # 全量：编译 + 目标算子 + 逐点比对 + 目标验证器

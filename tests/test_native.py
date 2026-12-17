@@ -186,3 +186,35 @@ def test_cli_writes_report_and_respects_require_complete(tmp_path):
                          "--out", str(tmp_path / "run2"), "--compile-only", "--require-complete"],
                         capture_output=True, text=True)
     assert ok.returncode == 0, ok.stderr[-300:]
+
+
+def test_view_shows_native_column(tmp_path):
+    from factor_ops.target_view import load_native, render_view
+
+    dictionary = tmp_path / "dictionary.csv"
+    dictionary.write_text('factor_id,name_cn,calc_expr\nHM:VOL_20,20日波动率,"ts_std(returns, 20)"\n',
+                          encoding="utf-8")
+    bundles = tmp_path / "bundles"
+    bundles.mkdir()
+    (bundles / "_state.json").write_text(json.dumps({"factors": {}}), encoding="utf-8")
+    report = tmp_path / "native_report.json"
+    report.write_text(json.dumps({"entries": [{
+        "factor_id": "HM:VOL_20", "status": "NATIVE_VERIFIED",
+        "expression": "ts_std(returns, 20)", "native_formula": "STD(RETURNS, 20)",
+        "required_fields": ["returns"], "missing": [], "reason": "",
+        "verification": {
+            "compute": {"status": "passed"},
+            "parity": {"status": "passed", "common_points": 2500, "mask_mismatch": 0},
+            "upstream_validator": {"status": "passed", "evaluation": {
+                "rank_ic_mean": 0.0144, "rank_ic_ir": 0.038, "coverage_ratio": 0.938,
+                "cross_section_count": 320}},
+        }}]}, ensure_ascii=False), encoding="utf-8")
+
+    assert load_native(tmp_path / "missing.json") == {}
+    out = tmp_path / "view.html"
+    render_view(dictionary, bundles, out, native_report=report)
+    page = out.read_text(encoding="utf-8")
+    assert "原生通道" in page and "④ 目标自己的算子库" in page
+    assert "STD(RETURNS, 20)" in page and "原生·已过目标验证器" in page
+    assert "1 条（100.0%）" in page
+    assert str(tmp_path) not in page  # 页面可被发布，不能泄露本机绝对路径

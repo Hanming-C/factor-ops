@@ -1,0 +1,54 @@
+{
+  "factor_name": "maxret_20",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "20日最大单日收益",
+  "factor_id": "HM:MAXRET_20",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：复权日收益",
+  "formula": "MAX(RETURNS, 20)",
+  "description": "近 20 个交易日中最高的单日涨幅，刻画极端上涨倾向。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "returns"
+  ],
+  "parameters": {
+    "windows": [
+      20
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "风险",
+    "彩票型偏好"
+  ],
+  "notes": [
+    "目标公式：MAX(RETURNS, 20)",
+    "规范表达式：ts_max(returns, 20)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:MAXRET_20",
+    "calc_expr": "ts_max(returns, 20)",
+    "native_formula": "MAX(RETURNS, 20)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      20
+    ],
+    "functions": [
+      "ts_max"
+    ],
+    "source_fields": [
+      "returns"
+    ]
+  }
+}

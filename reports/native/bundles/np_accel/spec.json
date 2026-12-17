@@ -1,0 +1,50 @@
+{
+  "factor_name": "np_accel",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "净利润同比增速变化",
+  "factor_id": "HM:NP_ACCEL",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
+  "formula": "(NP_YOY - NP_YOY_REPORT_LAG1)",
+  "description": "本期单季净利润同比增速减去上季同比增速，衡量盈利增长的加速或减速。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "np_yoy",
+    "np_yoy_report_lag1"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "成长",
+    "盈利加速度"
+  ],
+  "notes": [
+    "目标公式：(NP_YOY - NP_YOY_REPORT_LAG1)",
+    "规范表达式：np_yoy - np_yoy_report_lag1",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:NP_ACCEL",
+    "calc_expr": "np_yoy - np_yoy_report_lag1",
+    "native_formula": "(NP_YOY - NP_YOY_REPORT_LAG1)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [],
+    "source_fields": [
+      "np_yoy",
+      "np_yoy_report_lag1"
+    ]
+  }
+}

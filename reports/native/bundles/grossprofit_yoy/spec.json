@@ -1,0 +1,54 @@
+{
+  "factor_name": "grossprofit_yoy",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "毛利同比增速",
+  "factor_id": "HM:GROSSPROFIT_YOY",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
+  "formula": "((GP_Q / GP_Q_REPORT_LAG4) - 1)",
+  "description": "单季毛利相对上年同期毛利的增速。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "gp_q",
+    "gp_q_report_lag4"
+  ],
+  "parameters": {
+    "windows": [
+      1
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "成长",
+    "毛利改善"
+  ],
+  "notes": [
+    "目标公式：((GP_Q / GP_Q_REPORT_LAG4) - 1)",
+    "规范表达式：gp_q / gp_q_report_lag4 - 1",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:GROSSPROFIT_YOY",
+    "calc_expr": "gp_q / gp_q_report_lag4 - 1",
+    "native_formula": "((GP_Q / GP_Q_REPORT_LAG4) - 1)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1
+    ],
+    "functions": [],
+    "source_fields": [
+      "gp_q",
+      "gp_q_report_lag4"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "factor_name": "roe_delta_yoy",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "ROE同比变化",
+  "factor_id": "HM:ROE_DELTA_YOY",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
+  "formula": "(ROE_Q - ROE_Q_REPORT_LAG4)",
+  "description": "最新单季净资产收益率相对上年同期单季的变化，衡量盈利能力改善幅度。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "roe_q",
+    "roe_q_report_lag4"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "成长",
+    "盈利改善"
+  ],
+  "notes": [
+    "目标公式：(ROE_Q - ROE_Q_REPORT_LAG4)",
+    "规范表达式：roe_q - roe_q_report_lag4",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:ROE_DELTA_YOY",
+    "calc_expr": "roe_q - roe_q_report_lag4",
+    "native_formula": "(ROE_Q - ROE_Q_REPORT_LAG4)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [],
+    "source_fields": [
+      "roe_q",
+      "roe_q_report_lag4"
+    ]
+  }
+}

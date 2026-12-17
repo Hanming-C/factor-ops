@@ -1,0 +1,52 @@
+{
+  "factor_name": "size_float",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "流通市值（对数）",
+  "factor_id": "HM:SIZE_FLOAT",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：流通股数、未复权收盘价",
+  "formula": "LOG((FLOAT_SHARES * CLOSE))",
+  "description": "流通股本与收盘价乘积的自然对数，衡量可自由流通的市值规模。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "close",
+    "float_shares"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "规模",
+    "市值"
+  ],
+  "notes": [
+    "目标公式：LOG((FLOAT_SHARES * CLOSE))",
+    "规范表达式：log(float_shares * close)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:SIZE_FLOAT",
+    "calc_expr": "log(float_shares * close)",
+    "native_formula": "LOG((FLOAT_SHARES * CLOSE))",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [
+      "log"
+    ],
+    "source_fields": [
+      "close",
+      "float_shares"
+    ]
+  }
+}

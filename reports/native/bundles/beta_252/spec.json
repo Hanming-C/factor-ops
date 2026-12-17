@@ -1,0 +1,56 @@
+{
+  "factor_name": "beta_252",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "252日市场Beta",
+  "factor_id": "HM:BETA_252",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：个股收益、基准收益、交易日历",
+  "formula": "REGBETA(RETURNS, INDEX_RETURNS, 252)",
+  "description": "个股日收益对基准指数日收益的近 252 日滚动回归斜率，衡量系统性风险暴露。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "index_returns",
+    "returns"
+  ],
+  "parameters": {
+    "windows": [
+      252
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "风险",
+    "市场敏感度"
+  ],
+  "notes": [
+    "目标公式：REGBETA(RETURNS, INDEX_RETURNS, 252)",
+    "规范表达式：ols_slope(returns, index_returns, 252)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:BETA_252",
+    "calc_expr": "ols_slope(returns, index_returns, 252)",
+    "native_formula": "REGBETA(RETURNS, INDEX_RETURNS, 252)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      252
+    ],
+    "functions": [
+      "ols_slope"
+    ],
+    "source_fields": [
+      "index_returns",
+      "returns"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "factor_name": "sharecount_change",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "股东户数变化率",
+  "factor_id": "HM:SHARECOUNT_CHANGE",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
+  "formula": "((HOLDERS / HOLDERS_REPORT_LAG1) - 1)",
+  "description": "最新披露股东户数相对上一可比披露户数的变化率。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "holders",
+    "holders_report_lag1"
+  ],
+  "parameters": {
+    "windows": [
+      1
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "股东行为",
+    "股东户数变化"
+  ],
+  "notes": [
+    "目标公式：((HOLDERS / HOLDERS_REPORT_LAG1) - 1)",
+    "规范表达式：holders / holders_report_lag1 - 1",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:SHARECOUNT_CHANGE",
+    "calc_expr": "holders / holders_report_lag1 - 1",
+    "native_formula": "((HOLDERS / HOLDERS_REPORT_LAG1) - 1)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1
+    ],
+    "functions": [],
+    "source_fields": [
+      "holders",
+      "holders_report_lag1"
+    ]
+  }
+}

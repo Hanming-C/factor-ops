@@ -1,0 +1,54 @@
+{
+  "factor_name": "fund_hold_delta",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "公募主动权益持仓比例变化",
+  "factor_id": "HM:FUND_HOLD_DELTA",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
+  "formula": "((FUND_HOLD_MV / FREE_FLOAT_CAP) - (FUND_HOLD_MV_REPORT_LAG1 / FREE_FLOAT_CAP_REPORT_LAG1))",
+  "description": "主动权益基金持股市值占自由流通市值的比例，相对上一报告期的变化。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "free_float_cap",
+    "free_float_cap_report_lag1",
+    "fund_hold_mv",
+    "fund_hold_mv_report_lag1"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "机构持仓",
+    "机构持仓变化"
+  ],
+  "notes": [
+    "目标公式：((FUND_HOLD_MV / FREE_FLOAT_CAP) - (FUND_HOLD_MV_REPORT_LAG1 / FREE_FLOAT_CAP_REPORT_LAG1))",
+    "规范表达式：fund_hold_mv / free_float_cap - fund_hold_mv_report_lag1 / free_float_cap_report_lag1",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:FUND_HOLD_DELTA",
+    "calc_expr": "fund_hold_mv / free_float_cap - fund_hold_mv_report_lag1 / free_float_cap_report_lag1",
+    "native_formula": "((FUND_HOLD_MV / FREE_FLOAT_CAP) - (FUND_HOLD_MV_REPORT_LAG1 / FREE_FLOAT_CAP_REPORT_LAG1))",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [],
+    "source_fields": [
+      "free_float_cap",
+      "free_float_cap_report_lag1",
+      "fund_hold_mv",
+      "fund_hold_mv_report_lag1"
+    ]
+  }
+}

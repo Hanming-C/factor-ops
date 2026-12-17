@@ -164,11 +164,71 @@ def card(row: dict) -> str:
         body.append("<p class='note'>未生成产物。</p>")
     if row["compiled_files"] and row["verify"]:
         body.append(verify_html(row["verify"]))
-    body.append("</section></div></details>")
+    body.append("</section>")
+    if row.get("native"):
+        body.append(native_block(row["native"]))
+    body.append("</div></details>")
+    return "".join(body)
+
+
+def native_block(native: dict) -> str:
+    """④ 目标算子库这一栏：公式有没有进目标词汇、目标自己算出来什么。"""
+    status = native.get("status", "")
+    label = {
+        "NATIVE_VERIFIED": "原生·已过目标验证器",
+        "NATIVE_DATA": "原生公式·等真实列",
+        "NATIVE_DEMO_WINDOW": "原生公式·窗口超 demo",
+        "NATIVE_MISMATCH": "原生公式·两端口径有差异",
+        "NATIVE_UNVERIFIED": "原生公式·未交叉核对",
+        "NATIVE_FAILED": "原生公式·目标端跑不动",
+        "BLOCKED_UPSTREAM_OP": "缺目标算子",
+        "BLOCKED_FIELDS": "缺字段定义",
+        "BLOCKED_WINDOW": "窗口未绑定",
+        "BLOCKED_SYNTAX": "原文不是公式",
+        "BLOCKED_EMPTY": "没有公式",
+    }.get(status, status)
+    cls = {"NATIVE_VERIFIED": "ok", "NATIVE_DATA": "warn", "NATIVE_DEMO_WINDOW": "warn",
+           "NATIVE_MISMATCH": "bad", "NATIVE_UNVERIFIED": "mute", "NATIVE_FAILED": "bad"}.get(status, "bad")
+    body = [f"<section><h4>④ 目标自己的算子库（原生公式）</h4>",
+            f"<div class='chips'><span class='chip {cls}'>{esc(label)}</span>"]
+    verification = native.get("verification") or {}
+    compute = verification.get("compute") or {}
+    parity = verification.get("parity") or {}
+    validator = verification.get("upstream_validator") or {}
+    if compute:
+        body.append(f"<span class='chip {'ok' if compute.get('status') == 'passed' else 'bad'}'>"
+                    f"目标执行: {esc(compute.get('status', '—'))}</span>")
+    if parity:
+        body.append(f"<span class='chip {'ok' if parity.get('status') == 'passed' else ('warn' if parity.get('status') in ('mismatch_mask', 'blocked_window') else 'bad')}'>"
+                    f"逐点比对: {esc(parity.get('status', '—'))}</span>")
+    if validator:
+        body.append(f"<span class='chip {'ok' if validator.get('status') == 'passed' else 'bad'}'>"
+                    f"目标验证器: {esc(validator.get('status', '—'))}</span>")
+    body.append("</div>")
+    if native.get("native_formula"):
+        body.append("<p class='note'>降级后的目标公式（目标编译器直接解析这一串）：</p>")
+        body.append(f"<pre class='mono'>{esc(native['native_formula'])}</pre>")
+    if native.get("required_fields"):
+        body.append(f"<p class='note'>面板需提供：<code>{esc(', '.join(native['required_fields']))}</code></p>")
+    if native.get("reason"):
+        body.append(f"<p class='note'>{esc(native['reason'])}</p>")
+    if parity.get("reason"):
+        body.append(f"<p class='note'>比对说明：{esc(parity['reason'])}"
+                    f"（有效点 {parity.get('common_points', 0):,}，缺失位置差 {parity.get('mask_mismatch', 0)}）</p>")
+    evaluation = (validator or {}).get("evaluation") or {}
+    if evaluation:
+        body.append("<p class='note'>目标验证器给出的指标（仅证明链路通，不是有效性结论）："
+                    f"IC {evaluation.get('rank_ic_mean')} · IR {evaluation.get('rank_ic_ir')} · "
+                    f"覆盖 {evaluation.get('coverage_ratio')} · 截面 {evaluation.get('cross_section_count')}</p>")
+    body.append("</section>")
     return "".join(body)
 
 
 CSS = """
+.native-box { margin:14px 0 18px; padding:12px 16px; background:#eef7f3; border:1px solid #cfe7dc;
+  border-left:4px solid #1f9d55; border-radius:6px; }
+.native-box p { margin:4px 0; }
+.native-box code { background:#fff; border:1px solid #d8e6df; border-radius:3px; padding:0 4px; font-size:12px; }
 :root { --bg:#f7f8fa; --card:#fff; --line:#e3e6ea; --ink:#1f2933; --mute:#7b8794; --ok:#1f9d55; --warn:#b7791f; --bad:#c53030; }
 * { box-sizing: border-box; }
 body { margin:0; padding:28px 34px 60px; background:var(--bg); color:var(--ink);
@@ -247,13 +307,51 @@ document.querySelectorAll('.toolbar button[data-open]').forEach(btn => {
 """
 
 
+def load_native(native_report) -> dict:
+    """读 native_sync 的产物报告，按 factor_id 建索引；没有就返回空。"""
+    if not native_report:
+        return {}
+    path = Path(native_report)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return {entry.get("factor_id", ""): entry for entry in data.get("entries", [])}
+
+
+def native_summary(entries: dict, gaps: list[str]) -> str:
+    """页面顶部一句话结论：多少条进了目标词汇、多少条过它自己的验证器。"""
+    if not entries:
+        return ""
+    with_formula = sum(1 for item in entries.values() if item.get("expression"))
+    compiled = sum(1 for item in entries.values() if str(item.get("status", "")).startswith("NATIVE_"))
+    verified = sum(1 for item in entries.values() if item.get("status") == "NATIVE_VERIFIED")
+    pct = lambda n: f"{n / with_formula * 100:.1f}%" if with_formula else "—"
+    listing = "".join(f"<code>{esc(name)}</code> " for name in gaps)
+    return (
+        "<div class='native-box'>"
+        f"<p><b>原生通道</b>：{with_formula} 条有公式 → <b>{compiled} 条（{pct(compiled)}）</b>已降级成目标公式词汇，"
+        f"其中 <b>{verified} 条（{pct(verified)}）</b>通过目标验证器本体（含它自己的 IC / 覆盖率检查）。</p>"
+        + (f"<p class='note'>目标还没有的算子：{listing}</p>" if listing else "")
+        + "<p class='note'>原生通道的产物 <code>factor.py</code> 直接调用目标 <code>compile_formula</code>，"
+          "计算走目标自己的算子库，没有第二套实现。</p>"
+        "</div>"
+    )
+
+
 def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
-                back_url: str | None = None) -> dict:
+                back_url: str | None = None, native_report=None) -> dict:
     """渲染对照页；返回 {out, records, compiled, ready, counts}。"""
     dictionary = Path(dictionary).expanduser()
     bundles = Path(bundles)
     with dictionary.open(encoding="utf-8-sig") as handle:
         records = list(csv.DictReader(handle))
+    native_entries = load_native(native_report)
+    native_gaps = sorted({name for item in native_entries.values()
+                          if str(item.get("status", "")).startswith("BLOCKED_")
+                          for name in (item.get("missing") or [])})
     state = json.loads((bundles / "_state.json").read_text(encoding="utf-8")) if (bundles / "_state.json").exists() else {}
 
     rows = []
@@ -286,6 +384,7 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
             "ddof_zero": "stddev" in expression or "ts_std" in expression,
             "compiled_files": result.files if result.compiled else None,
             "verify": entry.get("verify") or None,
+            "native": native_entries.get(result.factor_id) or None,
         })
 
     counts: dict[str, int] = {}
@@ -312,6 +411,7 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
         f"<p>共 {len(rows)} 条 · {with_expr} 条有计算表达式，其中 {structured} 条已转成机器可读的公式结构。</p>",
         "<p class='note'>没有公式指未填写计算表达式。等待数据包括还需补参数、模型输出或计算实现的记录。可编译指已生成提交三文件，仍须提供列出的输入；不代表已接入真实数据或因子有效。</p>",
         f"<div class='bar'>{bar}</div>",
+        native_summary(native_entries, native_gaps),
         "<div class='toolbar'><button data-label='' class='on'>全部</button>", buttons,
         "<button data-open='1'>展开可见项</button><button data-open='0'>收起</button>",
         "<input id='q' placeholder='搜索因子 ID / 名称 / 表达式…'></div>",

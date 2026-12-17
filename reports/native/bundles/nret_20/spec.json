@@ -1,0 +1,60 @@
+{
+  "factor_name": "nret_20",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "隔夜收益动量（20日）",
+  "factor_id": "HM:NRET_20",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：开盘价、昨收",
+  "formula": "MEAN(((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1), 20)",
+  "description": "近 20 日隔夜收益（昨收到今开）均值，衡量夜间信息带来的收益延续性。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "close",
+    "open"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      20
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "动量",
+    "隔夜收益"
+  ],
+  "notes": [
+    "目标公式：MEAN(((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1), 20)",
+    "规范表达式：ts_mean(open / delay(close, 1) - 1, 20)",
+    "delay(x,1) 展开为目标端的 (x - DELTA(x,1))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:NRET_20",
+    "calc_expr": "ts_mean(open / delay(close, 1) - 1, 20)",
+    "native_formula": "MEAN(((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1), 20)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      20
+    ],
+    "functions": [
+      "delay",
+      "ts_mean"
+    ],
+    "source_fields": [
+      "close",
+      "open"
+    ]
+  }
+}

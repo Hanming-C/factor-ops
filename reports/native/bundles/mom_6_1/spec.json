@@ -1,0 +1,60 @@
+{
+  "factor_name": "mom_6_1",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "6-1月动量",
+  "factor_id": "HM:MOM_6_1",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：含分红复权收盘价",
+  "formula": "((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 126))) - 1)",
+  "description": "过去约 6 个月、剔除最近 1 个月的累计涨幅，衡量较短周期的趋势延续。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "close"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      21,
+      126
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "动量",
+    "中期价格动量"
+  ],
+  "notes": [
+    "目标公式：((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 126))) - 1)",
+    "规范表达式：delay(close, 21) / delay(close, 126) - 1",
+    "delay(x,21) 展开为目标端的 (x - DELTA(x,21))",
+    "delay(x,126) 展开为目标端的 (x - DELTA(x,126))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:MOM_6_1",
+    "calc_expr": "delay(close, 21) / delay(close, 126) - 1",
+    "native_formula": "((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 126))) - 1)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      21,
+      126
+    ],
+    "functions": [
+      "delay"
+    ],
+    "source_fields": [
+      "close"
+    ]
+  }
+}

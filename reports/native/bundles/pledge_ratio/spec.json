@@ -1,0 +1,50 @@
+{
+  "factor_name": "pledge_ratio",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "控股股东/全体股东质押比例",
+  "factor_id": "HM:PLEDGE_RATIO",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
+  "formula": "(PLEDGED_SHARES / HELD_SHARES)",
+  "description": "质押股数占相应股东持股数（或总股本）的比例，分为两个口径登记。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "held_shares",
+    "pledged_shares"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "公司治理",
+    "股权质押"
+  ],
+  "notes": [
+    "目标公式：(PLEDGED_SHARES / HELD_SHARES)",
+    "规范表达式：pledged_shares / held_shares",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:PLEDGE_RATIO",
+    "calc_expr": "pledged_shares / held_shares",
+    "native_formula": "(PLEDGED_SHARES / HELD_SHARES)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [],
+    "source_fields": [
+      "held_shares",
+      "pledged_shares"
+    ]
+  }
+}

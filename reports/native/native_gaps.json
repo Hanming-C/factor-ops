@@ -1,0 +1,48 @@
+{
+  "operators": {
+    "dl_predict": [
+      "HM:GAN_GRU 因子",
+      "HM:Score_v5 深度学习因子",
+      "HM:深度学习全频段融合因子"
+    ],
+    "expected_component": [
+      "HM:预期特质波动率 Expected IVOL"
+    ],
+    "fama_macbeth": [
+      "HM:宏观新闻跳跃风险因子"
+    ],
+    "industry_mean": [
+      "HM:INDUSTRY_MOM_12_1",
+      "HM:产能周期文本因子"
+    ],
+    "map_to_equity": [
+      "HM:债券信号股票因子"
+    ],
+    "max": [
+      "HM:SHADOW_RATIO_20",
+      "HM:TURNOVER_VOL_60"
+    ],
+    "multi_resid": [
+      "HM:IVOL_60"
+    ],
+    "ols_resid": [
+      "HM:IVOL_60_MKT"
+    ],
+    "peer_median25": [
+      "HM:同行相对现金盈利 PR-CP"
+    ],
+    "sde_vol": [
+      "HM:VolSDEFactor 符号波动率因子"
+    ],
+    "ts_median": [
+      "HM:TARGET_RETURN"
+    ],
+    "vector_std": [
+      "HM:EST_DISPERSION"
+    ],
+    "zscore": [
+      "HM:研报文本复合因子"
+    ]
+  },
+  "fields": {}
+}

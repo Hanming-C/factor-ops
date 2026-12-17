@@ -1,0 +1,50 @@
+{
+  "factor_name": "cfp_ttm",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "经营现金流收益率（CFP）",
+  "factor_id": "HM:CFP_TTM",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[6]FamaFrench2015-FiveFactor.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
+  "formula": "(CFO_TTM / CAP)",
+  "description": "经营活动现金流净额（滚动 12 个月）与总市值之比。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "cap",
+    "cfo_ttm"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "估值",
+    "现金流收益率"
+  ],
+  "notes": [
+    "目标公式：(CFO_TTM / CAP)",
+    "规范表达式：cfo_ttm / cap",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:CFP_TTM",
+    "calc_expr": "cfo_ttm / cap",
+    "native_formula": "(CFO_TTM / CAP)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [],
+    "source_fields": [
+      "cap",
+      "cfo_ttm"
+    ]
+  }
+}

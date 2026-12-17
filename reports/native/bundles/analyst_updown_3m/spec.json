@@ -1,0 +1,52 @@
+{
+  "factor_name": "analyst_updown_3m",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "分析师盈利上/下调净扩散",
+  "factor_id": "HM:ANALYST_UPDOWN_3M",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
+  "formula": "((N_UP - N_DOWN) / N_COVER)",
+  "description": "近 3 个月上调盈利预测的机构家数减去下调家数，再除以有效覆盖家数。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "n_cover",
+    "n_down",
+    "n_up"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "预期",
+    "上调扩散度"
+  ],
+  "notes": [
+    "目标公式：((N_UP - N_DOWN) / N_COVER)",
+    "规范表达式：(n_up - n_down) / n_cover",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:ANALYST_UPDOWN_3M",
+    "calc_expr": "(n_up - n_down) / n_cover",
+    "native_formula": "((N_UP - N_DOWN) / N_COVER)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [],
+    "source_fields": [
+      "n_cover",
+      "n_down",
+      "n_up"
+    ]
+  }
+}

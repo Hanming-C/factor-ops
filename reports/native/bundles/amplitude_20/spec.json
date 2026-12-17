@@ -1,0 +1,62 @@
+{
+  "factor_name": "amplitude_20",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "高低价振幅（20日）",
+  "factor_id": "HM:AMPLITUDE_20",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：最高、最低、昨收",
+  "formula": "MEAN(((HIGH - LOW) / ((CLOSE) - DELTA(CLOSE, 1))), 20)",
+  "description": "近 20 个交易日每日高低价差相对昨收的幅度均值，衡量日内波动强度。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "close",
+    "high",
+    "low"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      20
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "波动率",
+    "振幅"
+  ],
+  "notes": [
+    "目标公式：MEAN(((HIGH - LOW) / ((CLOSE) - DELTA(CLOSE, 1))), 20)",
+    "规范表达式：ts_mean((high - low) / delay(close, 1), 20)",
+    "delay(x,1) 展开为目标端的 (x - DELTA(x,1))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:AMPLITUDE_20",
+    "calc_expr": "ts_mean((high - low) / delay(close, 1), 20)",
+    "native_formula": "MEAN(((HIGH - LOW) / ((CLOSE) - DELTA(CLOSE, 1))), 20)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      20
+    ],
+    "functions": [
+      "delay",
+      "ts_mean"
+    ],
+    "source_fields": [
+      "close",
+      "high",
+      "low"
+    ]
+  }
+}

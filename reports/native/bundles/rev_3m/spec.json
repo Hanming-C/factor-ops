@@ -1,0 +1,57 @@
+{
+  "factor_name": "rev_3m",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "3月反转信号",
+  "factor_id": "HM:REV_3M",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：含分红复权日收益",
+  "formula": "(-((CLOSE / ((CLOSE) - DELTA(CLOSE, 63))) - 1))",
+  "description": "近 3 个月累计收益的相反数，衡量中期超跌反转。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "close"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      63
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "反转",
+    "中期反转"
+  ],
+  "notes": [
+    "目标公式：(-((CLOSE / ((CLOSE) - DELTA(CLOSE, 63))) - 1))",
+    "规范表达式：-(close / delay(close, 63) - 1)",
+    "delay(x,63) 展开为目标端的 (x - DELTA(x,63))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:REV_3M",
+    "calc_expr": "-(close / delay(close, 63) - 1)",
+    "native_formula": "(-((CLOSE / ((CLOSE) - DELTA(CLOSE, 63))) - 1))",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      63
+    ],
+    "functions": [
+      "delay"
+    ],
+    "source_fields": [
+      "close"
+    ]
+  }
+}

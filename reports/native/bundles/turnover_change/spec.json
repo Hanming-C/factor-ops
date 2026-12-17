@@ -1,0 +1,58 @@
+{
+  "factor_name": "turnover_change",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "短长周期换手率偏离",
+  "factor_id": "HM:TURNOVER_CHANGE",
+  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：成交股数、点时流通股本",
+  "formula": "((MEAN(TURNOVER_RATE, 20) / MEAN(TURNOVER_RATE, 252)) - 1)",
+  "description": "近 20 日平均换手率相对近 252 日平均换手率的抬升幅度，衡量交易活跃度的短期变化。",
+  "frequency": "day",
+  "sample_scope": "A股 沪深300（本库实测池：沪深300 成分 300 只）",
+  "required_fields": [
+    "turnover_rate"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      20,
+      252
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "流动性",
+    "换手变化"
+  ],
+  "notes": [
+    "目标公式：((MEAN(TURNOVER_RATE, 20) / MEAN(TURNOVER_RATE, 252)) - 1)",
+    "规范表达式：ts_mean(turn, 20) / ts_mean(turn, 252) - 1",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:TURNOVER_CHANGE",
+    "calc_expr": "ts_mean(turn, 20) / ts_mean(turn, 252) - 1",
+    "native_formula": "((MEAN(TURNOVER_RATE, 20) / MEAN(TURNOVER_RATE, 252)) - 1)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      20,
+      252
+    ],
+    "functions": [
+      "ts_mean"
+    ],
+    "source_fields": [
+      "turn"
+    ]
+  }
+}

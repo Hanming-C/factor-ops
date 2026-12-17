@@ -1,0 +1,58 @@
+{
+  "factor_name": "accruals",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "应计利润/平均资产",
+  "factor_id": "HM:ACCRUALS",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[7]HouXueZhang-NBERw18435.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
+  "formula": "((NP_TTM - CFO_TTM) / ((TA + TA_PERIOD_START) / 2))",
+  "description": "净利润与经营现金流之差占平均总资产的比重，衡量应计利润规模。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "cfo_ttm",
+    "np_ttm",
+    "ta",
+    "ta_period_start"
+  ],
+  "parameters": {
+    "windows": [
+      2
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "盈利质量",
+    "应计"
+  ],
+  "notes": [
+    "目标公式：((NP_TTM - CFO_TTM) / ((TA + TA_PERIOD_START) / 2))",
+    "规范表达式：(np_ttm - cfo_ttm) / ((ta + ta_period_start) / 2)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:ACCRUALS",
+    "calc_expr": "(np_ttm - cfo_ttm) / ((ta + ta_period_start) / 2)",
+    "native_formula": "((NP_TTM - CFO_TTM) / ((TA + TA_PERIOD_START) / 2))",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      2
+    ],
+    "functions": [],
+    "source_fields": [
+      "cfo_ttm",
+      "np_ttm",
+      "ta",
+      "ta_period_start"
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "factor_name": "eps_rev_3m",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "未来12个月EPS一致预期三个月修正",
+  "factor_id": "HM:EPS_REV_3M",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
+  "formula": "((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)",
+  "description": "当前一致预期 EPS 相对 90 日前同口径预期的变化率，按预测期对齐。",
+  "frequency": "day",
+  "sample_scope": "A股（未实测）",
+  "required_fields": [
+    "eps_fy1"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      90
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "预期",
+    "盈利预测修正"
+  ],
+  "notes": [
+    "目标公式：((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)",
+    "规范表达式：eps_fy1 / delay(eps_fy1, 90) - 1",
+    "delay(x,90) 展开为目标端的 (x - DELTA(x,90))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:EPS_REV_3M",
+    "calc_expr": "eps_fy1 / delay(eps_fy1, 90) - 1",
+    "native_formula": "((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)",
+    "generator": "factor-ops 1.0.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      90
+    ],
+    "functions": [
+      "delay"
+    ],
+    "source_fields": [
+      "eps_fy1"
+    ]
+  }
+}
