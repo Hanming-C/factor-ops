@@ -61,8 +61,8 @@ def test_render_view_contains_three_columns(tmp_path: Path):
     assert "windows=[20]" in page
     assert "def compute(panel" in page
     # 阻断：给出待办归属，且不假装有产物
-    # 模型类按行业口径归到"离线字段单"；普通未知算子才进"算子需求单"
-    assert "离线字段单" in page and "算子需求单" in page and "未生成产物" in page
+
+    assert "dl_predict" in page and "ts_whatever" in page and "未生成产物" in page
     assert page.count("<details class='card'") == 5
 
 
@@ -92,8 +92,7 @@ def test_labels_state_facts_not_judgements(tmp_path: Path):
     for banned in ("模型型", "不是单因子表达式", "写法不符合表达式语法"):
         assert banned not in page, f"标签不该出现自创说法：{banned}"
     assert "算子未注册" not in page and "表达式读不了" not in page, "内部状态码措辞不再对外出现"
-    # 行业口径优先当标签；模型类要指到"应离线落成字段"而不是"缺算子"
-    assert "模型/文本输出·应离线落成字段" in page, "模型类因子要按行业做法归类"
+    assert "等待数据 (2)" in page and "756" not in page
     assert "字典类别：" in page and "风险 / 另类" in page, "性质要照录字典口径"
 
 
@@ -107,11 +106,25 @@ def test_filter_buttons_use_displayed_labels(tmp_path: Path):
     ])
     page = Path(render_view(dictionary, tmp_path / "b", tmp_path / "v.html")["out"]).read_text(encoding="utf-8")
     assert "算子未注册 (" not in page and "表达式读不了 (" not in page
-    assert "模型/文本输出·应离线落成字段 (1)" in page
-    button_labels = set(_re.findall(r"<button data-label='([^']*)'", page)) - {""}
-    card_labels = set(_re.findall(r"data-label='([^']*)'", page))
-    assert button_labels <= card_labels, "按钮标签必须与卡片标签同源"
-    assert len(button_labels) >= 2
+    assert "等待数据 (1)" in page
+    assert _re.findall(r"<button data-label='([^']+)'", page) == ["没有公式", "等待数据", "可编译"]
+    assert _re.findall(r"<details class='card' data-label='([^']+)'", page) == ["可编译", "等待数据", "没有公式"]
+    assert "BLOCKED_" not in page and "READY" not in page
+
+
+def test_formula_export(tmp_path):
+    records = [record("HM:A", "count(dividend, 3y) / 3"), record("HM:B", "delay(holders, report=1)"),
+               record("HM:C", "stddev(surprise, n)"), record("HM:D", "dl_predict(model=GRU)"),
+               record("HM:E", "sum(k=1..16, w_k * f_k)"), record("HM:F", "resid(sentiment ~ 415 个公司特征)")]
+    result = render_view(write_dictionary(tmp_path / "d.csv", records), tmp_path / "b")
+    page = Path(result["out"]).read_text()
+    data = json.loads(page.split('id="formulas">')[1].split('</script>')[0])
+    assert len(data) == 6 and all(x["status"] == "等待数据" and x["tree"] for x in data)
+    assert data[0]["tree"]["args"][0]["args"][1] == {"years": 3}
+    assert data[1]["tree"]["kwargs"] == {"report": 1}
+    assert data[2]["tree"]["args"][1] == {"parameter": "n"}
+    assert data[3]["tree"]["kwargs"]["model"] == {"name": "GRU"}
+    assert data[4]["tree"]["end"] == 16 and data[5]["tree"]["feature_count"] == 415
 
 
 def test_back_link_only_when_published(tmp_path: Path):

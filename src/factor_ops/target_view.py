@@ -32,36 +32,7 @@ from factor_ops.target_agentmatrix import (  # noqa: E402
     compile_record,
 )
 
-# 标签只陈述机械事实（缺什么 / 哪一步没过），**不替因子下性质判断**——
-# 因子的性质以字典的「类别 / 子类别」为准，页面上直接显示字典口径。
-STATUS_LABEL = {
-    "COMPILED": ("可编译 · demo 可跑", "ok"),
-    "COMPILED_DEMO_BLOCKED": ("可编译 · demo 缺字段", "warn"),
-    "BLOCKED_DATA": ("阻断 · 缺数据", "bad"),
-    "BLOCKED_OP": ("算子未注册", "bad"),
-    "BLOCKED_FIELD": ("字段未登记", "bad"),
-    "BLOCKED_WINDOW": ("窗口/参数未绑定", "bad"),
-    "BLOCKED_SYNTAX": ("表达式读不了", "bad"),
-    "BLOCKED_EMPTY": ("阻断 · 字典无计算表达式", "mute"),
-}
-# 行业口径 → 待办单（与 target_sync 的归类保持一致，显示用）
-TODO_BUCKET_BY_INDUSTRY = {
-    "记法差异·可转写": "记法转写单",
-    "未注册算子": "算子需求单",
-    "未注册字段·需提供该字段": "字段需求单",
-    "模型/文本输出·应离线落成字段": "离线字段单",
-    "复合因子·权重需显式": "定义待补单",
-    "非闭式表达式·需注册算子或落字段": "自定义算子单",
-    "定义不全·窗口或分组需显式": "定义待补单",
-}
-TODO_BUCKET = {
-    "BLOCKED_OP": "算子需求单",
-    "BLOCKED_FIELD": "字段需求单",
-    "BLOCKED_DATA": "数据需求单",
-    "BLOCKED_WINDOW": "定义待补单",
-    "BLOCKED_EMPTY": "定义待补单",
-    "BLOCKED_SYNTAX": "定义待补单",
-}
+from .formula_record import STAGES, formula_record
 
 
 def esc(text: str) -> str:
@@ -140,19 +111,16 @@ def verify_html(verify: dict | None) -> str:
 
 
 def card(row: dict) -> str:
-    status = row["status"]
-    label, cls = STATUS_LABEL.get(status, (status, "mute"))
-    if row.get("industry_category"):
-        label = row["industry_category"]      # 行业口径优先当标签（不再自创说法）
-        cls = "warn" if status in ("BLOCKED_SYNTAX", "BLOCKED_OP") else cls
+    item = row['item']
+    label = item['status']
+    cls = STAGES[label]
     expression = row["expression"] or "（字典未提供计算表达式）"
     body = [
-        f"<details class='card' data-status='{esc(status)}' data-label='{esc(label)}'"
+        f"<details class='card' data-label='{esc(label)}'"
         f" data-name='{esc(row['factor_id'])} {esc(row['name_cn'])} {esc(expression)}'>",
         f"<summary><span class='dot {cls}'></span><b>{esc(row['name_cn'] or row['factor_id'])}</b>",
         f"<span class='mono tag'>{esc(row['factor_id'])}</span>",
         f"<span class='badge {cls}'>{esc(label)}</span>",
-        f"<span class='mono tag'>{esc(status if row.get('industry_category') else '')}</span>",
         f"<span class='mono expr-inline'>{esc(expression[:70])}</span></summary>",
         "<div class='cols'>",
     ]
@@ -169,24 +137,15 @@ def card(row: dict) -> str:
     body.append("</section>")
     # ② 编译器做的
     body.append("<section><h4>② 编译器做的事</h4>")
-    body.append(f"<p class='note'>字段落底（标准字段 → 面板底层列）：</p>{field_map_html(row['fields'], row['groups'])}")
-    params = []
-    if row["windows"]:
-        params.append(f"windows={row['windows']}")
-    if row["ddof_zero"]:
-        params.append("ddof=0（总体标准差）")
-    params.append(f"目标契约 {TARGET_CONTRACT}")
-    params.append(f"对方 demo 面板列：{'/'.join(DEMO_COLUMNS)}")
-    body.append("<ul class='tight'>" + "".join(f"<li>{esc(p)}</li>" for p in params) + "</ul>")
-    if row.get("industry_category"):
-        body.append(f"<p class='note'><b>行业口径：</b>{esc(row['industry_category'])}"
-                    f"（依据：{esc(row['industry_source'])}）</p>")
-        if row.get("standard_form"):
-            body.append(f"<p class='note'><b>标准写法：</b>{esc(row['standard_form'])}</p>")
-    if row["reason"]:
-        bucket = TODO_BUCKET_BY_INDUSTRY.get(row.get("industry_category") or "") or TODO_BUCKET.get(status)
-        tail = f"（待办归属：{esc(bucket)}）" if bucket else ""
-        body.append(f"<p class='note'>判定：{esc(row['reason'])}{tail}</p>")
+    if item['needed']:
+        body.append(f"<p>{esc(item['needed'])}</p>")
+    if row['fields'] or row['groups']:
+        body.append(field_map_html(row['fields'], row['groups']))
+    if row['windows']:
+        body.append(f"<p class='note'>windows={row['windows']}</p>")
+    if item['tree']:
+        tree = json.dumps(item['tree'], ensure_ascii=False, indent=2)
+        body.append(f"<details><summary>查看公式结构（JSON）</summary><pre class='small'>{esc(tree)}</pre></details>")
     body.append("</section>")
     # ③ 对方读到的
     body.append("<section><h4>③ 对方读到的样子</h4>")
@@ -198,8 +157,9 @@ def card(row: dict) -> str:
         body.append(f"<p class='note'>产物目录：<code>build/agentmatrix_bundles/{esc(row['slug'])}/</code>"
                     f"（factor.py / spec.json / test_factor.py）</p>")
     else:
-        body.append("<p class='note'>未生成产物——表达式未通过编译，因此对方目前读不到这个因子。</p>")
-    body.append(verify_html(row["verify"]))
+        body.append("<p class='note'>未生成产物。</p>")
+    if row["compiled_files"] and row["verify"]:
+        body.append(verify_html(row["verify"]))
     body.append("</section></div></details>")
     return "".join(body)
 
@@ -248,11 +208,17 @@ table.map td { border-bottom:1px solid var(--line); padding:4px 6px; vertical-al
 .chip { font-size:11.5px; border-radius:6px; padding:2px 8px; border:1px solid var(--line); }
 .chip.ok{color:var(--ok);background:#f0faf3} .chip.bad{color:var(--bad);background:#fdf2f2}
 .chip.warn{color:var(--warn);background:#fdf9ef} .chip.mute{color:var(--mute)}
+body {overflow-wrap:anywhere} #download{cursor:pointer;border:0;background:none;color:#215bb0;padding:0 0 14px} .bar .dot{height:100%} @media(max-width:600px){body{padding:14px}.cols{grid-template-columns:minmax(0,1fr)}.toolbar input{min-width:0;width:100%}}
 footer { margin-top:26px; color:var(--mute); font-size:12px; }
 a.back { display:inline-block; margin-left:10px; font-size:12px; color:#2563eb; text-decoration:none; }
 """
 
 JS = """
+document.getElementById('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.getElementById('formulas').textContent], {type:'application/json'}));
+  a.download = 'factor-formulas.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
 const cards = [...document.querySelectorAll('details.card')];
 const filter = (label, text) => {
   cards.forEach(el => {
@@ -299,13 +265,11 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
             "factor_id": result.factor_id,
             "name_cn": (record.get("name_cn") or "").strip(),
             "category": (record.get("category") or "").strip(),
-            "industry_category": result.industry_category,
-            "standard_form": result.standard_form,
-            "industry_source": result.industry_source,
+            "item": formula_record(record, result),
             "subcategory": (record.get("subcategory") or "").strip(),
-            "definition": (record.get("definition") or "").strip(),
+            "definition": (record.get("definition") or record.get("formula_expr") or "").strip(),
             "source": (record.get("link_original") or record.get("data_source") or "").strip(),
-            "expression": expression,
+            "expression": record.get("calc_expr") or "",
             "status": result.status,
             "reason": result.reason,
             "slug": result.slug,
@@ -324,46 +288,29 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
     with_expr = sum(1 for row in rows if row["expression"])
     compiled = counts.get("COMPILED", 0) + counts.get("COMPILED_DEMO_BLOCKED", 0)
     ready = sum(1 for row in rows if (row["verify"] or {}).get("parity", {}).get("status") == "passed")
-    colors = {"COMPILED": "#1f9d55", "COMPILED_DEMO_BLOCKED": "#b7791f", "BLOCKED_DATA": "#8a94a6",
-              "BLOCKED_OP": "#c53030", "BLOCKED_FIELD": "#c53030", "BLOCKED_WINDOW": "#c53030",
-              "BLOCKED_SYNTAX": "#c53030", "BLOCKED_EMPTY": "#cbd2d9"}
-    bar = "".join(
-        f"<i style='width:{count / len(rows) * 100:.2f}%;background:{colors.get(status, '#cbd2d9')}' "
-        f"title='{esc(status)}: {count}'></i>" for status, count in sorted(counts.items(), key=lambda kv: -kv[1]))
-
-    label_counts: dict[str, int] = {}
-    for row in rows:
-        shown = row.get("industry_category") or STATUS_LABEL.get(row["status"], (row["status"],))[0]
-        label_counts[shown] = label_counts.get(shown, 0) + 1
-    buttons = "".join(
-        f"<button data-label='{esc(shown)}'>{esc(shown)} ({count})</button>"
-        for shown, count in sorted(label_counts.items(), key=lambda kv: (-kv[1], kv[0])))
+    items = [row['item'] for row in rows]
+    totals = {stage: sum(i['status'] == stage for i in items) for stage in STAGES}
+    structured = sum(i['tree'] is not None for i in items)
+    payload = json.dumps(items, ensure_ascii=False).replace('<', r'\u003c')
+    bar = ''.join(f"<i class='dot {STAGES[k]}' style='border-radius:0;width:{n/max(1,len(rows))*100}%' title='{k}: {n}'></i>" for k,n in totals.items())
+    buttons = ''.join(f"<button data-label='{k}'>{k} ({n})</button>" for k,n in totals.items())
 
     body = [
-        "<!doctype html><meta charset=utf-8>",
+        '<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">',
         "<title>因子 → AgentMatrix 标准格式：对照视图</title>",
         f"<style>{CSS}</style>",
         "<h1>因子 → AgentMatrix 标准格式：对照视图",
         (f"<a class='back' href=\"{esc(back_url)}\">← 回到因子字典</a>" if back_url else ""),
         f"<small>生成于 {datetime.now().strftime('%Y-%m-%d %H:%M')}　｜　字典：{esc(display_path(dictionary))}"
         f"　｜　状态：{esc(display_path(bundles / '_state.json'))}</small></h1>",
-        "<p class='note'>左栏是我们库里原来的写法，中栏是编译器做的事，右栏是对方真正读到的产物（"
-        f"<code>{esc(TARGET_CONTRACT)}</code>）。任何一栏都不改变因子含义：右栏产物与引擎逐点一致才标 READY。</p>",
-        "<div class='kpis'>",
-        f"<div class='kpi'><b>{len(rows)}</b><span>字典记录</span></div>",
-        f"<div class='kpi'><b>{with_expr}</b><span>有计算表达式</span></div>",
-        f"<div class='kpi'><b>{compiled}</b><span>编译成标准格式</span></div>",
-        f"<div class='kpi'><b>{ready}</b><span>验证通过（READY）</span></div>",
-        "</div>",
-        "<p class='note'>口径说明：这 {0} 条产物全部通过七项验证（含与引擎逐点一致）；其中 "
-        "{1} 条在对方 demo 面板上也能算出值，{2} 条因对方 demo 面板缺 "
-        "turnover_rate / index_returns，只能在我们自己的面板上验证。因子的性质（机器学习/另类/"
-        "跨资产等）以字典的「类别」为准，页面对每条都照录字典口径。</p>".format(
-            compiled, counts.get("COMPILED", 0), counts.get("COMPILED_DEMO_BLOCKED", 0)),
+        f"<p>共 {len(rows)} 条 · {with_expr} 条有计算表达式，其中 {structured} 条已转成机器可读的公式结构。</p>",
+        "<p class='note'>没有公式指未填写计算表达式。等待数据包括还需补参数、模型输出或计算实现的记录。可编译指已生成提交三文件，不代表因子有效。</p>",
         f"<div class='bar'>{bar}</div>",
         "<div class='toolbar'><button data-label='' class='on'>全部</button>", buttons,
         "<button data-open='1'>展开可见项</button><button data-open='0'>收起</button>",
         "<input id='q' placeholder='搜索因子 ID / 名称 / 表达式…'></div>",
+        '<button id="download">下载全部公式记录（JSON）</button>',
+        f'<script type="application/json" id="formulas">{payload}</script>',
         *[card(row) for row in rows],
         f"<footer>由 factor-ops 的 <code>tools/render_agentmatrix_view.py</code> 自动生成；"
         f"数据来自字典与编译状态文件，不要手工编辑本页。目标契约：{esc(TARGET_CONTRACT)}；"
@@ -374,4 +321,4 @@ def render_view(dictionary: Path, bundles: Path, out: Path | None = None,
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(body), encoding="utf-8")
     return {"out": str(target.resolve()), "records": len(rows), "compiled": compiled,
-            "ready": ready, "counts": counts}
+            "ready": ready, "counts": totals, "structured": structured}
