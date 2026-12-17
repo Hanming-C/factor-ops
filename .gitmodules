@@ -1,0 +1,3 @@
+[submodule "upstream/agentmatrix-research"]
+	path = upstream/agentmatrix-research
+	url = https://github.com/AgentMatrixLab/agentmatrix-research.git

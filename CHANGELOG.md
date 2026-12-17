@@ -1,5 +1,16 @@
 # 变更记录
 
+## 1.0.0 — 原生目标路径：产物直接跑在目标算子库上
+
+上游 `AgentMatrixLab/agentmatrix-research` 以只读子模块锁定到 `64c063a`（Apache-2.0，见 `upstream/LOCK.json`）。
+新增 `factor_ops.native`：把规范表达式降级到目标公式词汇（`MEAN/STD/SUM/MAX/MIN/DELTA/TS_RANK/RANK/CORR/REGBETA/LOG/ABS/SIGN`，
+`delay` 用 `x - DELTA(x,d)` 恒等展开，`sqrt` 用幂运算），当场用目标 `compile_formula` 解析验证；无法表达的算子报缺口不改语义。
+新增 `factor_ops.native_verify`：目标 demo 面板（320×8，seed 42）上执行、与本地引擎逐点比对（区分数值差异与有效点位置差异）、
+并直接调用上游 `scripts/ci_factor_validate.validate_submission` 取得它自己的 checks 与评估指标。
+新增 `tools/native_sync.py`：字典 → 原生提交三文件 + `native_report.json` + `native_gaps.json`，`--require-complete` 严格模式。
+实测（87 条字典）：62 条有公式，43 条（69.4%）进入目标词汇并生成产物，其中 17 条通过目标验证器全链路，24 条等真实基本面列。
+测试 111 → **139**。
+
 ## 0.9.0 — 公式编译与运行分离
 
 支持带来源的算子展开、报告期历史列、年度事件计数、向量统计、多元回归、指定同行与显式加权合成。修正分组键代码生成、别名与未命中算子统计。`--no-verify --require-complete` 检查全部有公式记录，存在缺口时非零退出。此前的待办分组清零不代表算子已实现。

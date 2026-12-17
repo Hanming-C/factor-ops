@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/AgentMatrixLab/agentmatrix-research",
+  "submodule_path": "upstream/agentmatrix-research",
+  "commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+  "pinned_at": "2026-12-17",
+  "license": "Apache-2.0",
+  "why_pinned": "编译器产物的正确性以这一版的 formula_compiler.py 与 operators.py 为准；升级版本必须重跑 tests/test_native.py 与 tools/native_sync.py，比对结果变化后才能改这个文件。",
+  "entrypoints": {
+    "compiler": "research_core/factor_lab/formula_compiler.py",
+    "operators": "research_core/factor_lab/operators.py",
+    "validator": "scripts/ci_factor_validate.py"
+  },
+  "validator_contract": {
+    "function": "validate_submission(sub_dir)",
+    "spec_keys_read": ["factor_name", "required_fields", "library"],
+    "factor_module": "factor.py 暴露 compute(panel) -> Series",
+    "panel_columns": ["date", "code", "open", "high", "low", "close", "volume", "amount",
+                      "float_shares", "turnover_rate", "returns", "vwap", "index_returns"],
+    "demo_shape": {"periods": 320, "codes": 8, "seed": 42},
+    "field_rule": "set(required_fields) 必须是 panel 列的子集；基本面/分析师列不在 demo 面板里"
+  },
+  "sync": [
+    "cd upstream/agentmatrix-research && git fetch --depth 1 origin main && git checkout <new-commit>",
+    "python3 -c \"import json,subprocess;d=json.load(open('upstream/LOCK.json'));d['commit']=subprocess.check_output(['git','-C','upstream/agentmatrix-research','rev-parse','HEAD'],text=True).strip();json.dump(d,open('upstream/LOCK.json','w'),ensure_ascii=False,indent=2)\"",
+    "python3 -m pytest tests/test_native.py -q && python3 tools/native_sync.py --out build/native_bundles"
+  ]
+}
