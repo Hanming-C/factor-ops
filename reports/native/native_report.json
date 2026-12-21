@@ -1,6 +1,6 @@
 {
   "tool": "factor-ops 1.3.0",
-  "generated_at": "2026-12-17T15:56:56+08:00",
+  "generated_at": "2026-12-21T10:00:35+08:00",
   "upstream": {
     "available": true,
     "root": "/Users/hanmingcui/Desktop/factor-ops/upstream/agentmatrix-research",
@@ -99,7 +99,7 @@
     "NATIVE_VERIFIED": 17,
     "NATIVE_MISMATCH": 1,
     "NATIVE_DATA": 24,
-    "BLOCKED_EMPTY": 25,
+    "BLOCKED_EMPTY": 28,
     "BLOCKED_MODEL": 7,
     "BLOCKED_SYNTAX": 1,
     "NATIVE_DEMO_WINDOW": 1,
@@ -1505,6 +1505,18 @@
       "reason": "没有计算表达式"
     },
     {
+      "factor_id": "HM:ETF流量价格冲击反转因子 EFPI10",
+      "slug": "etf_efpi10",
+      "status": "BLOCKED_EMPTY",
+      "expression": "",
+      "native_formula": null,
+      "required_fields": [],
+      "missing": [],
+      "requires_patch": [],
+      "notes": [],
+      "reason": "没有计算表达式"
+    },
+    {
       "factor_id": "HM:可解释ML因子（XGBoost+SHAP 分解，A股）",
       "slug": "ml_xgboost_shap_a",
       "status": "BLOCKED_EMPTY",
@@ -2005,6 +2017,30 @@
     {
       "factor_id": "HM:滚动日历增强成长因子 Growth_Cal_Roll",
       "slug": "growth_cal_roll",
+      "status": "BLOCKED_EMPTY",
+      "expression": "",
+      "native_formula": null,
+      "required_fields": [],
+      "missing": [],
+      "requires_patch": [],
+      "notes": [],
+      "reason": "没有计算表达式"
+    },
+    {
+      "factor_id": "HM:个股收益共振因子 PC1",
+      "slug": "pc1",
+      "status": "BLOCKED_EMPTY",
+      "expression": "",
+      "native_formula": null,
+      "required_fields": [],
+      "missing": [],
+      "requires_patch": [],
+      "notes": [],
+      "reason": "没有计算表达式"
+    },
+    {
+      "factor_id": "HM:股票关联中心性因子 Katz",
+      "slug": "katz",
       "status": "BLOCKED_EMPTY",
       "expression": "",
       "native_formula": null,
