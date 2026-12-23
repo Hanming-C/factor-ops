@@ -1,0 +1,51 @@
+# 逐元素小于（less）—— 算子档案；口径的唯一来源
+
+id: LOGIC_LT
+
+name: less
+
+aliases: [Less]
+
+name_zh: 逐元素小于
+
+category: logic
+
+signature: less(x, y) -> Series
+
+definition: x<y 返回 1，否则 0；任一侧缺失返回缺失
+
+params:
+  {}
+
+grouping: 不分，逐元素
+
+missing_policy: 任一侧缺失则缺失
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series，0/1
+
+example: less(close, open)
+
+impl_backend: numpy.less
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 逐元素手算对照
+
+notes:
+  - 与 greater 同口径，只换比较方向
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

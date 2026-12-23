@@ -11,7 +11,7 @@ from dataclasses import dataclass, field as dc_field
 import numpy as np
 import pandas as pd
 
-from . import cross_ops, group_ops, math_ops, stats_ops, time_ops
+from . import cross_ops, group_ops, logic_ops, math_ops, stats_ops, time_ops
 from .fields import known
 from .panel import Context, ContractError
 
@@ -40,6 +40,20 @@ FUNCTIONS = {
     "ts_max": time_ops.ts_max,
     "ts_min": time_ops.ts_min,
     "ts_sum": time_ops.ts_sum,
+    "ema": time_ops.ema,
+    "sma": time_ops.sma,
+    "ts_quantile": time_ops.ts_quantile,
+    "ts_argmax": time_ops.ts_argmax,
+    "ts_argmin": time_ops.ts_argmin,
+    "ols_rsquare": stats_ops.ols_rsquare,
+    "ts_var": stats_ops.ts_var,
+    "ts_skew": stats_ops.ts_skew,
+    "ts_kurt": stats_ops.ts_kurt,
+    "pow": math_ops.power,
+    "signed_power": math_ops.signed_power,
+    "greater": logic_ops.greater,
+    "less": logic_ops.less,
+    "if_else": logic_ops.if_else,
     "abs": math_ops.absolute,
     "sqrt": math_ops.sqrt,
     "log": math_ops.log,
@@ -72,6 +86,8 @@ ROLLING_WINDOW_INDEX = {
     "multi_resid": 2, "ts_median": 1, "ols_slope": 2, "ols_resid": 2, "correlation": 2, "resid_std": 2,
     "ts_count": 1, "count": 1, "avg": 1, "ts_rank": 1,
     "covariance": 2, "decay_linear": 1, "ts_product": 1,
+    "ema": 1, "sma": 1, "ts_quantile": 1, "ts_argmax": 1, "ts_argmin": 1, "ols_rsquare": 2,
+    "ts_var": 1, "ts_skew": 1, "ts_kurt": 1,
 }
 for alias, target in ALIASES.items():
     if target in ROLLING_WINDOW_INDEX:
@@ -79,11 +95,26 @@ for alias, target in ALIASES.items():
 if set(FUNCTIONS) != set(CATALOG['aliases']):
     raise RuntimeError('算子与注册表不一致，请执行 tools/build_registry.py')
 ROLLING_FUNCTIONS = tuple(ROLLING_WINDOW_INDEX)
+# 外部公式的大小写不统一（Ref / ref / REF），逐个小写建表兜底；规范名优先
+_LOWER = {name.lower(): name for name in sorted(FUNCTIONS)}
+_LOWER.update({name.lower(): name for name in sorted(CATALOG["operators"])})
 
 
 def canonical(name: str) -> str:
-    """别名 → 规范名（不在别名表里就原样返回）。"""
-    return ALIASES.get(name, name)
+    """别名 → 规范名（大小写不敏感；都不认识就原样返回）。"""
+    if name in ALIASES:
+        return ALIASES[name]
+    lower = name.lower()
+    if lower in ALIASES:
+        return ALIASES[lower]
+    return _LOWER.get(lower, name)
+
+
+def lookup(name: str) -> str | None:
+    """表达式里的函数名 → FUNCTIONS 的键；大小写与别名都归一，认不出返回 None。"""
+    if name in FUNCTIONS:
+        return name
+    return _LOWER.get(name.lower())
 
 
 def window_argument(name: str) -> int:
@@ -122,7 +153,8 @@ def _scan(node, info: ExprInfo) -> None:
         if name is None:
             info.error = "E_SYNTAX: 只允许直接函数调用"
             return
-        (info.functions if name in FUNCTIONS else info.unknown_functions).append(name)
+        resolved = lookup(name)
+        (info.functions if resolved else info.unknown_functions).append(resolved or name)
         for argument in node.args:
             _scan(argument, info)
     elif isinstance(node, ast.Name):
@@ -137,6 +169,10 @@ def _scan(node, info: ExprInfo) -> None:
     elif isinstance(node, ast.BinOp):
         _scan(node.left, info)
         _scan(node.right, info)
+    elif isinstance(node, ast.Compare):
+        _scan(node.left, info)
+        for comparator in node.comparators:
+            _scan(comparator, info)
     else:
         info.error = "E_SYNTAX: 不支持的语法节点 " + type(node).__name__
 
@@ -190,11 +226,24 @@ def _eval(node, ctx: Context):
             return left * right
         if isinstance(node.op, ast.Div):
             return left / right
-        raise ExprError("E_SYNTAX", "只支持 + - * /")
+        comparisons = {ast.Gt: ">", ast.GtE: ">=", ast.Lt: "<", ast.LtE: "<=", ast.Eq: "==", ast.NotEq: "!="}
+        if type(node.op) in comparisons:
+            return logic_ops.compare(ctx, left, right, comparisons[type(node.op)])
+        raise ExprError("E_SYNTAX", "只支持 + - * / 与比较运算")
+    if isinstance(node, ast.Compare):
+        left = _eval(node.left, ctx)
+        for operator, comparator in zip(node.ops, node.comparators):
+            right = _eval(comparator, ctx)
+            symbols = {ast.Gt: ">", ast.GtE: ">=", ast.Lt: "<", ast.LtE: "<=", ast.Eq: "==", ast.NotEq: "!="}
+            if type(operator) not in symbols:
+                raise ExprError("E_SYNTAX", "不支持的比较运算")
+            left = logic_ops.compare(ctx, left, right, symbols[type(operator)])
+        return left
     if isinstance(node, ast.Call):
-        name = getattr(node.func, "id", None)
-        if name not in FUNCTIONS:
-            raise ExprError("E_UNKNOWN_OP", "算子未登记：" + str(name))
+        raw = getattr(node.func, "id", None)
+        name = lookup(raw) if raw else None
+        if not name:
+            raise ExprError("E_UNKNOWN_OP", "算子未登记：" + str(raw))
         if node.keywords:
             raise ExprError("E_BAD_PARAM", "须先转换命名参数")
         arguments = [_eval(argument, ctx) for argument in node.args]

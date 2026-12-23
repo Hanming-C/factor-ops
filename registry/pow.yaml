@@ -1,0 +1,52 @@
+# 逐元素幂（pow）—— 算子档案；口径的唯一来源
+
+id: MATH_POW
+
+name: pow
+
+aliases: [Power]
+
+name_zh: 逐元素幂
+
+category: math
+
+signature: pow(x, a) -> Series
+
+definition: 逐元素取 x 的 a 次幂；负底数配非整数指数在实数域无定义，返回缺失
+
+params:
+  a: 数值常量指数
+
+grouping: 不分，逐元素
+
+missing_policy: x 缺失或结果非实数则缺失
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+  - 数值常量
+
+outputs:
+  - float64 Series
+
+example: pow(close, 2)
+
+impl_backend: numpy.power
+
+tests: tests/test_demand_ops.py
+
+reference_impl: x**a 逐元素手算对照
+
+notes:
+  - pow(x,0.5) 与 sqrt(x) 等价，但 sqrt 对负数明确给缺失，两者可互相校验
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

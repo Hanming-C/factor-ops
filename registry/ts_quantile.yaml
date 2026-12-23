@@ -1,0 +1,52 @@
+# 滚动分位数（ts_quantile）—— 算子档案；口径的唯一来源
+
+id: TS_QUANTILE
+
+name: ts_quantile
+
+aliases: [Quantile]
+
+name_zh: 滚动分位数
+
+category: statistics
+
+signature: ts_quantile(x, d, q=0.5) -> Series
+
+definition: 过去 d 个交易日（含当日）的 q 分位，线性插值；q=0.5 与 ts_median 相同
+
+params:
+  d: 正整数窗口
+  q: 分位，取值 [0,1]，默认 0.5
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_quantile(close, 20, 0.2)
+
+impl_backend: pandas groupby.rolling.quantile
+
+tests: tests/test_demand_ops.py
+
+reference_impl: numpy.quantile 逐窗对照
+
+notes:
+  - 分位用线性插值，不做离散取点，避免与报告口径的小数位差异
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

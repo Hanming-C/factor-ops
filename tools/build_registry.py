@@ -42,13 +42,21 @@ def load() -> list[dict]:
 def main() -> None:
     entries = load()
     aliases = {}
+    canonical = {entry['name'] for entry in entries}
+    # 外部公式常写成 Ref / Mean / Rank，大小写变体一并登记；与规范名或既有别名冲突就跳过
     for entry in entries:
-        for name in [entry['name'], *entry.get('aliases', [])]:
-            if name in aliases:
+        names = [entry['name'], *entry.get('aliases', [])]
+        for name in list(names):
+            lower = name.lower()
+            if name.isalpha() and lower != name and lower not in canonical and lower not in names:
+                names.append(lower)
+        entry['aliases'] = names[1:]
+        for name in names:
+            if aliases.get(name, entry['id']) != entry['id']:
                 raise SystemExit(f'重复算子名或别名: {name}')
             aliases[name] = entry['id']
     payload = {
-        "version": "3.1.0",
+        "version": "3.2.0",
         "operators": {entry["name"]: entry for entry in entries},
         "aliases": aliases,
     }

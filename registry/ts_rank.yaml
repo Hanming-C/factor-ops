@@ -4,6 +4,8 @@ id: TS_RANK
 
 name: ts_rank
 
+aliases: [Ts_Rank]
+
 name_zh: 时序分位
 
 category: time_series

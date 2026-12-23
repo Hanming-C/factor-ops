@@ -1,0 +1,51 @@
+# 指数移动平均（ema）—— 算子档案；口径的唯一来源
+
+id: TS_EMA
+
+name: ema
+
+aliases: [EMA]
+
+name_zh: 指数移动平均
+
+category: time_series
+
+signature: ema(x, d) -> Series
+
+definition: 递归平滑，alpha=2/(d+1)，首个观测取自身，不满窗也给值
+
+params:
+  d: 平滑跨度（正整数）
+
+grouping: 按 code 分组、按 date 升序
+
+missing_policy: 当日值缺失则当日结果缺失，历史由前值递推
+
+window_rule: 递归，无固定窗口
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ema(close, 12)
+
+impl_backend: pandas ewm(adjust=False)
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 手写递推逐行对照
+
+notes:
+  - 与 ts_mean 不同：ema 不满窗就出值，权重指数衰减，不做等权平均
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

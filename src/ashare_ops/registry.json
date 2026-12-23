@@ -1,9 +1,12 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "operators": {
     "abs": {
       "id": "MATH_ABS",
       "name": "abs",
+      "aliases": [
+        "Abs"
+      ],
       "name_zh": "绝对值",
       "category": "math",
       "signature": "abs(x) -> Series",
@@ -63,13 +66,16 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
-      "_file": "avg.yaml"
+      "_file": "avg.yaml",
+      "aliases": []
     },
     "correlation": {
       "id": "STATS_CORRELATION",
       "name": "correlation",
       "aliases": [
-        "ts_corr"
+        "ts_corr",
+        "Corr",
+        "corr"
       ],
       "name_zh": "滚动相关系数",
       "category": "statistics",
@@ -135,13 +141,23 @@
         "口径与目标实现一致，逐点可比"
       ],
       "aliases": [
-        "ts_covariance"
+        "ts_covariance",
+        "Cov",
+        "cov"
       ],
       "_file": "covariance.yaml"
     },
     "decay_linear": {
       "id": "OPS_DECAY_LINEAR",
       "name": "decay_linear",
+      "aliases": [
+        "Decay",
+        "WMA",
+        "DecayLinear",
+        "decay",
+        "wma",
+        "decaylinear"
+      ],
       "name_zh": "线性衰减加权平均",
       "category": "time_series",
       "signature": "decay_linear(x, d) -> Series",
@@ -177,7 +193,11 @@
       "id": "TS_DELAY",
       "name": "delay",
       "aliases": [
-        "ts_delay"
+        "ts_delay",
+        "Ref",
+        "Lag",
+        "ref",
+        "lag"
       ],
       "name_zh": "时间滞后",
       "category": "time_series",
@@ -244,9 +264,80 @@
         "按输入可见时间对齐，不前向填充"
       ],
       "aliases": [
-        "ts_delta"
+        "ts_delta",
+        "Delta"
       ],
       "_file": "delta.yaml"
+    },
+    "ema": {
+      "id": "TS_EMA",
+      "name": "ema",
+      "aliases": [
+        "EMA"
+      ],
+      "name_zh": "指数移动平均",
+      "category": "time_series",
+      "signature": "ema(x, d) -> Series",
+      "definition": "递归平滑，alpha=2/(d+1)，首个观测取自身，不满窗也给值",
+      "params": {
+        "d": "平滑跨度（正整数）"
+      },
+      "grouping": "按 code 分组、按 date 升序",
+      "missing_policy": "当日值缺失则当日结果缺失，历史由前值递推",
+      "window_rule": "递归，无固定窗口",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ema(close, 12)",
+      "impl_backend": "pandas ewm(adjust=False)",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "手写递推逐行对照",
+      "notes": [
+        "与 ts_mean 不同：ema 不满窗就出值，权重指数衰减，不做等权平均"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ema.yaml"
+    },
+    "greater": {
+      "id": "LOGIC_GT",
+      "name": "greater",
+      "aliases": [
+        "Greater"
+      ],
+      "name_zh": "逐元素大于",
+      "category": "logic",
+      "signature": "greater(x, y) -> Series",
+      "definition": "x>y 返回 1，否则 0；任一侧缺失返回缺失",
+      "params": {},
+      "grouping": "不分，逐元素",
+      "missing_policy": "任一侧缺失则缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0/1"
+      ],
+      "example": "greater(close, open)",
+      "impl_backend": "numpy.greater",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "逐元素手算对照",
+      "notes": [
+        "给 1/0 而不给布尔，便于直接参与四则运算与加权"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "greater.yaml"
     },
     "group_rank": {
       "id": "GROUP_RANK",
@@ -280,7 +371,47 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
-      "_file": "group_rank.yaml"
+      "_file": "group_rank.yaml",
+      "aliases": []
+    },
+    "if_else": {
+      "id": "LOGIC_IF",
+      "name": "if_else",
+      "aliases": [
+        "If",
+        "IfElse",
+        "if",
+        "ifelse"
+      ],
+      "name_zh": "条件选择",
+      "category": "logic",
+      "signature": "if_else(condition, when_true, when_false) -> Series",
+      "definition": "condition>0 取 when_true，否则取 when_false；condition 缺失则结果缺失",
+      "params": {},
+      "grouping": "不分，逐元素",
+      "missing_policy": "condition 缺失则缺失；被选中的分支缺失也缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "条件序列或表达式",
+        "取值 A",
+        "取值 B"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "if_else(close > open, close, open)",
+      "impl_backend": "numpy.where 语义（pandas Series.where）",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "手写条件对照",
+      "notes": [
+        "缺失不当作 0：不把无法判断的行归到某一分支"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "if_else.yaml"
     },
     "industry_mean": {
       "id": "GROUP_MEAN",
@@ -357,9 +488,48 @@
       ],
       "_file": "industry_median.yaml"
     },
+    "less": {
+      "id": "LOGIC_LT",
+      "name": "less",
+      "aliases": [
+        "Less"
+      ],
+      "name_zh": "逐元素小于",
+      "category": "logic",
+      "signature": "less(x, y) -> Series",
+      "definition": "x<y 返回 1，否则 0；任一侧缺失返回缺失",
+      "params": {},
+      "grouping": "不分，逐元素",
+      "missing_policy": "任一侧缺失则缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0/1"
+      ],
+      "example": "less(close, open)",
+      "impl_backend": "numpy.less",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "逐元素手算对照",
+      "notes": [
+        "与 greater 同口径，只换比较方向"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "less.yaml"
+    },
     "log": {
       "id": "MATH_LOG",
       "name": "log",
+      "aliases": [
+        "Ln",
+        "ln",
+        "Log"
+      ],
       "name_zh": "自然对数",
       "category": "math",
       "signature": "log(x) -> Series",
@@ -391,6 +561,9 @@
     "max": {
       "id": "MATH_MAX",
       "name": "max",
+      "aliases": [
+        "Max"
+      ],
       "name_zh": "逐元素取大",
       "category": "math",
       "signature": "max(x, y) -> Series",
@@ -423,6 +596,9 @@
     "min": {
       "id": "OPS_MIN",
       "name": "min",
+      "aliases": [
+        "Min"
+      ],
       "name_zh": "逐元素最小值",
       "category": "math",
       "signature": "min(x, y) -> Series",
@@ -485,7 +661,8 @@
       "notes": [
         "按输入可见时间对齐，不前向填充"
       ],
-      "_file": "multi_resid.yaml"
+      "_file": "multi_resid.yaml",
+      "aliases": []
     },
     "neutralize": {
       "id": "GROUP_NEUTRALIZE",
@@ -520,13 +697,24 @@
       "version": "1.0.0",
       "status": "tested",
       "aliases": [
-        "group_neutralize"
+        "IndNeutralize",
+        "GroupNeutralize",
+        "Residualize",
+        "indneutralize",
+        "groupneutralize",
+        "residualize"
       ],
       "_file": "neutralize.yaml"
     },
     "ols_resid": {
       "id": "STATS_OLS_RESID",
       "name": "ols_resid",
+      "aliases": [
+        "Resi",
+        "Resid",
+        "resi",
+        "resid"
+      ],
       "name_zh": "滚动 OLS 残差",
       "category": "regression",
       "signature": "ols_resid(y, x, d) -> Series",
@@ -560,6 +748,45 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "ols_resid.yaml"
+    },
+    "ols_rsquare": {
+      "id": "STAT_R2",
+      "name": "ols_rsquare",
+      "aliases": [
+        "RSquare",
+        "Rsquare",
+        "rsquare"
+      ],
+      "name_zh": "滚动回归拟合优度",
+      "category": "regression",
+      "signature": "ols_rsquare(y, x, d) -> Series",
+      "definition": "每个滚动窗口带截距回归的 R²=1−SSE/SST；窗口内 y 无波动时缺失",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值；方差为 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "被解释变量",
+        "解释变量"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "ols_rsquare(returns, index_returns, 60)",
+      "impl_backend": "矩法定式 cov²/(var_x·var_y)",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "numpy lstsq 逐窗对照",
+      "notes": [
+        "带截距时 R² 等于相关系数平方；无截距回归不能用这个式子"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ols_rsquare.yaml"
     },
     "ols_slope": {
       "id": "STATS_OLS_SLOPE",
@@ -595,7 +822,9 @@
       "version": "1.0.0",
       "status": "tested",
       "aliases": [
-        "rolling_ols_beta"
+        "rolling_ols_beta",
+        "Slope",
+        "slope"
       ],
       "_file": "ols_slope.yaml"
     },
@@ -628,11 +857,57 @@
       "notes": [
         "按输入可见时间对齐，不前向填充"
       ],
-      "_file": "peer_median25.yaml"
+      "_file": "peer_median25.yaml",
+      "aliases": []
+    },
+    "pow": {
+      "id": "MATH_POW",
+      "name": "pow",
+      "aliases": [
+        "Power",
+        "power"
+      ],
+      "name_zh": "逐元素幂",
+      "category": "math",
+      "signature": "pow(x, a) -> Series",
+      "definition": "逐元素取 x 的 a 次幂；负底数配非整数指数在实数域无定义，返回缺失",
+      "params": {
+        "a": "数值常量指数"
+      },
+      "grouping": "不分，逐元素",
+      "missing_policy": "x 缺失或结果非实数则缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "数值常量"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "pow(close, 2)",
+      "impl_backend": "numpy.power",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "x**a 逐元素手算对照",
+      "notes": [
+        "pow(x,0.5) 与 sqrt(x) 等价，但 sqrt 对负数明确给缺失，两者可互相校验"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "pow.yaml"
     },
     "rank": {
       "id": "CROSS_RANK",
       "name": "rank",
+      "aliases": [
+        "Rank",
+        "CsRank",
+        "PriceRank",
+        "csrank",
+        "pricerank"
+      ],
       "name_zh": "截面排名",
       "category": "cross_section",
       "signature": "rank(x) -> Series",
@@ -695,11 +970,15 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
-      "_file": "resid_std.yaml"
+      "_file": "resid_std.yaml",
+      "aliases": []
     },
     "scale": {
       "id": "OPS_SCALE",
       "name": "scale",
+      "aliases": [
+        "Scale"
+      ],
       "name_zh": "截面绝对值和归一化",
       "category": "cross_section",
       "signature": "scale(x, a=1.0) -> Series",
@@ -734,6 +1013,9 @@
     "sign": {
       "id": "MATH_SIGN",
       "name": "sign",
+      "aliases": [
+        "Sign"
+      ],
       "name_zh": "符号函数",
       "category": "math",
       "signature": "sign(x) -> Series",
@@ -761,6 +1043,81 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "sign.yaml"
+    },
+    "signed_power": {
+      "id": "MATH_SIGNED_POWER",
+      "name": "signed_power",
+      "aliases": [
+        "SignedPower",
+        "signedpower"
+      ],
+      "name_zh": "带符号幂",
+      "category": "math",
+      "signature": "signed_power(x, a) -> Series",
+      "definition": "sign(x)·|x|^a；负值保持负号，绝对值取 a 次幂",
+      "params": {
+        "a": "数值常量指数"
+      },
+      "grouping": "不分，逐元素",
+      "missing_policy": "x 缺失则缺失；结果非有限则缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "数值常量"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "signed_power(returns, 0.5)",
+      "impl_backend": "numpy.sign·numpy.abs**a",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "逐元素手算对照",
+      "notes": [
+        "用于把带正负的量做非线性压缩（如收益率开方），不丢符号"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "signed_power.yaml"
+    },
+    "sma": {
+      "id": "TS_SMA",
+      "name": "sma",
+      "aliases": [
+        "SMA"
+      ],
+      "name_zh": "指定平滑速度的递归均值",
+      "category": "time_series",
+      "signature": "sma(x, d, m=1) -> Series",
+      "definition": "S_t=(m·x_t+(d−m)·S_{t−1})/d，等价于 alpha=m/d 的递归平滑；m 与 d 同时决定平滑速度",
+      "params": {
+        "d": "参照周期（正整数）",
+        "m": "每期纳入权重，要求 0 < m ≤ d"
+      },
+      "grouping": "按 code 分组、按 date 升序",
+      "missing_policy": "当日值缺失则当日结果缺失，历史由前值递推",
+      "window_rule": "递归，无固定窗口",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "sma(close, 20, 5)",
+      "impl_backend": "pandas ewm(alpha=m/d, adjust=False)",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "手写递推对照；m=d 时等于原序列",
+      "notes": [
+        "m=d 退化为原序列自身，不是等权均值，别与 ts_mean 混用"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "sma.yaml"
     },
     "sqrt": {
       "id": "MATH_SQRT",
@@ -791,13 +1148,96 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
-      "_file": "sqrt.yaml"
+      "_file": "sqrt.yaml",
+      "aliases": []
+    },
+    "ts_argmax": {
+      "id": "TS_ARGMAX",
+      "name": "ts_argmax",
+      "aliases": [
+        "IdxMax",
+        "Ts_ArgMax",
+        "TsArgmax",
+        "idxmax",
+        "tsargmax"
+      ],
+      "name_zh": "窗口最大值位置",
+      "category": "time_series",
+      "signature": "ts_argmax(x, d) -> Series",
+      "definition": "窗口内最大值距当日多少行：0 表示当日最大，d−1 表示窗口最早一行最大；并列取最早",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0–d−1"
+      ],
+      "example": "ts_argmax(close, 20)",
+      "impl_backend": "pandas groupby.rolling.apply(numpy.argmax)",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "逐窗手算位置对照",
+      "notes": [
+        "位置口径必须在定义处固定，否则同式两名会给出相反方向",
+        "rolling.apply 比向量化算子慢，长面板使用时注意"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_argmax.yaml"
+    },
+    "ts_argmin": {
+      "id": "TS_ARGMIN",
+      "name": "ts_argmin",
+      "aliases": [
+        "IdxMin",
+        "Ts_ArgMin",
+        "TsArgmin",
+        "idxmin",
+        "tsargmin"
+      ],
+      "name_zh": "窗口最小值位置",
+      "category": "time_series",
+      "signature": "ts_argmin(x, d) -> Series",
+      "definition": "窗口内最小值距当日多少行：0 表示当日最小，d−1 表示窗口最早一行最小；并列取最早",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0–d−1"
+      ],
+      "example": "ts_argmin(close, 20)",
+      "impl_backend": "pandas groupby.rolling.apply(numpy.argmin)",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "逐窗手算位置对照",
+      "notes": [
+        "与 ts_argmax 同口径，只换极值方向"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_argmin.yaml"
     },
     "ts_count": {
       "id": "TS_COUNT",
       "name": "ts_count",
       "aliases": [
-        "count"
+        "count",
+        "Ts_Count"
       ],
       "name_zh": "窗口内有效观测数",
       "category": "statistics",
@@ -829,9 +1269,50 @@
       "status": "tested",
       "_file": "ts_count.yaml"
     },
+    "ts_kurt": {
+      "id": "TS_KURT",
+      "name": "ts_kurt",
+      "aliases": [
+        "Kurtosis",
+        "kurt",
+        "kurtosis"
+      ],
+      "name_zh": "滚动超额峰度",
+      "category": "statistics",
+      "signature": "ts_kurt(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的超额峰度（正态为 0），pandas 无偏估计",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值；方差为 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_kurt(returns, 60)",
+      "impl_backend": "pandas groupby.rolling.kurt",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "手算四阶矩对照",
+      "notes": [
+        "这是超额峰度而不是原始峰度，正态基准是 0 而非 3"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_kurt.yaml"
+    },
     "ts_max": {
       "id": "TS_MAX",
       "name": "ts_max",
+      "aliases": [
+        "Ts_Max"
+      ],
       "name_zh": "滚动最大值",
       "category": "time_series",
       "signature": "ts_max(x, d) -> Series",
@@ -865,6 +1346,10 @@
     "ts_mean": {
       "id": "TS_MEAN",
       "name": "ts_mean",
+      "aliases": [
+        "Mean",
+        "mean"
+      ],
       "name_zh": "滚动均值",
       "category": "time_series",
       "signature": "ts_mean(x, d) -> Series",
@@ -898,6 +1383,11 @@
     "ts_median": {
       "id": "TS_MEDIAN",
       "name": "ts_median",
+      "aliases": [
+        "Median",
+        "Ts_Median",
+        "median"
+      ],
       "name_zh": "滚动中位数",
       "category": "statistics",
       "signature": "ts_median(x, d) -> Series",
@@ -931,6 +1421,9 @@
     "ts_min": {
       "id": "OPS_TS_MIN",
       "name": "ts_min",
+      "aliases": [
+        "Ts_Min"
+      ],
       "name_zh": "滚动最小值",
       "category": "time_series",
       "signature": "ts_min(x, d) -> Series",
@@ -999,9 +1492,50 @@
       ],
       "_file": "ts_product.yaml"
     },
+    "ts_quantile": {
+      "id": "TS_QUANTILE",
+      "name": "ts_quantile",
+      "aliases": [
+        "Quantile",
+        "quantile"
+      ],
+      "name_zh": "滚动分位数",
+      "category": "statistics",
+      "signature": "ts_quantile(x, d, q=0.5) -> Series",
+      "definition": "过去 d 个交易日（含当日）的 q 分位，线性插值；q=0.5 与 ts_median 相同",
+      "params": {
+        "d": "正整数窗口",
+        "q": "分位，取值 [0,1]，默认 0.5"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_quantile(close, 20, 0.2)",
+      "impl_backend": "pandas groupby.rolling.quantile",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "numpy.quantile 逐窗对照",
+      "notes": [
+        "分位用线性插值，不做离散取点，避免与报告口径的小数位差异"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_quantile.yaml"
+    },
     "ts_rank": {
       "id": "TS_RANK",
       "name": "ts_rank",
+      "aliases": [
+        "Ts_Rank"
+      ],
       "name_zh": "时序分位",
       "category": "time_series",
       "signature": "ts_rank(x, d) -> Series",
@@ -1032,12 +1566,53 @@
       "status": "tested",
       "_file": "ts_rank.yaml"
     },
+    "ts_skew": {
+      "id": "TS_SKEW",
+      "name": "ts_skew",
+      "aliases": [
+        "Skewness",
+        "skew",
+        "skewness"
+      ],
+      "name_zh": "滚动偏度",
+      "category": "statistics",
+      "signature": "ts_skew(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的偏度，pandas 无偏估计（bias=False）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值；方差为 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_skew(returns, 60)",
+      "impl_backend": "pandas groupby.rolling.skew",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "手算三阶矩对照",
+      "notes": [
+        "偏度对极端值敏感，短窗口（<20）数值不稳，建议 ≥60"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_skew.yaml"
+    },
     "ts_std": {
       "id": "TS_STD",
       "name": "ts_std",
       "aliases": [
         "stddev",
-        "ts_std_dev"
+        "ts_std_dev",
+        "Std",
+        "Ts_Std",
+        "std"
       ],
       "name_zh": "滚动标准差",
       "category": "statistics",
@@ -1074,6 +1649,12 @@
     "ts_sum": {
       "id": "OPS_TS_SUM",
       "name": "ts_sum",
+      "aliases": [
+        "Sum",
+        "Summation",
+        "sum",
+        "summation"
+      ],
       "name_zh": "滚动求和",
       "category": "time_series",
       "signature": "ts_sum(x, d) -> Series",
@@ -1104,6 +1685,45 @@
         "按输入可见时间对齐，不前向填充"
       ],
       "_file": "ts_sum.yaml"
+    },
+    "ts_var": {
+      "id": "TS_VAR",
+      "name": "ts_var",
+      "aliases": [
+        "Variance",
+        "var",
+        "variance"
+      ],
+      "name_zh": "滚动方差",
+      "category": "statistics",
+      "signature": "ts_var(x, d, ddof=0) -> Series",
+      "definition": "过去 d 个交易日（含当日）的方差，默认总体口径 ddof=0，与 ts_std 默认一致",
+      "params": {
+        "d": "正整数窗口",
+        "ddof": "自由度修正，默认 0"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_var(returns, 20)",
+      "impl_backend": "pandas groupby.rolling.var",
+      "tests": "tests/test_demand_ops.py",
+      "reference_impl": "numpy.var 逐窗对照",
+      "notes": [
+        "ts_std 的平方即 ts_var（同 ddof）；两者不要分别改口径"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_var.yaml"
     },
     "vector_mean": {
       "id": "OPS_VECTOR_MEAN",
@@ -1168,7 +1788,8 @@
       "notes": [
         "按输入可见时间对齐，不前向填充"
       ],
-      "_file": "vector_std.yaml"
+      "_file": "vector_std.yaml",
+      "aliases": []
     },
     "winsorize": {
       "id": "CROSS_WINSORIZE",
@@ -1202,7 +1823,8 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
-      "_file": "winsorize.yaml"
+      "_file": "winsorize.yaml",
+      "aliases": []
     },
     "zscore": {
       "id": "CROSS_ZSCORE",
@@ -1233,54 +1855,160 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
-      "_file": "zscore.yaml"
+      "_file": "zscore.yaml",
+      "aliases": []
     }
   },
   "aliases": {
     "abs": "MATH_ABS",
+    "Abs": "MATH_ABS",
     "avg": "TS_AVG",
     "correlation": "STATS_CORRELATION",
     "ts_corr": "STATS_CORRELATION",
+    "Corr": "STATS_CORRELATION",
+    "corr": "STATS_CORRELATION",
     "covariance": "OPS_COVARIANCE",
     "ts_covariance": "OPS_COVARIANCE",
+    "Cov": "OPS_COVARIANCE",
+    "cov": "OPS_COVARIANCE",
     "decay_linear": "OPS_DECAY_LINEAR",
+    "Decay": "OPS_DECAY_LINEAR",
+    "WMA": "OPS_DECAY_LINEAR",
+    "DecayLinear": "OPS_DECAY_LINEAR",
+    "decay": "OPS_DECAY_LINEAR",
+    "wma": "OPS_DECAY_LINEAR",
+    "decaylinear": "OPS_DECAY_LINEAR",
     "delay": "TS_DELAY",
     "ts_delay": "TS_DELAY",
+    "Ref": "TS_DELAY",
+    "Lag": "TS_DELAY",
+    "ref": "TS_DELAY",
+    "lag": "TS_DELAY",
     "delta": "OPS_DELTA",
     "ts_delta": "OPS_DELTA",
+    "Delta": "OPS_DELTA",
+    "ema": "TS_EMA",
+    "EMA": "TS_EMA",
+    "greater": "LOGIC_GT",
+    "Greater": "LOGIC_GT",
     "group_rank": "GROUP_RANK",
+    "if_else": "LOGIC_IF",
+    "If": "LOGIC_IF",
+    "IfElse": "LOGIC_IF",
+    "if": "LOGIC_IF",
+    "ifelse": "LOGIC_IF",
     "industry_mean": "GROUP_MEAN",
     "group_mean": "GROUP_MEAN",
     "industry_median": "GROUP_MEDIAN",
     "group_median": "GROUP_MEDIAN",
+    "less": "LOGIC_LT",
+    "Less": "LOGIC_LT",
     "log": "MATH_LOG",
+    "Ln": "MATH_LOG",
+    "ln": "MATH_LOG",
+    "Log": "MATH_LOG",
     "max": "MATH_MAX",
+    "Max": "MATH_MAX",
     "min": "OPS_MIN",
+    "Min": "OPS_MIN",
     "multi_resid": "OPS_MULTI_RESID",
     "neutralize": "GROUP_NEUTRALIZE",
-    "group_neutralize": "GROUP_NEUTRALIZE",
+    "IndNeutralize": "GROUP_NEUTRALIZE",
+    "GroupNeutralize": "GROUP_NEUTRALIZE",
+    "Residualize": "GROUP_NEUTRALIZE",
+    "indneutralize": "GROUP_NEUTRALIZE",
+    "groupneutralize": "GROUP_NEUTRALIZE",
+    "residualize": "GROUP_NEUTRALIZE",
     "ols_resid": "STATS_OLS_RESID",
+    "Resi": "STATS_OLS_RESID",
+    "Resid": "STATS_OLS_RESID",
+    "resi": "STATS_OLS_RESID",
+    "resid": "STATS_OLS_RESID",
+    "ols_rsquare": "STAT_R2",
+    "RSquare": "STAT_R2",
+    "Rsquare": "STAT_R2",
+    "rsquare": "STAT_R2",
     "ols_slope": "STATS_OLS_SLOPE",
     "rolling_ols_beta": "STATS_OLS_SLOPE",
+    "Slope": "STATS_OLS_SLOPE",
+    "slope": "STATS_OLS_SLOPE",
     "peer_median25": "OPS_PEER_MEDIAN25",
+    "pow": "MATH_POW",
+    "Power": "MATH_POW",
+    "power": "MATH_POW",
     "rank": "CROSS_RANK",
+    "Rank": "CROSS_RANK",
+    "CsRank": "CROSS_RANK",
+    "PriceRank": "CROSS_RANK",
+    "csrank": "CROSS_RANK",
+    "pricerank": "CROSS_RANK",
     "resid_std": "STATS_RESID_STD",
     "scale": "OPS_SCALE",
+    "Scale": "OPS_SCALE",
     "sign": "MATH_SIGN",
+    "Sign": "MATH_SIGN",
+    "signed_power": "MATH_SIGNED_POWER",
+    "SignedPower": "MATH_SIGNED_POWER",
+    "signedpower": "MATH_SIGNED_POWER",
+    "sma": "TS_SMA",
+    "SMA": "TS_SMA",
     "sqrt": "MATH_SQRT",
+    "ts_argmax": "TS_ARGMAX",
+    "IdxMax": "TS_ARGMAX",
+    "Ts_ArgMax": "TS_ARGMAX",
+    "TsArgmax": "TS_ARGMAX",
+    "idxmax": "TS_ARGMAX",
+    "tsargmax": "TS_ARGMAX",
+    "ts_argmin": "TS_ARGMIN",
+    "IdxMin": "TS_ARGMIN",
+    "Ts_ArgMin": "TS_ARGMIN",
+    "TsArgmin": "TS_ARGMIN",
+    "idxmin": "TS_ARGMIN",
+    "tsargmin": "TS_ARGMIN",
     "ts_count": "TS_COUNT",
     "count": "TS_COUNT",
+    "Ts_Count": "TS_COUNT",
+    "ts_kurt": "TS_KURT",
+    "Kurtosis": "TS_KURT",
+    "kurt": "TS_KURT",
+    "kurtosis": "TS_KURT",
     "ts_max": "TS_MAX",
+    "Ts_Max": "TS_MAX",
     "ts_mean": "TS_MEAN",
+    "Mean": "TS_MEAN",
+    "mean": "TS_MEAN",
     "ts_median": "TS_MEDIAN",
+    "Median": "TS_MEDIAN",
+    "Ts_Median": "TS_MEDIAN",
+    "median": "TS_MEDIAN",
     "ts_min": "OPS_TS_MIN",
+    "Ts_Min": "OPS_TS_MIN",
     "ts_product": "OPS_TS_PRODUCT",
     "product": "OPS_TS_PRODUCT",
+    "ts_quantile": "TS_QUANTILE",
+    "Quantile": "TS_QUANTILE",
+    "quantile": "TS_QUANTILE",
     "ts_rank": "TS_RANK",
+    "Ts_Rank": "TS_RANK",
+    "ts_skew": "TS_SKEW",
+    "Skewness": "TS_SKEW",
+    "skew": "TS_SKEW",
+    "skewness": "TS_SKEW",
     "ts_std": "TS_STD",
     "stddev": "TS_STD",
     "ts_std_dev": "TS_STD",
+    "Std": "TS_STD",
+    "Ts_Std": "TS_STD",
+    "std": "TS_STD",
     "ts_sum": "OPS_TS_SUM",
+    "Sum": "OPS_TS_SUM",
+    "Summation": "OPS_TS_SUM",
+    "sum": "OPS_TS_SUM",
+    "summation": "OPS_TS_SUM",
+    "ts_var": "TS_VAR",
+    "Variance": "TS_VAR",
+    "var": "TS_VAR",
+    "variance": "TS_VAR",
     "vector_mean": "OPS_VECTOR_MEAN",
     "vec_avg": "OPS_VECTOR_MEAN",
     "vector_std": "OPS_VECTOR_STD",

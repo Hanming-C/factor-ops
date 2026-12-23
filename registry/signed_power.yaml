@@ -1,0 +1,52 @@
+# 带符号幂（signed_power）—— 算子档案；口径的唯一来源
+
+id: MATH_SIGNED_POWER
+
+name: signed_power
+
+aliases: [SignedPower]
+
+name_zh: 带符号幂
+
+category: math
+
+signature: signed_power(x, a) -> Series
+
+definition: sign(x)·|x|^a；负值保持负号，绝对值取 a 次幂
+
+params:
+  a: 数值常量指数
+
+grouping: 不分，逐元素
+
+missing_policy: x 缺失则缺失；结果非有限则缺失
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+  - 数值常量
+
+outputs:
+  - float64 Series
+
+example: signed_power(returns, 0.5)
+
+impl_backend: numpy.sign·numpy.abs**a
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 逐元素手算对照
+
+notes:
+  - 用于把带正负的量做非线性压缩（如收益率开方），不丢符号
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

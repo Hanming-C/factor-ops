@@ -1,5 +1,7 @@
 id: "OPS_SCALE"
 name: "scale"
+
+aliases: [Scale]
 name_zh: "截面绝对值和归一化"
 category: "cross_section"
 signature: "scale(x, a=1.0) -> Series"

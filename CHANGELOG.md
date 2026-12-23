@@ -1,5 +1,13 @@
 # 变更记录
 
+## 2026-12-23　算子扩容到 50 个
+
+按因子库公式的真实调用补充算子：`pow`、`signed_power`、`ema`、`sma`、`ts_quantile`、
+`ts_argmax`、`ts_argmin`、`ols_rsquare`、`ts_var`、`ts_skew`、`ts_kurt`、`greater`、
+`less`、`if_else`，并登记 WorldQuant / 通达信写法的大小写别名（`Ref`、`Mean`、`Rank`、
+`IdxMax`、`CsRank`、`SignedPower` 等），函数名解析改为大小写不敏感。
+新增 `tools/demand_scan.py` 盘点因子库公式里的算子需求，输出 `docs/operator_demand.md`。
+
 ## 独立发行 ashare-ops 1.0.0
 
 算子、字段、面板和表达式运行时移入 `src/ashare_ops/`，原导入路径只转发。36 个规范算子、13 个别名；新增滚动连乘的上游注册补丁与乱序回归测试。原版 AgentMatrix 不依赖此包。

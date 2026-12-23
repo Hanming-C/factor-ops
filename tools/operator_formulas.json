@@ -34,5 +34,19 @@
   "vector_mean": "\\frac{1}{m}\\sum_{j=1}^{m}v_j",
   "vector_std": "\\sqrt{\\frac{1}{m}\\sum_{j=1}^{m}(v_j-\\bar v)^2}",
   "winsorize": "\\min\\big(\\max(x_{i,t},Q_{S_t}(l)),Q_{S_t}(u)\\big)",
-  "zscore": "\\frac{x_{i,t}-\\bar x_{S_t}}{\\sigma_{S_t}}"
+  "zscore": "\\frac{x_{i,t}-\\bar x_{S_t}}{\\sigma_{S_t}}",
+  "pow": "x^{a}",
+  "ema": "S_t=\\alpha x_t+(1-\\alpha)S_{t-1},\\quad \\alpha=\\frac{2}{d+1}",
+  "sma": "S_t=\\frac{m\\,x_t+(d-m)\\,S_{t-1}}{d}",
+  "ts_quantile": "Q_{q}\\left(\\{x_{t-j}\\}_{j=0}^{d-1}\\right)",
+  "ts_argmax": "d-1-\\arg\\max_{0\\leq j<d}x_{t-j}",
+  "ts_argmin": "d-1-\\arg\\min_{0\\leq j<d}x_{t-j}",
+  "ols_rsquare": "R^2=1-\\frac{\\sum_{i\\in W_t}(y_i-\\hat\\alpha_t-\\hat\\beta_t x_i)^2}{\\sum_{i\\in W_t}(y_i-\\bar y_t)^2}",
+  "if_else": "\\begin{cases}a & c>0\\\\ b & c\\leq 0\\end{cases}",
+  "greater": "\\mathbf{1}\\{x>y\\}",
+  "less": "\\mathbf{1}\\{x<y\\}",
+  "ts_var": "\\frac{\\sum_{i\\in W_t}(x_i-\\bar x)^2}{d-\\mathrm{ddof}}",
+  "ts_skew": "\\frac{\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^3}{\\left[\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^2\\right]^{3/2}}",
+  "ts_kurt": "\\frac{\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^4}{\\left[\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^2\\right]^{2}}-3",
+  "signed_power": "\\operatorname{sgn}(x)\\,|x|^{a}"
 }

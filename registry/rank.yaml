@@ -4,6 +4,8 @@ id: CROSS_RANK
 
 name: rank
 
+aliases: [Rank, CsRank, PriceRank]
+
 name_zh: 截面排名
 
 category: cross_section

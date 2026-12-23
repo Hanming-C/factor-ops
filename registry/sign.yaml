@@ -4,6 +4,8 @@ id: MATH_SIGN
 
 name: sign
 
+aliases: [Sign]
+
 name_zh: 符号函数
 
 category: math

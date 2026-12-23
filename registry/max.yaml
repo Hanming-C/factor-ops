@@ -4,6 +4,8 @@ id: MATH_MAX
 
 name: max
 
+aliases: [Max]
+
 name_zh: 逐元素取大
 
 category: math

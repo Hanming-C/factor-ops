@@ -4,6 +4,8 @@ id: TS_MAX
 
 name: ts_max
 
+aliases: [Ts_Max]
+
 name_zh: 滚动最大值
 
 category: time_series

@@ -1,5 +1,7 @@
 id: "OPS_DECAY_LINEAR"
 name: "decay_linear"
+
+aliases: [Decay, WMA, DecayLinear]
 name_zh: "线性衰减加权平均"
 category: "time_series"
 signature: "decay_linear(x, d) -> Series"

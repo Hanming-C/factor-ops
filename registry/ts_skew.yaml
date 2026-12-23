@@ -1,0 +1,51 @@
+# 滚动偏度（ts_skew）—— 算子档案；口径的唯一来源
+
+id: TS_SKEW
+
+name: ts_skew
+
+aliases: [Skewness, skew]
+
+name_zh: 滚动偏度
+
+category: statistics
+
+signature: ts_skew(x, d) -> Series
+
+definition: 过去 d 个交易日（含当日）的偏度，pandas 无偏估计（bias=False）
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值；方差为 0 时缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_skew(returns, 60)
+
+impl_backend: pandas groupby.rolling.skew
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 手算三阶矩对照
+
+notes:
+  - 偏度对极端值敏感，短窗口（<20）数值不稳，建议 ≥60
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

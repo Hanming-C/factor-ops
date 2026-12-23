@@ -58,6 +58,42 @@ def ols_resid(ctx: Context, y, x, d: int) -> pd.Series:
     return align(residuals, ctx.panel)
 
 
+def ts_var(ctx: Context, x, d: int, ddof: int = 0) -> pd.Series:
+    """滚动方差，默认总体方差（ddof=0），与 ts_std 的默认口径一致。"""
+    work, values = _ordered(ctx, x)
+    return align(_roll(work, values, _window(d), "var", ddof=ddof), ctx.panel)
+
+
+def ts_skew(ctx: Context, x, d: int) -> pd.Series:
+    """滚动偏度（无偏估计，pandas bias=False）；窗口内有效值不足或方差为 0 时缺失。"""
+    work, values = _ordered(ctx, x)
+    rolled = values.groupby(work["code"], sort=False).rolling(_window(d), min_periods=_window(d)).skew()
+    rolled.index = rolled.index.droplevel(0)
+    return align(rolled.reindex(work.index), ctx.panel)
+
+
+def ts_kurt(ctx: Context, x, d: int) -> pd.Series:
+    """滚动超额峰度（正态为 0，pandas bias=False）。"""
+    work, values = _ordered(ctx, x)
+    rolled = values.groupby(work["code"], sort=False).rolling(_window(d), min_periods=_window(d)).kurt()
+    rolled.index = rolled.index.droplevel(0)
+    return align(rolled.reindex(work.index), ctx.panel)
+
+
+def ols_rsquare(ctx: Context, y, x, d: int) -> pd.Series:
+    """滚动单因子回归的拟合优度 R²；无截距时不能用 corr² 近似，这里与 ols_slope 同截距。"""
+    work, dependent = _ordered(ctx, y)
+    _, independent = _ordered(ctx, x)
+    window = _window(d)
+    mean_y = _roll(work, dependent, window, "mean")
+    mean_x = _roll(work, independent, window, "mean")
+    covariance = _roll(work, dependent * independent, window, "mean") - mean_y * mean_x
+    variance_x = _roll(work, independent * independent, window, "mean") - mean_x * mean_x
+    variance_y = _roll(work, dependent * dependent, window, "mean") - mean_y * mean_y
+    denominator = (variance_x * variance_y).where((variance_x > 0) & (variance_y > 0))
+    return align((covariance * covariance / denominator).clip(upper=1.0), ctx.panel)
+
+
 def resid_std(ctx: Context, y, x, d: int) -> pd.Series:
     """窗口内残差标准差（windowwise 口径）：sqrt(var_y - beta^2 * var_x)，ddof=0。
 
@@ -99,6 +135,10 @@ REGISTRY = {
     "ols_slope": ols_slope,
     "ols_resid": ols_resid,
     "ts_median": ts_median,
+    "ols_rsquare": ols_rsquare,
+    "ts_var": ts_var,
+    "ts_skew": ts_skew,
+    "ts_kurt": ts_kurt,
 }
 
 

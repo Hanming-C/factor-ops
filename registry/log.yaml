@@ -4,6 +4,8 @@ id: MATH_LOG
 
 name: log
 
+aliases: [Ln, ln, Log]
+
 name_zh: 自然对数
 
 category: math

@@ -1,0 +1,52 @@
+# 滚动方差（ts_var）—— 算子档案；口径的唯一来源
+
+id: TS_VAR
+
+name: ts_var
+
+aliases: [Variance, var]
+
+name_zh: 滚动方差
+
+category: statistics
+
+signature: ts_var(x, d, ddof=0) -> Series
+
+definition: 过去 d 个交易日（含当日）的方差，默认总体口径 ddof=0，与 ts_std 默认一致
+
+params:
+  d: 正整数窗口
+  ddof: 自由度修正，默认 0
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_var(returns, 20)
+
+impl_backend: pandas groupby.rolling.var
+
+tests: tests/test_demand_ops.py
+
+reference_impl: numpy.var 逐窗对照
+
+notes:
+  - ts_std 的平方即 ts_var（同 ddof）；两者不要分别改口径
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

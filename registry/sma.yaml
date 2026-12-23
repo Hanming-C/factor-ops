@@ -1,0 +1,52 @@
+# 指定平滑速度的递归均值（sma）—— 算子档案；口径的唯一来源
+
+id: TS_SMA
+
+name: sma
+
+aliases: [SMA]
+
+name_zh: 指定平滑速度的递归均值
+
+category: time_series
+
+signature: sma(x, d, m=1) -> Series
+
+definition: S_t=(m·x_t+(d−m)·S_{t−1})/d，等价于 alpha=m/d 的递归平滑；m 与 d 同时决定平滑速度
+
+params:
+  d: 参照周期（正整数）
+  m: 每期纳入权重，要求 0 < m ≤ d
+
+grouping: 按 code 分组、按 date 升序
+
+missing_policy: 当日值缺失则当日结果缺失，历史由前值递推
+
+window_rule: 递归，无固定窗口
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: sma(close, 20, 5)
+
+impl_backend: pandas ewm(alpha=m/d, adjust=False)
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 手写递推对照；m=d 时等于原序列
+
+notes:
+  - m=d 退化为原序列自身，不是等权均值，别与 ts_mean 混用
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

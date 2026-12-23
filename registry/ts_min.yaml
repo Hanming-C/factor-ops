@@ -1,5 +1,7 @@
 id: "OPS_TS_MIN"
 name: "ts_min"
+
+aliases: [Ts_Min]
 name_zh: "滚动最小值"
 category: "time_series"
 signature: "ts_min(x, d) -> Series"

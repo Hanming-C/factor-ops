@@ -1,0 +1,52 @@
+# 窗口最大值位置（ts_argmax）—— 算子档案；口径的唯一来源
+
+id: TS_ARGMAX
+
+name: ts_argmax
+
+aliases: [IdxMax, Ts_ArgMax, TsArgmax]
+
+name_zh: 窗口最大值位置
+
+category: time_series
+
+signature: ts_argmax(x, d) -> Series
+
+definition: 窗口内最大值距当日多少行：0 表示当日最大，d−1 表示窗口最早一行最大；并列取最早
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series，0–d−1
+
+example: ts_argmax(close, 20)
+
+impl_backend: pandas groupby.rolling.apply(numpy.argmax)
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 逐窗手算位置对照
+
+notes:
+  - 位置口径必须在定义处固定，否则同式两名会给出相反方向
+  - rolling.apply 比向量化算子慢，长面板使用时注意
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

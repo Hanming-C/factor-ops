@@ -48,4 +48,4 @@ owner: Hanming-C
 version: 1.0.0
 
 status: tested
-aliases: [group_neutralize]
+aliases: [IndNeutralize, GroupNeutralize, Residualize]

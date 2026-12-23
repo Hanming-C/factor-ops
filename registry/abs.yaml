@@ -4,6 +4,8 @@ id: MATH_ABS
 
 name: abs
 
+aliases: [Abs]
+
 name_zh: 绝对值
 
 category: math

@@ -4,6 +4,8 @@ id: STATS_OLS_RESID
 
 name: ols_resid
 
+aliases: [Resi, Resid]
+
 name_zh: 滚动 OLS 残差
 
 category: regression

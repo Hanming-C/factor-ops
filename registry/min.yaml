@@ -1,5 +1,7 @@
 id: "OPS_MIN"
 name: "min"
+
+aliases: [Min]
 name_zh: "逐元素最小值"
 category: "math"
 signature: "min(x, y) -> Series"

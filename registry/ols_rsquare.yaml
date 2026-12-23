@@ -1,0 +1,52 @@
+# 滚动回归拟合优度（ols_rsquare）—— 算子档案；口径的唯一来源
+
+id: STAT_R2
+
+name: ols_rsquare
+
+aliases: [RSquare, Rsquare]
+
+name_zh: 滚动回归拟合优度
+
+category: regression
+
+signature: ols_rsquare(y, x, d) -> Series
+
+definition: 每个滚动窗口带截距回归的 R²=1−SSE/SST；窗口内 y 无波动时缺失
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值；方差为 0 时缺失
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 被解释变量
+  - 解释变量
+
+outputs:
+  - float64 Series，0–1
+
+example: ols_rsquare(returns, index_returns, 60)
+
+impl_backend: 矩法定式 cov²/(var_x·var_y)
+
+tests: tests/test_demand_ops.py
+
+reference_impl: numpy lstsq 逐窗对照
+
+notes:
+  - 带截距时 R² 等于相关系数平方；无截距回归不能用这个式子
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

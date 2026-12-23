@@ -55,12 +55,18 @@ def test_all_operators():
                      'peer_cash_profit_25':rng.normal(size=(36,25)).tolist()})
     for name in ops.names():
         args='close'
-        if name in ('ols_slope','ols_resid','resid_std','correlation','covariance'): args='close,open,5'
+        if name in ('ols_slope','ols_resid','resid_std','correlation','covariance','ols_rsquare'): args='close,open,5'
+        elif name=='sma': args='close,5,2'
+        elif name=='ts_quantile': args='close,5,0.2'
+        elif name=='pow': args='close,2'
+        elif name in ('greater','less'): args='open,close'
+        elif name=='if_else': args='close,open,close'
         elif name=='multi_resid': args='close,factor_returns,5'
         elif name in ('min','max'): args='open,close'
+        elif name=='signed_power': args='close,0.5'
         elif name.startswith('vector_'): args='eps_est'
         elif name=='peer_median25': args='peer_cash_profit_25'
-        elif name.startswith('ts_') or name in ('delay','delta','avg','decay_linear'): args='close,5'
+        elif name.startswith('ts_') or name in ('delay','delta','avg','decay_linear','ema'): args='close,5'
         elif name in ('group_rank','industry_mean','industry_median','neutralize'): args='close,industry'
         expr=f'{name}({args})'
         out=ops.compute(df,expr)

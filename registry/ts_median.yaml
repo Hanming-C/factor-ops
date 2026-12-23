@@ -4,6 +4,8 @@ id: TS_MEDIAN
 
 name: ts_median
 
+aliases: [Median, Ts_Median]
+
 name_zh: 滚动中位数
 
 category: statistics

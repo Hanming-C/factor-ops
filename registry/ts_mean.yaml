@@ -4,6 +4,8 @@ id: TS_MEAN
 
 name: ts_mean
 
+aliases: [Mean]
+
 name_zh: 滚动均值
 
 category: time_series

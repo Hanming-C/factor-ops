@@ -1,0 +1,51 @@
+# 逐元素大于（greater）—— 算子档案；口径的唯一来源
+
+id: LOGIC_GT
+
+name: greater
+
+aliases: [Greater]
+
+name_zh: 逐元素大于
+
+category: logic
+
+signature: greater(x, y) -> Series
+
+definition: x>y 返回 1，否则 0；任一侧缺失返回缺失
+
+params:
+  {}
+
+grouping: 不分，逐元素
+
+missing_policy: 任一侧缺失则缺失
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series，0/1
+
+example: greater(close, open)
+
+impl_backend: numpy.greater
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 逐元素手算对照
+
+notes:
+  - 给 1/0 而不给布尔，便于直接参与四则运算与加权
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

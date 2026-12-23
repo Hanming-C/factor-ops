@@ -1,5 +1,7 @@
 id: "OPS_TS_SUM"
 name: "ts_sum"
+
+aliases: [Sum, Summation]
 name_zh: "滚动求和"
 category: "time_series"
 signature: "ts_sum(x, d) -> Series"

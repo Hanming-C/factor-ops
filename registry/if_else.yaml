@@ -1,0 +1,53 @@
+# 条件选择（if_else）—— 算子档案；口径的唯一来源
+
+id: LOGIC_IF
+
+name: if_else
+
+aliases: [If, IfElse]
+
+name_zh: 条件选择
+
+category: logic
+
+signature: if_else(condition, when_true, when_false) -> Series
+
+definition: condition>0 取 when_true，否则取 when_false；condition 缺失则结果缺失
+
+params:
+  {}
+
+grouping: 不分，逐元素
+
+missing_policy: condition 缺失则缺失；被选中的分支缺失也缺失
+
+window_rule: 不涉及
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 条件序列或表达式
+  - 取值 A
+  - 取值 B
+
+outputs:
+  - float64 Series
+
+example: if_else(close > open, close, open)
+
+impl_backend: numpy.where 语义（pandas Series.where）
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 手写条件对照
+
+notes:
+  - 缺失不当作 0：不把无法判断的行归到某一分支
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested
