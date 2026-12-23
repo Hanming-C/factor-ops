@@ -4,7 +4,7 @@ id: STAT_R2
 
 name: ols_rsquare
 
-aliases: [RSquare, Rsquare]
+aliases: [RSquare_xy]
 
 name_zh: 滚动回归拟合优度
 

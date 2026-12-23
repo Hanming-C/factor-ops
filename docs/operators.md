@@ -22,9 +22,9 @@
 | min | 逐元素最小值 | math | `min(x, y) -> Series` | Min | `min(close, open)` |
 | multi_resid | 多因子回归当日残差 | time_series | `multi_resid(y, x, d) -> Series` | — | `multi_resid(returns, factor_returns, 60)` |
 | neutralize | 分组中性化 | group | `neutralize(x, group="industry") -> Series` | IndNeutralize, GroupNeutralize, Residualize, indneutralize, groupneutralize, residualize | `neutralize(close, industry)` |
-| ols_resid | 滚动 OLS 残差 | regression | `ols_resid(y, x, d) -> Series` | Resi, Resid, resi, resid | `stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)` |
-| ols_rsquare | 滚动回归拟合优度 | regression | `ols_rsquare(y, x, d) -> Series` | RSquare, Rsquare, rsquare | `ols_rsquare(returns, index_returns, 60)` |
-| ols_slope | 滚动 OLS 斜率 | regression | `ols_slope(y, x, d) -> Series` | rolling_ols_beta, Slope, slope | `ols_slope(returns, index_returns, 252)` |
+| ols_resid | 滚动 OLS 残差 | regression | `ols_resid(y, x, d) -> Series` | Resid, resid | `stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)` |
+| ols_rsquare | 滚动回归拟合优度 | regression | `ols_rsquare(y, x, d) -> Series` | RSquare_xy | `ols_rsquare(returns, index_returns, 60)` |
+| ols_slope | 滚动 OLS 斜率 | regression | `ols_slope(y, x, d) -> Series` | rolling_ols_beta | `ols_slope(returns, index_returns, 252)` |
 | peer_median25 | 同行中位数 | statistics | `peer_median25(x) -> Series` | — | `peer_median25(peer_cash_profit_25)` |
 | pow | 逐元素幂 | math | `pow(x, a) -> Series` | Power, power | `pow(close, 2)` |
 | rank | 截面排名 | cross_section | `rank(x) -> Series` | Rank, CsRank, PriceRank, csrank, pricerank | `rank(delay(close, 21) / delay(close, 252) - 1)` |
@@ -46,7 +46,10 @@
 | ts_product | 滚动连乘 | time_series | `ts_product(x, d) -> Series` | product | `ts_product(close, 5)` |
 | ts_quantile | 滚动分位数 | statistics | `ts_quantile(x, d, q=0.5) -> Series` | Quantile, quantile | `ts_quantile(close, 20, 0.2)` |
 | ts_rank | 时序分位 | time_series | `ts_rank(x, d) -> Series` | Ts_Rank | `ts_rank(volume, 60)` |
+| ts_resi | 时间回归残差 | regression | `ts_resi(x, d) -> Series` | Resi, resi | `ts_resi(close, 20)` |
+| ts_rsquare | 时间回归拟合优度 | regression | `ts_rsquare(x, d) -> Series` | Rsquare, rsquare | `ts_rsquare(close, 20)` |
 | ts_skew | 滚动偏度 | statistics | `ts_skew(x, d) -> Series` | Skewness, skew, skewness | `ts_skew(returns, 60)` |
+| ts_slope | 时间回归斜率 | regression | `ts_slope(x, d) -> Series` | Slope, slope | `ts_slope(close, 20)` |
 | ts_std | 滚动标准差 | statistics | `ts_std(x, d, ddof=0) -> Series` | stddev, ts_std_dev, Std, Ts_Std, std | `ts_std(returns, 20) * sqrt(252)` |
 | ts_sum | 滚动求和 | time_series | `ts_sum(x, d) -> Series` | Sum, Summation, sum, summation | `ts_sum(volume, 5)` |
 | ts_var | 滚动方差 | statistics | `ts_var(x, d, ddof=0) -> Series` | Variance, var, variance | `ts_var(returns, 20)` |

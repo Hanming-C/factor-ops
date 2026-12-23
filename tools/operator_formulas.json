@@ -50,5 +50,8 @@
   "ts_kurt": "\\frac{\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^4}{\\left[\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^2\\right]^{2}}-3",
   "signed_power": "\\operatorname{sgn}(x)\\,|x|^{a}",
   "ts_mad": "\\frac{1}{d}\\sum_{i\\in W_t}\\left|x_i-\\bar x_{W_t}\\right|",
-  "cum_sum": "\\sum_{s\\leq t}x_s"
+  "cum_sum": "\\sum_{s\\leq t}x_s",
+  "ts_slope": "\\hat\\beta,\\quad y_t=\\alpha+\\beta\\,t+\\varepsilon_t,\\ t=1\\ldots d",
+  "ts_resi": "y_d-\\left(\\hat\\alpha+\\hat\\beta d\\right)",
+  "ts_rsquare": "1-\\frac{\\sum_{t=1}^{d}\\left(y_t-\\hat\\alpha-\\hat\\beta t\\right)^2}{\\sum_{t=1}^{d}\\left(y_t-\\bar y\\right)^2}"
 }

@@ -746,9 +746,7 @@
       "id": "STATS_OLS_RESID",
       "name": "ols_resid",
       "aliases": [
-        "Resi",
         "Resid",
-        "resi",
         "resid"
       ],
       "name_zh": "滚动 OLS 残差",
@@ -789,9 +787,7 @@
       "id": "STAT_R2",
       "name": "ols_rsquare",
       "aliases": [
-        "RSquare",
-        "Rsquare",
-        "rsquare"
+        "RSquare_xy"
       ],
       "name_zh": "滚动回归拟合优度",
       "category": "regression",
@@ -858,9 +854,7 @@
       "version": "1.0.0",
       "status": "tested",
       "aliases": [
-        "rolling_ols_beta",
-        "Slope",
-        "slope"
+        "rolling_ols_beta"
       ],
       "_file": "ols_slope.yaml"
     },
@@ -1640,6 +1634,82 @@
       "status": "tested",
       "_file": "ts_rank.yaml"
     },
+    "ts_resi": {
+      "id": "STAT_TS_RESI",
+      "name": "ts_resi",
+      "aliases": [
+        "Resi",
+        "resi"
+      ],
+      "name_zh": "时间回归残差",
+      "category": "regression",
+      "signature": "ts_resi(x, d) -> Series",
+      "definition": "窗口内 x 对时间序号回归后，窗口最新一点的残差（观测值减拟合值）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_resi(close, 20)",
+      "impl_backend": "pandas groupby.rolling.apply(闭式最小二乘)",
+      "tests": "tests/test_time_regression.py",
+      "reference_impl": "numpy.polyfit 逐窗对照最新点残差",
+      "notes": [
+        "点态口径：每天取「以当天为末端」的窗口，输出当天的残差",
+        "与 ols_resid(y,x,d) 不同：那个是对另一列 x 回归"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_resi.yaml"
+    },
+    "ts_rsquare": {
+      "id": "STAT_TS_R2",
+      "name": "ts_rsquare",
+      "aliases": [
+        "Rsquare",
+        "rsquare"
+      ],
+      "name_zh": "时间回归拟合优度",
+      "category": "regression",
+      "signature": "ts_rsquare(x, d) -> Series",
+      "definition": "窗口内 x 对时间序号回归的 R²；窗口内 x 无波动时缺失",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值；方差为 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_rsquare(close, 20)",
+      "impl_backend": "pandas groupby.rolling.apply(闭式最小二乘)",
+      "tests": "tests/test_time_regression.py",
+      "reference_impl": "numpy.polyfit 逐窗对照",
+      "notes": [
+        "趋势的「直线程度」，与 ts_slope 配对读：斜率大但 R² 低说明不是直线趋势",
+        "与 ols_rsquare(y,x,d) 不同：那个是双变量回归的 R²"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_rsquare.yaml"
+    },
     "ts_skew": {
       "id": "TS_SKEW",
       "name": "ts_skew",
@@ -1677,6 +1747,45 @@
       "version": "1.0.0",
       "status": "tested",
       "_file": "ts_skew.yaml"
+    },
+    "ts_slope": {
+      "id": "STAT_TS_SLOPE",
+      "name": "ts_slope",
+      "aliases": [
+        "Slope",
+        "slope"
+      ],
+      "name_zh": "时间回归斜率",
+      "category": "regression",
+      "signature": "ts_slope(x, d) -> Series",
+      "definition": "窗口内 x 对时间序号（最旧为 1、最新为 d）做含截距的一元回归，取斜率",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_slope(close, 20)",
+      "impl_backend": "pandas groupby.rolling.apply(闭式最小二乘)",
+      "tests": "tests/test_time_regression.py",
+      "reference_impl": "numpy.polyfit 逐窗对照",
+      "notes": [
+        "自变量是窗口序号，不是日历日；换平台数据前先核对它的序号方向",
+        "与 ols_slope(y,x,d) 不同：那个是「y 对另一列 x」的双变量回归",
+        "rolling.apply 逐窗调用，比向量化算子慢"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_slope.yaml"
     },
     "ts_std": {
       "id": "TS_STD",
@@ -1997,18 +2106,12 @@
     "groupneutralize": "GROUP_NEUTRALIZE",
     "residualize": "GROUP_NEUTRALIZE",
     "ols_resid": "STATS_OLS_RESID",
-    "Resi": "STATS_OLS_RESID",
     "Resid": "STATS_OLS_RESID",
-    "resi": "STATS_OLS_RESID",
     "resid": "STATS_OLS_RESID",
     "ols_rsquare": "STAT_R2",
-    "RSquare": "STAT_R2",
-    "Rsquare": "STAT_R2",
-    "rsquare": "STAT_R2",
+    "RSquare_xy": "STAT_R2",
     "ols_slope": "STATS_OLS_SLOPE",
     "rolling_ols_beta": "STATS_OLS_SLOPE",
-    "Slope": "STATS_OLS_SLOPE",
-    "slope": "STATS_OLS_SLOPE",
     "peer_median25": "OPS_PEER_MEDIAN25",
     "pow": "MATH_POW",
     "Power": "MATH_POW",
@@ -2070,10 +2173,19 @@
     "quantile": "TS_QUANTILE",
     "ts_rank": "TS_RANK",
     "Ts_Rank": "TS_RANK",
+    "ts_resi": "STAT_TS_RESI",
+    "Resi": "STAT_TS_RESI",
+    "resi": "STAT_TS_RESI",
+    "ts_rsquare": "STAT_TS_R2",
+    "Rsquare": "STAT_TS_R2",
+    "rsquare": "STAT_TS_R2",
     "ts_skew": "TS_SKEW",
     "Skewness": "TS_SKEW",
     "skew": "TS_SKEW",
     "skewness": "TS_SKEW",
+    "ts_slope": "STAT_TS_SLOPE",
+    "Slope": "STAT_TS_SLOPE",
+    "slope": "STAT_TS_SLOPE",
     "ts_std": "TS_STD",
     "stddev": "TS_STD",
     "ts_std_dev": "TS_STD",

@@ -254,6 +254,32 @@ def _signed_pow(values, a):
                          index=getattr(values, "index", None))
 
 
+def _time_regression(frame, values, window, kind):
+    """窗口内 y 对时间序号 x=1..d 的回归（斜率 / 最新点残差 / R²），与引擎同口径。"""
+    def one(block):
+        if not np.isfinite(block).all():
+            return np.nan
+        count = len(block)
+        t = np.arange(1.0, count + 1.0)
+        sx, sx2 = float(t.sum()), float((t * t).sum())
+        sy, sy2 = float(block.sum()), float((block * block).sum())
+        sxy = float((t * block).sum())
+        denominator = count * sx2 - sx * sx
+        if denominator == 0:
+            return np.nan
+        slope = (count * sxy - sx * sy) / denominator
+        if kind == "slope":
+            return float(slope)
+        if kind == "resi":
+            intercept = sy / count - slope * sx / count
+            return float(block[-1] - (slope * count + intercept))
+        spread = denominator * (count * sy2 - sy * sy)
+        if spread <= 0:
+            return np.nan
+        return float((count * sxy - sx * sy) ** 2 / spread)
+    return _roll(frame, values, int(window), "apply", func=one, raw=True)
+
+
 def _rsquare(frame, y, x, window):
     mean_y = _roll(frame, y, window, "mean")
     mean_x = _roll(frame, x, window, "mean")
@@ -435,6 +461,9 @@ class _Generator:
             return self._emit(f"_cumsum(df, {args[0]})")
         if name == "ols_rsquare":
             return self._emit(f"_rsquare(df, {args[0]}, {args[1]}, {args[2]})")
+        if name in ("ts_slope", "ts_resi", "ts_rsquare"):
+            kind = {"ts_slope": "slope", "ts_resi": "resi", "ts_rsquare": "rsquare"}[name]
+            return self._emit(f'_time_regression(df, {args[0]}, {args[1]}, "{kind}")')
         if name == "pow":
             return self._emit(f"_pow({args[0]}, {args[1]})")
         if name == "signed_power":

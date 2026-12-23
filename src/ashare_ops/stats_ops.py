@@ -100,6 +100,58 @@ def ts_kurt(ctx: Context, x, d: int) -> pd.Series:
     return align(rolled.reindex(work.index), ctx.panel)
 
 
+def _time_regression(block, kind):
+    """窗口内 y 对时间序号 x=1..d 的回归结果（斜率 / 最新点残差 / R²）。
+
+    与 Qlib 的 Slope / Resi / Rsquare 口径一致：自变量是最新点取 d、最旧点取 1 的窗口序号；
+    残差取窗口最后一个观测的残差；窗口内 y 无波动时 R² 给缺失。
+    """
+    if not np.isfinite(block).all():
+        return np.nan
+    count = len(block)
+    x = np.arange(1.0, count + 1.0)
+    sx, sx2 = float(x.sum()), float((x * x).sum())
+    sy, sy2 = float(block.sum()), float((block * block).sum())
+    sxy = float((x * block).sum())
+    denominator = count * sx2 - sx * sx
+    if denominator == 0:
+        return np.nan
+    slope = (count * sxy - sx * sy) / denominator
+    if kind == "slope":
+        return float(slope)
+    if kind == "resi":
+        intercept = sy / count - slope * sx / count
+        return float(block[-1] - (slope * count + intercept))
+    spread = denominator * (count * sy2 - sy * sy)
+    if spread <= 0:
+        return np.nan
+    return float((count * sxy - sx * sy) ** 2 / spread)
+
+
+def _time_regression_op(ctx: Context, x, d: int, kind: str) -> pd.Series:
+    work, values = _ordered(ctx, x)
+    window = _window(d)
+    rolled = values.groupby(work["code"], sort=False).rolling(
+        window, min_periods=window).apply(lambda block: _time_regression(block, kind), raw=True)
+    rolled.index = rolled.index.droplevel(0)
+    return align(rolled.reindex(work.index), ctx.panel)
+
+
+def ts_slope(ctx: Context, x, d: int) -> pd.Series:
+    """x 对时间序号的滚动回归斜率（单变量，含截距）。"""
+    return _time_regression_op(ctx, x, d, "slope")
+
+
+def ts_resi(ctx: Context, x, d: int) -> pd.Series:
+    """x 对时间序号滚动回归后，窗口最新一点的残差。"""
+    return _time_regression_op(ctx, x, d, "resi")
+
+
+def ts_rsquare(ctx: Context, x, d: int) -> pd.Series:
+    """x 对时间序号滚动回归的 R²；窗口内 x 无波动时缺失。"""
+    return _time_regression_op(ctx, x, d, "rsquare")
+
+
 def ols_rsquare(ctx: Context, y, x, d: int) -> pd.Series:
     """滚动单因子回归的拟合优度 R²；无截距时不能用 corr² 近似，这里与 ols_slope 同截距。"""
     work, dependent = _ordered(ctx, y)
@@ -160,6 +212,9 @@ REGISTRY = {
     "ts_mad": ts_mad,
     "ts_skew": ts_skew,
     "ts_kurt": ts_kurt,
+    "ts_slope": ts_slope,
+    "ts_resi": ts_resi,
+    "ts_rsquare": ts_rsquare,
 }
 
 

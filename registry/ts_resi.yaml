@@ -1,0 +1,52 @@
+# 时间回归残差（ts_resi）—— 算子档案；口径的唯一来源
+
+id: STAT_TS_RESI
+
+name: ts_resi
+
+aliases: [Resi, resi]
+
+name_zh: 时间回归残差
+
+category: regression
+
+signature: ts_resi(x, d) -> Series
+
+definition: 窗口内 x 对时间序号回归后，窗口最新一点的残差（观测值减拟合值）
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: ts_resi(close, 20)
+
+impl_backend: pandas groupby.rolling.apply(闭式最小二乘)
+
+tests: tests/test_time_regression.py
+
+reference_impl: numpy.polyfit 逐窗对照最新点残差
+
+notes:
+  - 点态口径：每天取「以当天为末端」的窗口，输出当天的残差
+  - 与 ols_resid(y,x,d) 不同：那个是对另一列 x 回归
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested
