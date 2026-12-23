@@ -10,7 +10,7 @@ name_zh: 逐元素幂
 
 category: math
 
-signature: pow(x, a) -> Series
+signature: pow(x, a) -> Series（a 可为常数或序列）
 
 definition: 逐元素取 x 的 a 次幂；负底数配非整数指数在实数域无定义，返回缺失
 

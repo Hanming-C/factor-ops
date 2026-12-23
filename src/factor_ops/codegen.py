@@ -242,15 +242,24 @@ def _cumsum(frame, values):
 
 
 def _pow(values, a):
+    """指数的单位：常数直接取，序列按左操作数的索引对齐。"""
+    base = np.asarray(values, dtype="float64")
+    if isinstance(a, pd.Series):
+        exponent = a.reindex(getattr(values, "index", a.index)).to_numpy(dtype="float64")
+    else:
+        exponent = float(a)
     with np.errstate(invalid="ignore", divide="ignore"):
-        return pd.Series(np.power(np.asarray(values, dtype="float64"), float(a)),
-                         index=getattr(values, "index", None))
+        return pd.Series(np.power(base, exponent), index=getattr(values, "index", None))
 
 
 def _signed_pow(values, a):
     array = np.asarray(values, dtype="float64")
+    if isinstance(a, pd.Series):
+        exponent = a.reindex(getattr(values, "index", a.index)).to_numpy(dtype="float64")
+    else:
+        exponent = float(a)
     with np.errstate(invalid="ignore", divide="ignore"):
-        return pd.Series(np.sign(array) * np.power(np.abs(array), float(a)),
+        return pd.Series(np.sign(array) * np.power(np.abs(array), exponent),
                          index=getattr(values, "index", None))
 
 

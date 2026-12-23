@@ -43,22 +43,32 @@ def maximum(ctx: Context, x, y) -> pd.Series:
 
 
 def power(ctx: Context, x, a) -> pd.Series:
-    """逐元素幂：负底数配非整数指数在实数域无定义，返回缺失而不是复数。"""
+    """逐元素幂：指数可以是常数，也可以是一条序列（如 WorldQuant 的 rank(x)^Ts_Rank(y)）。
+
+    负底数配非整数指数在实数域无定义，返回缺失而不是复数。
+    """
     values = _as_series(ctx, x)
-    if isinstance(a, bool) or not isinstance(a, (int, float)):
-        raise ContractError("E_BAD_PARAM: 幂指数必须是数值常量，收到 " + repr(a))
+    base = values.to_numpy(dtype="float64")
+    if isinstance(a, (int, float)) and not isinstance(a, bool):
+        exponent = float(a)
+    else:
+        exponent = _as_series(ctx, a).reindex(values.index).to_numpy(dtype="float64")
     with np.errstate(invalid="ignore", divide="ignore"):
-        result = np.power(values.to_numpy(dtype="float64"), float(a))
+        result = np.power(base, exponent)
     return pd.Series(result, index=values.index)
 
 
 def signed_power(ctx: Context, x, a) -> pd.Series:
-    """保号幂：sign(x)·|x|^a，负值不会被抹成缺失，也不会变成复数。"""
+    """保号幂：sign(x)·|x|^a，负值不会被抹成缺失，也不会变成复数；指数可为常数或序列。"""
     values = _as_series(ctx, x)
-    if isinstance(a, bool) or not isinstance(a, (int, float)):
-        raise ContractError("E_BAD_PARAM: 幂指数必须是数值常量，收到 " + repr(a))
-    magnitude = np.power(np.abs(values.to_numpy(dtype="float64")), float(a))
-    return pd.Series(np.sign(values.to_numpy(dtype="float64")) * magnitude, index=values.index)
+    base = values.to_numpy(dtype="float64")
+    if isinstance(a, (int, float)) and not isinstance(a, bool):
+        exponent = float(a)
+    else:
+        exponent = _as_series(ctx, a).reindex(values.index).to_numpy(dtype="float64")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        magnitude = np.power(np.abs(base), exponent)
+    return pd.Series(np.sign(base) * magnitude, index=values.index)
 
 
 def sign(ctx: Context, x) -> pd.Series:

@@ -19,6 +19,8 @@ WorldQuant、GTJA、Qlib 各有一套）。编译器过去只认前者，于是�
 """
 from __future__ import annotations
 
+import ast
+import keyword
 import re
 
 from ashare_ops import indicators
@@ -49,8 +51,29 @@ _FIELD_SYNONYMS = {
     "assets": "ta", "total_assets": "ta", "total_liability": "total_liab", "liabilities": "total_liab",
     "total_equity": "equity", "book_value": "equity", "market_cap": "cap", "mktcap": "cap",
     "cash_flow_ttm": "cfo_ttm", "cfo": "cfo_ttm", "turnover": "turn",
+    "net_profit_yoy": "np_yoy", "profit_yoy": "np_yoy", "np_yoy_ttm": "np_yoy",
 }
 _SYNONYM_TOKEN = re.compile(r"(?<![A-Za-z0-9_.])([a-z][a-z0-9_]{2,24})(?!\s*\()")
+
+#: 平台把「派生量」直接写成一个字段名；这里按同族条目已用的窗口换算成表达式。
+#: 1 月 = 21 交易日、3 月 = 63、6 月 = 126（字典里「1月波动率」等条目本身就是这么写的）。
+_FIELD_EXPRESSIONS = {
+    "ret_1m": "close / delay(close, 21) - 1",
+    "ret_3m": "close / delay(close, 63) - 1",
+    "ret_6m": "close / delay(close, 126) - 1",
+    "volatility_1m": "ts_std(returns, 21) * sqrt(252)",
+    "volatility_3m": "ts_std(returns, 63) * sqrt(252)",
+    "volatility_6m": "ts_std(returns, 126) * sqrt(252)",
+    "avg_amount_1m": "ts_mean(amount, 21)",
+    "avg_turnover_21d": "ts_mean(turn, 21)",
+    "avg_turnover_60d": "ts_mean(turn, 60)",
+    "avg_turnover_252d": "ts_mean(turn, 252)",
+    "up_move": "max(delta(close, 1), 0)",
+    "down_move": "max(0 - delta(close, 1), 0)",
+}
+#: 名字里带窗口与倍数的平台字段（布林带一类）：``bollinger_upper_20_2`` → ``BOLL_UP(close, 20, 2)``
+_PARAMETERIZED = re.compile(r"(?<![A-Za-z0-9_.])(bollinger_(?:upper|lower))_(\d+)_([\d.]+)(?![A-Za-z0-9_])")
+_PARAMETERIZED_TARGET = {"bollinger_upper": "BOLL_UP", "bollinger_lower": "BOLL_DN"}
 
 #: 平台写法 ``ADV20`` = 过去 20 日的日均成交额（WorldQuant 定义，落在 amount 上）
 _ADV = re.compile(r"(?<![A-Za-z0-9_])(?:ADV|adv)(\d+)\b")
@@ -62,8 +85,10 @@ _CALL = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 #: 否则 ``Rank`` 这类别名会把 ``rank`` 反写成大写，下游按规范名匹配的规则就全部失效。
 _CANONICAL = {name.lower(): name for name in set(FUNCTIONS) - set(ALIASES)}
 for _alias in ALIASES:
-    # 别名一律归到它自己的小写写法（Slope → slope）；指向哪个规范算子由引擎的别名表决定
-    _CANONICAL.setdefault(_alias.lower(), _alias.lower())
+    # 别名一律归到它自己的小写写法（Slope → slope）；指向哪个规范算子由引擎的别名表决定。
+    # 小写正好是 Python 关键字时（If → if）保留原拼写，否则会被解析器当成关键字直接报错。
+    _lower = _alias.lower()
+    _CANONICAL.setdefault(_lower, _alias if keyword.iskeyword(_lower) else _lower)
 
 #: 平台写法 → 本库写法。只收**语义已核对**且本库已实现的同义名；
 #: 语义不确定或本库没有的（cov / sma / wma / decay_linear …）留原样，进缺口清单。
@@ -109,6 +134,133 @@ def rename_calls(text: str) -> tuple[str, list[str]]:
 _FIELD_PREFIX = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)")
 
 
+#: 时间窗位置上的非整数一律取整：WorldQuant 公开公式的窗口是扰动量
+#: （同一条公式里 delta 写 2.72412、delta 又写 1.4635），不取整就永远读不了。
+#: 想保留原值不取整，把这里改成 False，窗口会照旧报「窗口非法」。
+ROUND_FUZZY_WINDOWS = True
+
+
+def _round_windows(tree: ast.AST) -> tuple[ast.AST, list[tuple[float, int]]]:
+    """把「窗口参数位置上的非整数」取整；返回（改写后的树，[(原值, 取整后)…]）。"""
+    from .expr import window_argument
+
+    changes: list[tuple[float, int]] = []
+
+    class Rounded(ast.NodeTransformer):
+        def visit_Call(self, node: ast.Call) -> ast.AST:
+            self.generic_visit(node)
+            name = getattr(node.func, "id", None)
+            # delay / delta 的第二个参数是滞后步长，同样只能是整数
+            index = 1 if name in ("delay", "delta") else (window_argument(name) if name else -1)
+            if index < 0 or index >= len(node.args):
+                return node
+            argument = node.args[index]
+            if isinstance(argument, ast.Constant) and isinstance(argument.value, float) \
+                    and not argument.value.is_integer():
+                rounded = int(round(argument.value))
+                if rounded < 1:
+                    rounded = 1
+                changes.append((argument.value, rounded))
+                node.args[index] = ast.Constant(value=rounded)
+            return node
+
+    return Rounded().visit(tree), changes
+
+
+def _apply_rank_window(text: str) -> str:
+    """``Rank(x, 1)`` → 截面 ``rank(x)``；``Rank(x, n)`` → ``ts_rank(x, n)``。
+
+    判据（来源原文已逐条核对）：国泰君安《数量化专题93》表 6 里，截面排名写作单参数 ``RANK(x)``，
+    时序排名写作 ``TSRANK(x, n)``；Qlib 的 ``Rank(feature, N)`` 是时序滚动排名。
+    本库两者分开，所以第二个参数是 1 时按截面处理、≥2 时按时序处理。改口径只需改这个函数。
+    """
+    from .expr import canonical
+
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError:
+        return text
+    changed = False
+
+    class Ranked(ast.NodeTransformer):
+        def visit_Call(self, node: ast.Call) -> ast.AST:
+            self.generic_visit(node)
+            name = getattr(node.func, "id", None)
+            if canonical(name or "") != "rank" or len(node.args) != 2:
+                return node
+            window = node.args[1]
+            if not (isinstance(window, ast.Constant) and isinstance(window.value, int)):
+                return node
+            nonlocal changed
+            changed = True
+            if window.value <= 1:
+                node.args = node.args[:1]
+                return node
+            return ast.Call(func=ast.Name(id="ts_rank", ctx=ast.Load()), args=node.args, keywords=[])
+
+    result = Ranked().visit(tree)
+    return ast.unparse(ast.fix_missing_locations(result)) if changed else text
+
+
+#: 中文写法里能一对一映射的部分：字段名与「N 日平均换手率」这类固定说法
+_CJK_FIELDS = {
+    "成交量": "volume", "成交额": "amount", "换手率": "turn", "流通股本": "float_shares",
+    "流通市值": "cap", "收盘价": "close", "最高价": "high", "最低价": "low", "开盘价": "open",
+    "收益率": "returns", "净利润": "np_ttm", "总资产": "ta", "净资产": "equity",
+}
+_CJK_MEAN = re.compile(r"(?:过去\s*)?(\d+)\s*(?:个(?:市场)?交易日|天|日)\s*(?:的)?"
+                       r"(?:平均换手率|换手率的算术平均值|turn\s*的算术平均值)")
+_PROSE_TAIL = re.compile(r"(?:，|,|；|;|。|\s+where\s+|\s+that\s+|\s*\()\s*"
+                         r"(?:反映|其中|表示|说明|composite|where|即|，)")
+
+
+def normalize_chinese(text: str) -> str:
+    """中文写法里可一对一映射的部分：字段名、``N 日平均换手率``、尾部的说明文字。
+
+    只做能一对一对应的替换；整句方法描述（如「按月调整基数暴露」）不猜，由编译器归为「非公式」。
+    """
+    # 先去尾部的说明从句（必须在替换之前：替换出来的 ts_mean(turn, 5) 自带逗号，
+    # 之后再按逗号切就会把表达式本身切掉）
+    text = re.split(r"[，；。]", text)[0]
+    if "(" not in text:
+        text = re.split(r"[,;]", text)[0]
+    # 再吃掉「N 日平均换手率」这种固定说法，最后换字段名（否则换手率先变成 turn，说法就对不上了）
+    text = _CJK_MEAN.sub(lambda match: f"ts_mean(turn, {match.group(1)})", text)
+    for chinese, field in sorted(_CJK_FIELDS.items(), key=lambda kv: -len(kv[0])):
+        text = text.replace(chinese, field)
+    # 去掉「因子名 = 」这种赋值写法
+    text = re.sub(r"^\s*[A-Za-z_\u4e00-\u9fff]{2,24}\s*=\s*", "", text)
+    # 去掉尾部的说明从句与括号注释，只保留表达式本体
+    if "（" not in text and "(" not in text:
+        text = re.split(r"[，；。]", text)[0]
+    match = re.search(r"\s+where\s+|\s*\((?:composite|含|其中)", text)
+    if match:
+        text = text[:match.start()]
+    # 百分号写法：`× 100%` 就是乘 100
+    text = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"\1", text)
+    return text.strip()
+
+
+#: 平台把期间写成 1M / 12M：按交易日换算（1 月 = 21 天，1 年 = 252 天）
+_PERIODS = {"1M": "21", "3M": "63", "6M": "126", "12M": "252", "1Y": "252", "2Y": "504"}
+
+
+def normalize_periods(text: str) -> str:
+    return re.sub(r"(?<=[, (])\s*(\d+[MY])\s*(?=[),])",
+                  lambda match: _PERIODS.get(match.group(1).upper(), match.group(1)), text)
+
+
+def looks_like_prose(text: str) -> bool:
+    """整句方法描述（不是公式）的判据：**转写之后**仍含中文、且没有可解析的函数调用结构。
+
+    判据放在转写之后，是因为「换手率 = 成交量 / 流通股本」这类中文公式转写得出可执行表达式；
+    只有转写完还剩整句中文描述的，才是「非公式」。只影响分类与文案，不改任何计算。
+    """
+    if not text or not re.search(r"[\u4e00-\u9fff]", text):
+        return False
+    return not re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*\([^()]*\)", text)
+
+
 def strip_field_prefix(text: str) -> str:
     """``$close`` / ``$high`` 这类平台字段记号去掉 ``$``。"""
     return _FIELD_PREFIX.sub(r"\1", text)
@@ -123,6 +275,14 @@ def normalize_fields(text: str) -> str:
     def replace_field(match: re.Match[str]) -> str:
         return _FIELDS.get(match.group(1), match.group(1))
 
+    text = _PARAMETERIZED.sub(
+        lambda match: f"{_PARAMETERIZED_TARGET[match.group(1)]}(close, {match.group(2)}, {match.group(3)})",
+        text)
+    for name, expression in _FIELD_EXPRESSIONS.items():
+        pattern = r"(?<![A-Za-z0-9_.])" + re.escape(name) + r"(?![A-Za-z0-9_(])"
+        text = re.sub(pattern, "(" + expression + ")", text)
+    # 平台把字段当函数写：Amount() 就是成交额字段
+    text = re.sub(r"(?<![A-Za-z0-9_.])Amount\s*\(\s*\)", "amount", text)
     text = _ADV.sub(lambda match: f"ts_mean(amount, {match.group(1)})", text)
     text = _INDCLASS.sub(r"\1", text)
     text = _FIELD_TOKEN.sub(replace_field, text)
@@ -131,22 +291,61 @@ def normalize_fields(text: str) -> str:
         lambda match: _FIELD_SYNONYMS.get(match.group(1).lower(), match.group(1)), text)
 
 
+def replace_power(text: str) -> str:
+    """``a ^ b`` → ``pow(a, b)``：WorldQuant 用 ``^`` 表示幂次，本库用函数写法。"""
+    for _ in range(200):
+        caret = text.find("^")
+        if caret < 0:
+            return text
+        left_start, left_end = _operand_left(text, caret)
+        right_start, right_end = _operand_right(text, caret)
+        base = text[left_start:left_end + 1].strip()
+        exponent = text[right_start:right_end + 1].strip()
+        if not base or not exponent:
+            raise ValueError("幂次写法不完整")
+        text = (text[:left_start] + f"pow({base},{exponent})" + text[right_end + 1:])
+    raise ValueError("幂次写法嵌套过深")
+
+
+def _match_open(text: str, close: int) -> int:
+    """``close`` 处 ``)`` 对应的 ``(`` 下标。"""
+    depth = 0
+    position = close
+    while position >= 0:
+        if text[position] == ")":
+            depth += 1
+        elif text[position] == "(":
+            depth -= 1
+            if depth == 0:
+                return position
+        position -= 1
+    raise ValueError("括号不配对")
+
+
+def _name_start(text: str, end: int) -> int:
+    """``end`` 往前取标识符起点（``foo.bar`` 这类点号一起收）。"""
+    start = end
+    while start >= 0 and (text[start].isalnum() or text[start] in "._"):
+        start -= 1
+    return start + 1
+
+
 def _operand_left(text: str, index: int) -> tuple[int, int]:
-    """取 ``index`` 左边那个操作数的区间（含括号组或裸标识符）。"""
+    """取 ``index`` 左边那个操作数的区间（括号组 / 函数调用 / 裸标识符）。
+
+    注意 ``((rank(x))^y)``：``^`` 左边是 ``rank(x)``，而不是 ``(rank(x))``——
+    紧贴括号左边还有标识符时，整个 ``name(...)`` 才是一个操作数。
+    """
     position = index - 1
     while position >= 0 and text[position].isspace():
         position -= 1
-    if position >= 0 and text[position] == ")":
-        depth = 0
-        start = position
-        while start >= 0:
-            if text[start] == ")":
-                depth += 1
-            elif text[start] == "(":
-                depth -= 1
-                if depth == 0:
-                    break
-            start -= 1
+    if position < 0:
+        raise ValueError("缺少左操作数")
+    if text[position] == ")":
+        start = _match_open(text, position)
+        name_end = start - 1
+        if name_end >= 0 and (text[name_end].isalnum() or text[name_end] in "._"):
+            start = _name_start(text, name_end)
         return start, position
     while position >= 0 and (text[position].isalnum() or text[position] in "._"):
         position -= 1
@@ -253,13 +452,26 @@ def fold_logical(text: str) -> str:
 def to_canonical(text: str) -> tuple[str, list[str]]:
     """因子库公式列 → 本库规范写法。返回（转写文本，仍需处理的调用名）。"""
     normalized = strip_field_prefix(normalize_symbols(text or ""))
+    normalized = normalize_chinese(normalized)
+    normalized = normalize_periods(normalized)
     normalized = normalize_fields(normalized)
-    for translate in (fold_logical, replace_ternary):
+    # 幂号要在三元/逻辑之前换掉：`a^b` 的右操作数可能是括号组
+    for translate in (replace_power, fold_logical, replace_ternary):
         try:
             normalized = translate(normalized)
         except ValueError:
             # 三元/逻辑写法不完整就原样交给下游报错，别在这里吞掉
             pass
+    normalized = _apply_rank_window(normalized)
     expanded, unresolved = indicators.expand(normalized)
+    if ROUND_FUZZY_WINDOWS:
+        try:
+            tree = ast.parse(expanded, mode="eval")
+        except SyntaxError:
+            pass
+        else:
+            tree, changes = _round_windows(tree)
+            if changes:
+                expanded = ast.unparse(ast.fix_missing_locations(tree))
     renamed, unknown = rename_calls(expanded)
     return renamed, sorted(set(unknown) | set(unresolved))

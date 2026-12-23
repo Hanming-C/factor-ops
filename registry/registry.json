@@ -899,7 +899,7 @@
       ],
       "name_zh": "逐元素幂",
       "category": "math",
-      "signature": "pow(x, a) -> Series",
+      "signature": "pow(x, a) -> Series（a 可为常数或序列）",
       "definition": "逐元素取 x 的 a 次幂；负底数配非整数指数在实数域无定义，返回缺失",
       "params": {
         "a": "数值常量指数"
@@ -1083,7 +1083,7 @@
       ],
       "name_zh": "带符号幂",
       "category": "math",
-      "signature": "signed_power(x, a) -> Series",
+      "signature": "signed_power(x, a) -> Series（a 可为常数或序列）",
       "definition": "sign(x)·|x|^a；负值保持负号，绝对值取 a 次幂",
       "params": {
         "a": "数值常量指数"

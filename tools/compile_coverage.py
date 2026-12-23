@@ -43,11 +43,54 @@ def reason_bucket(result) -> str:
     return re.sub(r"[：:].*", "", reason)[:30] or "其它"
 
 
+#: 状态 → （对外分类名，处置）
+PLAN = {
+    "COMPILED": ("已编译", "可直接生成提交目录"),
+    "COMPILED_DEMO_BLOCKED": ("已编译（demo 面板缺列）", "表达式可用；提交时由对方补列"),
+    "BLOCKED_PROSE": ("非公式：方法描述", "原文是自然语言/建模流程，等研究侧给写法或落成字段"),
+    "BLOCKED_FIELD": ("缺字段", "要么接入数据，要么在字典里改用已有字段（逐条建议见清单）"),
+    "BLOCKED_DATA": ("测试参考值生成失败", "表达式能读；合成测试没出有效点或含无穷，属工程待修"),
+    "BLOCKED_SYNTAX": ("写法待修", "转录截断或用了不支持的结构，需回原文补全"),
+    "BLOCKED_OP": ("缺算子（模型类为主）", "模型类离线落成字段；其余按清单确认"),
+    "BLOCKED_WINDOW": ("窗口/参数待确认", "需拍板取整与映射规则（见窗口清单）"),
+    "BLOCKED_MODEL": ("模型/记法待显式化", "需要研究侧给出显式写法"),
+    "BLOCKED_EMPTY": ("没有公式", "字典里本来就没有公式"),
+}
+
+
+def classify_report(report: dict, rows: list[dict], results: list) -> str:
+    """把全量状态汇成一张「分类 → 条数 → 处置」的表，并逐条列出待办。"""
+    counts = collections.Counter(result.status for result in results)
+    lines = ["# 因子编译卡点分类（自动生成）", "",
+             f"字典：`{report['dictionary']}`，共 {report['records']} 条；"
+             f"拿到机器表达式 {report['expressions_after_compile']} 条"
+             f"（其中 {report['from_formula_expr']} 条来自公式列转写）。", "",
+             "| 分类 | 条数 | 处置 |", "|---|---:|---|"]
+    for status, count in counts.most_common():
+        title, plan = PLAN.get(status, (status, "见清单"))
+        lines.append(f"| {title} | {count} | {plan} |")
+    groups = collections.defaultdict(list)
+    for row, result in zip(rows, results):
+        title = PLAN.get(result.status, (result.status, ""))[0]
+        groups[title].append((row, result))
+    for title, items in groups.items():
+        if title.startswith("已编译"):
+            continue
+        lines += ["", f"## {title}（{len(items)} 条）", "",
+                  "| 因子 | 中文名 | 原文公式（截断） | 卡点 |", "|---|---|---|---|"]
+        for row, result in items:
+            formula = (row.get("formula_expr") or "").replace("|", "/")[:80]
+            reason = (result.reason or "").replace("|", "/")[:60]
+            lines.append(f"| `{row.get('factor_id','')}` | {row.get('name_cn','')} | `{formula}` | {reason} |")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dictionary", type=Path, default=DEFAULT)
     parser.add_argument("--json", type=Path)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     rows = list(csv.DictReader(args.dictionary.open(encoding="utf-8")))
     with ThreadPoolExecutor(args.workers) as pool:
@@ -73,6 +116,9 @@ def main() -> int:
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(text + "\n", encoding="utf-8")
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(classify_report(report, rows, results), encoding="utf-8")
     print(f"记录 {report['records']}｜原有 calc_expr {report['with_calc_expr']}｜"
           f"编译后拿到表达式 {report['expressions_after_compile']}（其中 {from_formula} 条来自 formula_expr 转写）")
     for key, value in report["status"].items():

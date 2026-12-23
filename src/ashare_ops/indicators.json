@@ -767,5 +767,18 @@
     "expr": "ts_sum((vwap - delay(vwap, 1)) * volume, {n})",
     "needs_confirm": true,
     "note": "字典里写作 MoneyFlow($close,$volume,$vwap,20)，但原文没说明是「量×价差」还是「买卖方向拆分的资金流」；两种口径数值不同，确认前不参与自动展开。"
+  },
+  "SharpeRatio": {
+    "name_zh": "滚动夏普比率",
+    "family": "风险调整",
+    "params": {
+      "n": 20
+    },
+    "signature": [
+      "close",
+      "n"
+    ],
+    "expr": "ts_mean(returns, {n}) / ts_std(returns, {n}) * sqrt(252)",
+    "note": "按日收益率的滚动均值/标准差年化（252 个交易日）；价格序列只用来确认标的，收益由 returns 字段给出。"
   }
 }

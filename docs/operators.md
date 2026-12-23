@@ -26,12 +26,12 @@
 | ols_rsquare | 滚动回归拟合优度 | regression | `ols_rsquare(y, x, d) -> Series` | RSquare_xy | `ols_rsquare(returns, index_returns, 60)` |
 | ols_slope | 滚动 OLS 斜率 | regression | `ols_slope(y, x, d) -> Series` | rolling_ols_beta | `ols_slope(returns, index_returns, 252)` |
 | peer_median25 | 同行中位数 | statistics | `peer_median25(x) -> Series` | — | `peer_median25(peer_cash_profit_25)` |
-| pow | 逐元素幂 | math | `pow(x, a) -> Series` | Power, power | `pow(close, 2)` |
+| pow | 逐元素幂 | math | `pow(x, a) -> Series（a 可为常数或序列）` | Power, power | `pow(close, 2)` |
 | rank | 截面排名 | cross_section | `rank(x) -> Series` | Rank, CsRank, PriceRank, csrank, pricerank | `rank(delay(close, 21) / delay(close, 252) - 1)` |
 | resid_std | 窗口内残差标准差 | regression | `resid_std(y, x, d) -> Series` | — | `resid_std(returns, index_returns, 60) * sqrt(252)` |
 | scale | 截面绝对值和归一化 | cross_section | `scale(x, a=1.0) -> Series` | Scale | `scale(close)` |
 | sign | 符号函数 | math | `sign(x) -> Series` | Sign | `sign(np_yoy)` |
-| signed_power | 带符号幂 | math | `signed_power(x, a) -> Series` | SignedPower, signedpower | `signed_power(returns, 0.5)` |
+| signed_power | 带符号幂 | math | `signed_power(x, a) -> Series（a 可为常数或序列）` | SignedPower, signedpower | `signed_power(returns, 0.5)` |
 | sma | 指定平滑速度的递归均值 | time_series | `sma(x, d, m=1) -> Series` | SMA | `sma(close, 20, 5)` |
 | sqrt | 平方根 | math | `sqrt(x) -> Series` | — | `sqrt(252)` |
 | ts_argmax | 窗口最大值位置 | time_series | `ts_argmax(x, d) -> Series` | IdxMax, Ts_ArgMax, TsArgmax, idxmax, tsargmax | `ts_argmax(close, 20)` |

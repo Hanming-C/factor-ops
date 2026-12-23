@@ -73,7 +73,8 @@ STATUS_COMPILED = "COMPILED"
 STATUS_DEMO_BLOCKED = "COMPILED_DEMO_BLOCKED"
 BLOCKED_EMPTY = "BLOCKED_EMPTY"
 BLOCKED_SYNTAX = "BLOCKED_SYNTAX"
-BLOCKED_MODEL = "BLOCKED_MODEL"  # 记法/建模问题，不是缺算子也不是语法错
+BLOCKED_MODEL = "BLOCKED_MODEL"
+BLOCKED_PROSE = "BLOCKED_PROSE"   # 原文是方法描述/自然语言，不是可执行公式  # 记法/建模问题，不是缺算子也不是语法错
 BLOCKED_OP = "BLOCKED_OP"
 BLOCKED_FIELD = "BLOCKED_FIELD"
 BLOCKED_WINDOW = "BLOCKED_WINDOW"
@@ -83,18 +84,22 @@ BLOCKED_DATA = "BLOCKED_DATA"
 # --------------------------------------------------------------------------- 确定性校验面板
 # 同一份源码同时用于「编译期算黄金值」和「生成的测试文件」——保证两边用的是同一块面板。
 PANEL_SOURCE = '''def _panel(periods: int = 540):
-    """确定性合成面板（无随机数）：两只股票、不同价格水平，含换手率与基准收益。
+    """确定性合成面板（无随机数）：四只股票、价格路径互相交叉、量能相位不同。
 
-    只用来核对契约与数值稳定性，不用于任何有效性判断。
+    截面排名类因子（correlation(rank(x), rank(y)) 一类）需要排名随时间变化才有有效点，
+    所以这里不是两条平行正弦，而是不同周期与相位的叠加；只用于契约与数值核对，
+    不用于任何有效性判断。
     """
     dates = pd.bdate_range("2022-01-03", periods=periods)
     frames = []
-    for position, code in enumerate(("000001.XSHE", "600000.XSHG")):
+    for position, code in enumerate(("000001.XSHE", "600000.XSHG", "000002.XSHE", "600004.XSHG")):
         index = np.arange(periods, dtype=float)
         close = (10.0 + 5.0 * position) * (
-            1.0 + 0.0012 * index + 0.03 * np.sin(index / 9.0 + position)
+            1.0 + 0.0012 * index
+            + 0.03 * np.sin(index / 9.0 + position)
+            + 0.02 * np.sin(index / 23.0 + 1.7 * position)
         )
-        open_ = close * (1.0 + 0.004 * np.cos(index / 5.0))
+        open_ = close * (1.0 + 0.004 * np.cos(index / 5.0 + position))
         frames.append(pd.DataFrame({
             "date": dates,
             "code": code,
@@ -102,8 +107,8 @@ PANEL_SOURCE = '''def _panel(periods: int = 540):
             "high": np.maximum(close, open_) * 1.01,
             "low": np.minimum(close, open_) * 0.99,
             "close": close,
-            "volume": 1.0e6 + 2.0e5 * np.cos(index / 11.0),
-            "amount": 1.0e7 + 1.0e6 * np.sin(index / 13.0),
+            "volume": 1.0e6 + 2.0e5 * np.cos(index / 11.0 + 2.1 * position),
+            "amount": 1.0e7 + 1.0e6 * np.sin(index / 13.0 + 0.9 * position),
             "turnover_rate": 0.012 + 0.004 * np.sin(index / 7.0 + position),
             "index_returns": 0.0004 + 0.008 * np.cos(index / 17.0 + position),
         }))
@@ -131,11 +136,12 @@ def _panel(periods=540):
     data = _base_panel(periods)
     for i, field in enumerate({columns!r}, 1):
         if field == 'industry':
-            data[field] = data['code'].map({{'000001.XSHE':'A','600000.XSHG':'B'}})
+            data[field] = data['code'].map({{'000001.XSHE':'A','000002.XSHE':'A','600000.XSHG':'B','600004.XSHG':'B'}})
         elif field in ('peer_cash_profit_25','eps_est'):
             data[field] = [list(range(j%4+1, j%4+26)) for j in range(len(data))]
         elif field=='factor_returns':
-            data[field] = [[np.cos(j/5), np.sin(j/7)] for j in range(periods)]*2
+            codes = data["code"].nunique()
+            data[field] = [[np.cos(j/5), np.sin(j/7)] for j in range(periods)]*codes
         elif field.startswith('dividend_events_y'):
             data[field] = (np.arange(len(data))+i)%3
         elif field not in data:
@@ -609,6 +615,13 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
     from .lowering import lower
     original = clean(str(record.get('calc_expr') or ''))
     fid = str(record.get('factor_id') or '').strip()
+    from .library_input import looks_like_prose, to_canonical
+    # calc_expr 为空时真正要看的是 formula_expr；先转写，再判断是不是整句方法描述
+    effective = original or clean(str(record.get('formula_expr') or ''))
+    if effective and looks_like_prose(to_canonical(effective)[0]):
+        return CompileResult(fid, slug_for(fid), BLOCKED_PROSE,
+                             "原文是方法描述，不是可执行公式：" + effective[:60]
+                             + "（需要研究侧给出写法或落成字段）", original)
     if "~" in original:
         # 统计记法（y ~ 一组特征）没有写明具体因子，无法从公式反推回归输入，必须回原文确认
         return CompileResult(fid, slug_for(fid), BLOCKED_MODEL,

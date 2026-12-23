@@ -48,6 +48,7 @@ def panel(periods: int = 320, codes: int = 4, seed: int = 42) -> pd.DataFrame:
             "low": low,
             "close": close,
             "volume": rng.uniform(1e6, 5e6, periods),
+            "returns": np.concatenate([[0.0], np.diff(close) / close[:-1]]),
             "vwap": (high + low + close) / 3,
         }))
     return pd.concat(frames, ignore_index=True)

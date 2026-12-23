@@ -70,20 +70,19 @@ OP_ADVICE = {
     "industry": "行业分类由字段提供，不需要算子",
 }
 
-TITLES = {"field": "缺字段 / 字段名不认", "syntax": "写法未显式化（原文不是可执行表达式）",
+TITLES = {"prose": "非公式：方法描述（等研究侧给写法）", "field": "缺字段 / 字段名不认",
+          "syntax": "写法待修（转录截断或结构不支持）", "testdata": "测试参考值生成失败（工程待修）",
           "op": "缺算子（多为模型类）", "other": "其它"}
 
 
 def classify(result) -> str:
-    if result.status == "BLOCKED_FIELD":
-        return "field"
-    if result.status == "BLOCKED_OP":
-        return "op"
-    if result.status == "BLOCKED_SYNTAX":
-        return "syntax"
-    if result.status == "BLOCKED_DATA":
-        return "other"
-    return "other"
+    return {
+        "BLOCKED_FIELD": "field",
+        "BLOCKED_OP": "op",
+        "BLOCKED_SYNTAX": "syntax",
+        "BLOCKED_DATA": "testdata",
+        "BLOCKED_PROSE": "prose",
+    }.get(result.status, "other")
 
 
 def advice_for(group: str, reason: str, formula: str) -> str:
@@ -110,10 +109,10 @@ def advice_for(group: str, reason: str, formula: str) -> str:
         if "unmatched" in reason or "invalid syntax" in reason:
             return "括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号）"
         return "写法未显式化"
-    if group == "other":
-        if "未能生成测试参考值" in reason:
-            return "表达式能读，但合成测试算出全缺失/含无穷 → 需检查分母保护与预热长度"
-        return "逐条看"
+    if group == "testdata":
+        return "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）"
+    if group == "prose":
+        return "原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段"
     return "逐条看"
 
 
