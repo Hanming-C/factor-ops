@@ -29,8 +29,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "盈利质量",
-    "应计"
+    "基本面",
+    "盈利质量"
   ],
   "notes": [
     "目标公式：((NP_TTM - CFO_TTM) / ((TA + TA_PERIOD_START) / 2))",

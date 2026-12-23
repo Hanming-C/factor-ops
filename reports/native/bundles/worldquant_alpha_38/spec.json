@@ -1,0 +1,59 @@
+{
+  "factor_name": "worldquant_alpha_38",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "WorldQuant Alpha#38",
+  "factor_id": "HM:WorldQuant Alpha#38",
+  "source_document": "https://arxiv.org/pdf/1601.00991",
+  "formula": "(((-1) * RANK(TS_RANK(CLOSE, 10))) * RANK((CLOSE / OPEN)))",
+  "description": "",
+  "frequency": "day",
+  "sample_scope": "全A 标准股票池（剔除 ST/退市/上市不满窗口期）（未实测）",
+  "required_fields": [
+    "close",
+    "open"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      10
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "量价",
+    "排序与分位"
+  ],
+  "notes": [
+    "目标公式：(((-1) * RANK(TS_RANK(CLOSE, 10))) * RANK((CLOSE / OPEN)))",
+    "规范表达式：((-1 * rank(ts_rank(close, 10))) * rank((close / open)))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:WorldQuant Alpha#38",
+    "calc_expr": "((-1 * rank(ts_rank(close, 10))) * rank((close / open)))",
+    "native_formula": "(((-1) * RANK(TS_RANK(CLOSE, 10))) * RANK((CLOSE / OPEN)))",
+    "generator": "factor-ops 1.3.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      10
+    ],
+    "functions": [
+      "rank",
+      "ts_rank"
+    ],
+    "source_fields": [
+      "close",
+      "open"
+    ]
+  }
+}

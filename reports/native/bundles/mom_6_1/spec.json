@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "6-1月动量",
   "factor_id": "HM:MOM_6_1",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：含分红复权收盘价",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[5]申万宏源-中美股市风格共振.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
   "formula": "((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 126))) - 1)",
   "description": "过去约 6 个月、剔除最近 1 个月的累计涨幅，衡量较短周期的趋势延续。",
   "frequency": "day",
@@ -28,8 +28,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "动量",
-    "中期价格动量"
+    "量价",
+    "动量"
   ],
   "notes": [
     "目标公式：((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 126))) - 1)",

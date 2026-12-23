@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "20日平均换手率",
   "factor_id": "HM:TURNOVER_20",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：成交股数、流通股本",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[5]申万宏源-中美股市风格共振.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
   "formula": "MEAN(TURNOVER_RATE, 20)",
   "description": "近 20 个交易日的日均换手率，衡量交易活跃度与流动性。",
   "frequency": "day",
@@ -26,8 +26,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "流动性",
-    "换手"
+    "风险与风格",
+    "流动性"
   ],
   "notes": [
     "目标公式：MEAN(TURNOVER_RATE, 20)",

@@ -1,0 +1,72 @@
+{
+  "factor_name": "worldquant_alpha_30",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "WorldQuant Alpha#30",
+  "factor_id": "HM:WorldQuant Alpha#30",
+  "source_document": "https://arxiv.org/pdf/1601.00991",
+  "formula": "(((1 - RANK(((SIGN((CLOSE - ((CLOSE) - DELTA(CLOSE, 1)))) + SIGN((((CLOSE) - DELTA(CLOSE, 1)) - ((CLOSE) - DELTA(CLOSE, 2))))) + SIGN((((CLOSE) - DELTA(CLOSE, 2)) - ((CLOSE) - DELTA(CLOSE, 3))))))) * SUM(VOLUME, 5)) / SUM(VOLUME, 20))",
+  "description": "",
+  "frequency": "day",
+  "sample_scope": "全A 标准股票池（剔除 ST/退市/上市不满窗口期）（未实测）",
+  "required_fields": [
+    "close",
+    "volume"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      2,
+      3,
+      5,
+      20
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "量价",
+    "量能与成交结构"
+  ],
+  "notes": [
+    "目标公式：(((1 - RANK(((SIGN((CLOSE - ((CLOSE) - DELTA(CLOSE, 1)))) + SIGN((((CLOSE) - DELTA(CLOSE, 1)) - ((CLOSE) - DELTA(CLOSE, 2))))) + SIGN((((CLOSE) - DELTA(CLOSE, 2)) - ((CLOSE) - DELTA(CLOSE, 3))))))) * SUM(VOLUME, 5)) / SUM(VOLUME, 20))",
+    "规范表达式：(((1.0 - rank(((sign((close - delay(close, 1))) + sign((delay(close, 1) - delay(close, 2)))) + sign((delay(close, 2) - delay(close, 3)))))) * ts_sum(volume, 5)) / ts_sum(volume, 20))",
+    "delay(x,1) 展开为目标端的 (x - DELTA(x,1))",
+    "delay(x,1) 展开为目标端的 (x - DELTA(x,1))",
+    "delay(x,2) 展开为目标端的 (x - DELTA(x,2))",
+    "delay(x,2) 展开为目标端的 (x - DELTA(x,2))",
+    "delay(x,3) 展开为目标端的 (x - DELTA(x,3))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:WorldQuant Alpha#30",
+    "calc_expr": "(((1.0 - rank(((sign((close - delay(close, 1))) + sign((delay(close, 1) - delay(close, 2)))) + sign((delay(close, 2) - delay(close, 3)))))) * ts_sum(volume, 5)) / ts_sum(volume, 20))",
+    "native_formula": "(((1 - RANK(((SIGN((CLOSE - ((CLOSE) - DELTA(CLOSE, 1)))) + SIGN((((CLOSE) - DELTA(CLOSE, 1)) - ((CLOSE) - DELTA(CLOSE, 2))))) + SIGN((((CLOSE) - DELTA(CLOSE, 2)) - ((CLOSE) - DELTA(CLOSE, 3))))))) * SUM(VOLUME, 5)) / SUM(VOLUME, 20))",
+    "generator": "factor-ops 1.3.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      2,
+      3,
+      5,
+      20
+    ],
+    "functions": [
+      "delay",
+      "rank",
+      "sign",
+      "ts_sum"
+    ],
+    "source_fields": [
+      "close",
+      "volume"
+    ]
+  }
+}

@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "成长",
-    "营收成长"
+    "基本面",
+    "成长"
   ],
   "notes": [
     "目标公式：((REV_Q / REV_Q_REPORT_LAG4) - 1)",

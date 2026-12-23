@@ -1,0 +1,60 @@
+{
+  "factor_name": "factor_12_1",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "12-1 动量（剔除近月）",
+  "factor_id": "HM:12-1 动量（剔除近月）",
+  "source_document": "21 个交易日前的收盘价除以 252 个交易日前的收盘价再减一。",
+  "formula": "((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 252))) - 1)",
+  "description": "",
+  "frequency": "day",
+  "sample_scope": "全A 约5,400只（自然剔除停牌/无交易月份）（未实测）",
+  "required_fields": [
+    "close"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      21,
+      252
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "事件驱动",
+    "指数与成分调整"
+  ],
+  "notes": [
+    "目标公式：((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 252))) - 1)",
+    "规范表达式：delay(close, 21) / delay(close, 252) - 1",
+    "delay(x,21) 展开为目标端的 (x - DELTA(x,21))",
+    "delay(x,252) 展开为目标端的 (x - DELTA(x,252))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:12-1 动量（剔除近月）",
+    "calc_expr": "delay(close, 21) / delay(close, 252) - 1",
+    "native_formula": "((((CLOSE) - DELTA(CLOSE, 21)) / ((CLOSE) - DELTA(CLOSE, 252))) - 1)",
+    "generator": "factor-ops 1.3.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      21,
+      252
+    ],
+    "functions": [
+      "delay"
+    ],
+    "source_fields": [
+      "close"
+    ]
+  }
+}

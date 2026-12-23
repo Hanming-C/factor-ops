@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "高低价振幅（20日）",
   "factor_id": "HM:AMPLITUDE_20",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：最高、最低、昨收",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/券商研报_东吴证券_技术分析拥抱选股因子十七_PLUS的新K线_20261203.pdf ; https://finance.sina.com.cn/roll/2026-12-01/doc-inkarnqf2924307.shtml",
   "formula": "MEAN(((HIGH - LOW) / ((CLOSE) - DELTA(CLOSE, 1))), 20)",
   "description": "近 20 个交易日每日高低价差相对昨收的幅度均值，衡量日内波动强度。",
   "frequency": "day",
@@ -29,8 +29,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "波动率",
-    "振幅"
+    "风险与风格",
+    "波动与特质风险"
   ],
   "notes": [
     "目标公式：MEAN(((HIGH - LOW) / ((CLOSE) - DELTA(CLOSE, 1))), 20)",

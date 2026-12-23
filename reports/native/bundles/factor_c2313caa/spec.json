@@ -1,0 +1,54 @@
+{
+  "factor_name": "factor_c2313caa",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "换手率代理",
+  "factor_id": "HM:换手率代理",
+  "source_document": "月末当日成交量除以 252 日均量。",
+  "formula": "(VOLUME / MEAN(VOLUME, 252))",
+  "description": "",
+  "frequency": "day",
+  "sample_scope": "全A 约5,400只（自然剔除停牌/无交易月份）（未实测）",
+  "required_fields": [
+    "volume"
+  ],
+  "parameters": {
+    "windows": [
+      252
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "风险与风格",
+    "流动性"
+  ],
+  "notes": [
+    "目标公式：(VOLUME / MEAN(VOLUME, 252))",
+    "规范表达式：volume / ts_mean(volume, 252)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:换手率代理",
+    "calc_expr": "volume / ts_mean(volume, 252)",
+    "native_formula": "(VOLUME / MEAN(VOLUME, 252))",
+    "generator": "factor-ops 1.3.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      252
+    ],
+    "functions": [
+      "ts_mean"
+    ],
+    "source_fields": [
+      "volume"
+    ]
+  }
+}

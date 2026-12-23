@@ -114,10 +114,21 @@ def test_turnover_needs_column_outside_target_demo_panel():
     ("delay(close, 21) / delay(close, 252) % 2", BLOCKED_SYNTAX),
 ])
 def test_blocked_classification(expression: str, status: str):
-    result = compile_record(record(calc_expr=expression))
+    result = compile_record(record(calc_expr=expression, formula_expr=expression))
     assert not result.compiled
     assert result.status in {status, BLOCKED_EMPTY}
     assert result.reason
+
+
+def test_empty_calc_expr_falls_back_to_formula_expr():
+    """只有 formula_expr 的新入库因子不能再被当成「没有公式」。"""
+    result = compile_record(record(calc_expr="", formula_expr="20日均价 / close - 1"))
+    assert result.status != BLOCKED_EMPTY
+
+
+def test_whitespace_only_is_still_empty():
+    result = compile_record(record(calc_expr="   ", formula_expr="   "))
+    assert result.status == BLOCKED_EMPTY
 
 
 def test_keyword_window_argument_reports_readable_reason():

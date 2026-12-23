@@ -29,8 +29,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "盈利质量",
-    "毛利资产比"
+    "基本面",
+    "盈利质量"
   ],
   "notes": [
     "目标公式：((REV_TTM - COGS_TTM) / ((TA + TA_PERIOD_START) / 2))",

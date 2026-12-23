@@ -45,7 +45,7 @@ MODEL_OPS = {
 }
 
 
-class Classification(NamedTuple):
+class Classification(NamedTuple):  # noqa: D101 - 见 docstring
     category: str          # 行业口径类别
     standard_form: str     # 标准写法（BRAIN / Qlib 记法）或应做什么
     source: str            # 这个判断的依据来自哪家

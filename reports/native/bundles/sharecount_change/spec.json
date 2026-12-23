@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "股东行为",
-    "股东户数变化"
+    "机构与持仓",
+    "股东行为"
   ],
   "notes": [
     "目标公式：((HOLDERS / HOLDERS_REPORT_LAG1) - 1)",

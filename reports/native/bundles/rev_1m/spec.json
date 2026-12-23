@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "1月反转信号",
   "factor_id": "HM:REV_1M",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：含分红复权日收益",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
   "formula": "(-((CLOSE / ((CLOSE) - DELTA(CLOSE, 21))) - 1))",
   "description": "近 1 个月累计收益的相反数，衡量短期反转。",
   "frequency": "day",
@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "反转",
-    "短期反转"
+    "量价",
+    "反转"
   ],
   "notes": [
     "目标公式：(-((CLOSE / ((CLOSE) - DELTA(CLOSE, 21))) - 1))",

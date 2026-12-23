@@ -1,5 +1,5 @@
 ﻿列名,单位,轴,口径,缺失时禁止,涉及因子数,涉及因子
-cap,元,exchange_session,总市值（未复权价 × 总股本）,股本口径不明,6,HM:BP / HM:CFP_TTM / HM:DIVYIELD / HM:EP_TTM / HM:SP_TTM / HM:总量净股票发行 NSI
+cap,元,exchange_session,总市值（未复权价 × 总股本）,股本口径不明,7,HM:BP / HM:CFP_TTM / HM:DIVYIELD / HM:EP_TTM / HM:SP_TTM / HM:WorldQuant Alpha#56 / HM:总量净股票发行 NSI
 cfo_ttm,元,report_period,经营现金流 TTM,报告期代替公告日,3,HM:ACCRUALS / HM:CFO_NI / HM:CFP_TTM
 close,元,exchange_session,复权（默认口径）,混用复权与原价、来源未声明,1,HM:长期动量 MOM_24_1
 cogs_ttm,元,report_period,营业成本 TTM,报告期代替公告日,1,HM:GPOA
@@ -45,6 +45,7 @@ np_ttm,元,report_period,归母净利润 TTM,报告期代替公告日,5,HM:ACCRU
 np_yoy,小数,report_period,单季净利润同比,与上一年同季未对齐,1,HM:NP_ACCEL
 np_yoy_report_lag1,小数,report_period,np_yoy 前 1 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:NP_ACCEL
 pledged_shares,股,report_period,质押股数,公告日未对齐,1,HM:PLEDGE_RATIO
+returns,小数,exchange_session,由同一复权基准的收盘价派生,自动填充空价、跨股票取昨收,1,HM:WorldQuant Alpha#56
 rev_q,元,report_period,单季营业收入,用累计值当单季,1,HM:REV_YOY
 rev_q_report_lag4,元,report_period,rev_q 前 4 个可比报告期的历史值，按当时披露版本提供,缺期、修订回填或披露时间不明,1,HM:REV_YOY
 rev_ttm,元,report_period,营业收入 TTM,报告期代替公告日,2,HM:GPOA / HM:SP_TTM

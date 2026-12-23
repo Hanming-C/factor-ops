@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "预期",
-    "盈利预测修正"
+    "预期与分析师",
+    "一致预期水平"
   ],
   "notes": [
     "目标公式：((EPS_FY1 / ((EPS_FY1) - DELTA(EPS_FY1, 90))) - 1)",

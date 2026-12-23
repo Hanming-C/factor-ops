@@ -1,0 +1,65 @@
+{
+  "factor_name": "worldquant_alpha_22",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "WorldQuant Alpha#22",
+  "factor_id": "HM:WorldQuant Alpha#22",
+  "source_document": "https://arxiv.org/pdf/1601.00991",
+  "formula": "((-1) * (DELTA(CORR(HIGH, VOLUME, 5), 5) * RANK(STD(CLOSE, 20))))",
+  "description": "",
+  "frequency": "day",
+  "sample_scope": "全A 标准股票池（剔除 ST/退市/上市不满窗口期）（未实测）",
+  "required_fields": [
+    "close",
+    "high",
+    "volume"
+  ],
+  "parameters": {
+    "windows": [
+      1,
+      5,
+      20
+    ],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "风险与风格",
+    "波动与特质风险"
+  ],
+  "notes": [
+    "目标公式：((-1) * (DELTA(CORR(HIGH, VOLUME, 5), 5) * RANK(STD(CLOSE, 20))))",
+    "规范表达式：-1 * (delta(correlation(high, volume, 5), 5) * rank(ts_std(close, 20)))",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:WorldQuant Alpha#22",
+    "calc_expr": "-1 * (delta(correlation(high, volume, 5), 5) * rank(ts_std(close, 20)))",
+    "native_formula": "((-1) * (DELTA(CORR(HIGH, VOLUME, 5), 5) * RANK(STD(CLOSE, 20))))",
+    "generator": "factor-ops 1.3.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [
+      1,
+      5,
+      20
+    ],
+    "functions": [
+      "correlation",
+      "delta",
+      "rank",
+      "ts_std"
+    ],
+    "source_fields": [
+      "close",
+      "high",
+      "volume"
+    ]
+  }
+}

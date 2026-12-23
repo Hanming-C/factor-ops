@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "K线复合因子KPLUS（20日）",
   "factor_id": "HM:KPLUS_20",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：开盘、最高、最低、收盘、昨收",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/券商研报_东吴证券_技术分析拥抱选股因子十七_PLUS的新K线_20261203.pdf",
   "formula": "MEAN((((((2 * CLOSE) - HIGH) - LOW) / ((CLOSE) - DELTA(CLOSE, 1))) - ((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1)), 20)",
   "description": "由影线差（下影线减上影线）与隔夜收益合成的 K 线形态信号，取 20 日均值。",
   "frequency": "day",
@@ -31,8 +31,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "技术",
-    "K线微结构"
+    "机器学习",
+    "因子合成"
   ],
   "notes": [
     "目标公式：MEAN((((((2 * CLOSE) - HIGH) - LOW) / ((CLOSE) - DELTA(CLOSE, 1))) - ((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1)), 20)",

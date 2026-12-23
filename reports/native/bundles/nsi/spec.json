@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "时间序列",
-    "时间序列"
+    "量价",
+    "供求与融资"
   ],
   "notes": [
     "目标公式：(SUM(NET_ISSUANCE, 252) / CAP)",

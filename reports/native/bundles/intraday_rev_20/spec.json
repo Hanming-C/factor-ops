@@ -28,8 +28,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "反转",
-    "日内反转"
+    "量价",
+    "反转"
   ],
   "notes": [
     "目标公式：(-MEAN(((CLOSE / OPEN) - 1), 20))",

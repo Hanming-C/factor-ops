@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "事件驱动",
-    "公告后漂移"
+    "预期与分析师",
+    "盈余惊喜"
   ],
   "notes": [
     "目标公式：SUM((RETURNS - INDEX_RETURNS), 21)",

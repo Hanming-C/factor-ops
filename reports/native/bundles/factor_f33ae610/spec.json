@@ -1,0 +1,50 @@
+{
+  "factor_name": "factor_f33ae610",
+  "library": "custom",
+  "version": "1.0.0",
+  "display_name": "对数价格",
+  "factor_id": "HM:对数价格",
+  "source_document": "月末取后复权收盘价，取自然对数得到月频截面值。",
+  "formula": "LOG(CLOSE)",
+  "description": "",
+  "frequency": "day",
+  "sample_scope": "全A 约5,400只（自然剔除停牌/无交易月份）（未实测）",
+  "required_fields": [
+    "close"
+  ],
+  "parameters": {
+    "windows": [],
+    "min_periods": "full_window",
+    "group_by": "code"
+  },
+  "preprocessing": [
+    "复权收盘价（入参需已复权）",
+    "停牌按缺失处理",
+    "滚动窗口不足不填充"
+  ],
+  "neutralization": [],
+  "tags": [
+    "量价",
+    "价格水平回溯"
+  ],
+  "notes": [
+    "目标公式：LOG(CLOSE)",
+    "规范表达式：log(close)",
+    "计算由目标仓库 formula_compiler + 算子库执行；本文件不含第二套算子实现。"
+  ],
+  "metadata": {
+    "origin_factor_id": "HM:对数价格",
+    "calc_expr": "log(close)",
+    "native_formula": "LOG(CLOSE)",
+    "generator": "factor-ops 1.3.0",
+    "target": "agentmatrix-native",
+    "upstream_commit": "64c063a7479ca3ad29c08a1b097baff8a2a1cca2",
+    "windows": [],
+    "functions": [
+      "log"
+    ],
+    "source_fields": [
+      "close"
+    ]
+  }
+}

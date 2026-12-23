@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "252日市场Beta",
   "factor_id": "HM:BETA_252",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：个股收益、基准收益、交易日历",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
   "formula": "REGBETA(RETURNS, INDEX_RETURNS, 252)",
   "description": "个股日收益对基准指数日收益的近 252 日滚动回归斜率，衡量系统性风险暴露。",
   "frequency": "day",
@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "风险",
-    "市场敏感度"
+    "风险与风格",
+    "Beta 与系统性风险"
   ],
   "notes": [
     "目标公式：REGBETA(RETURNS, INDEX_RETURNS, 252)",

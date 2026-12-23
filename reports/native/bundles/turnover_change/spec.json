@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "短长周期换手率偏离",
   "factor_id": "HM:TURNOVER_CHANGE",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：成交股数、点时流通股本",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf ; https://hanming-c.github.io/factor-lit/pdf/[9]海通证券-选股因子系列98.pdf",
   "formula": "((MEAN(TURNOVER_RATE, 20) / MEAN(TURNOVER_RATE, 252)) - 1)",
   "description": "近 20 日平均换手率相对近 252 日平均换手率的抬升幅度，衡量交易活跃度的短期变化。",
   "frequency": "day",
@@ -28,8 +28,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "流动性",
-    "换手变化"
+    "风险与风格",
+    "流动性"
   ],
   "notes": [
     "目标公式：((MEAN(TURNOVER_RATE, 20) / MEAN(TURNOVER_RATE, 252)) - 1)",

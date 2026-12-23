@@ -24,23 +24,59 @@
     },
     {
       "operator": "MAX2",
-      "factor_count": 2,
+      "factor_count": 4,
       "factors": [
+        "HM:1月振幅",
+        "HM:1月最大单日收益（彩票偏好）",
         "HM:SHADOW_RATIO_20",
         "HM:TURNOVER_VOL_60"
       ],
       "sources": [
         {
+          "factor_id": "HM:1月振幅",
+          "expression": "",
+          "definition": "",
+          "document": "21 日滚动最高价除以 21 日滚动最低价再减一。"
+        },
+        {
+          "factor_id": "HM:1月最大单日收益（彩票偏好）",
+          "expression": "",
+          "definition": "",
+          "document": "对日收益率做 21 日滚动最大值。"
+        },
+        {
           "factor_id": "HM:SHADOW_RATIO_20",
           "expression": "ts_mean((close - low) / max(high - low, 1e-8), 20)",
           "definition": "近 20 日收盘价在当日高低区间中所处位置的均值，衡量收盘强弱与买盘承接。",
-          "document": "真实A股行情/财务（新浪财经 akshare）· 输入：最高、最低、收盘"
+          "document": "https://hanming-c.github.io/factor-lit/pdf/券商研报_东吴证券_技术分析拥抱选股因子十七_PLUS的新K线_20261203.pdf"
         },
         {
           "factor_id": "HM:TURNOVER_VOL_60",
           "expression": "ts_std(turn, 60) / max(ts_mean(turn, 60), 1e-8)",
           "definition": "近 60 日换手率的标准差与其均值之比，衡量换手率的稳定程度。",
-          "document": "真实A股行情/财务（新浪财经 akshare）· 输入：每日换手率"
+          "document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf"
+        }
+      ]
+    },
+    {
+      "operator": "MIN2",
+      "factor_count": 2,
+      "factors": [
+        "HM:1月最小单日收益",
+        "HM:WorldQuant Alpha#29"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:1月最小单日收益",
+          "expression": "",
+          "definition": "",
+          "document": "对日收益率做 21 日滚动最小值。"
+        },
+        {
+          "factor_id": "HM:WorldQuant Alpha#29",
+          "expression": "",
+          "definition": "",
+          "document": "https://arxiv.org/pdf/1601.00991"
         }
       ]
     },
@@ -70,7 +106,7 @@
           "factor_id": "HM:IVOL_60_MKT",
           "expression": "stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)",
           "definition": "个股收益中剔除市场（沪深300）联动后剩余部分的波动水平，取近 60 个交易日并年化。",
-          "document": "真实A股行情/财务（新浪财经 akshare）· 输入：个股日收益、沪深300指数日收益"
+          "document": "https://doi.org/10.2139/ssrn.7731819"
         }
       ]
     },
@@ -100,7 +136,7 @@
           "factor_id": "HM:同行相对现金盈利 PR-CP",
           "expression": "(cfo_ttm + rd_ttm) / ta - industry_median((cfo_ttm + rd_ttm) / ta, peers=25)",
           "definition": "公司经营现金流与研发投入之和占总资产的比重，减去同行中位数，衡量相对现金盈利能力。",
-          "document": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7734979"
+          "document": "https://doi.org/10.2139/ssrn.7734979"
         }
       ]
     },
@@ -135,8 +171,226 @@
       ]
     }
   ],
-  "unresolved": [],
+  "unresolved": [
+    {
+      "operator": "Amount",
+      "factor_count": 2,
+      "factors": [
+        "HM:国泰君安191 Alpha#070",
+        "HM:国泰君安191 Alpha#132"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:国泰君安191 Alpha#070",
+          "expression": "",
+          "definition": "",
+          "document": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
+        },
+        {
+          "factor_id": "HM:国泰君安191 Alpha#132",
+          "expression": "",
+          "definition": "",
+          "document": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
+        }
+      ]
+    },
+    {
+      "operator": "product",
+      "factor_count": 1,
+      "factors": [
+        "HM:WorldQuant Alpha#29"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:WorldQuant Alpha#29",
+          "expression": "",
+          "definition": "",
+          "document": "https://arxiv.org/pdf/1601.00991"
+        }
+      ]
+    },
+    {
+      "operator": "rolling_ols_beta",
+      "factor_count": 1,
+      "factors": [
+        "HM:贝塔因子（BETA）"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:贝塔因子（BETA）",
+          "expression": "",
+          "definition": "",
+          "document": "基于日频行情（与所需财报字段）按 Barra CNE5 口径滚动计算；月频取月末截面暴露。"
+        }
+      ]
+    },
+    {
+      "operator": "ts_argmax",
+      "factor_count": 1,
+      "factors": [
+        "HM:WorldQuant Alpha#57"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:WorldQuant Alpha#57",
+          "expression": "",
+          "definition": "",
+          "document": "https://arxiv.org/pdf/1601.00991"
+        }
+      ]
+    },
+    {
+      "operator": "行业成分股按自由流通市值加权的换手率",
+      "factor_count": 1,
+      "factors": [
+        "HM:行业低自由流通换手因子"
+      ],
+      "sources": [
+        {
+          "factor_id": "HM:行业低自由流通换手因子",
+          "expression": "",
+          "definition": "",
+          "document": "https://finance.sina.com.cn/stock/stockzmt/2026-12-04/doc-inkaxhpq8738594.shtml"
+        }
+      ]
+    }
+  ],
   "decision_pending": [
+    {
+      "factor_id": "HM:固定日历增强成长因子 Growth_Cal_LHN",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '：' (U+FF1A)"
+    },
+    {
+      "factor_id": "HM:交易行为合成因子（开源金工）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:ETF流量价格冲击反转因子 EFPI10",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:可解释ML因子（XGBoost+SHAP 分解，A股）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#13",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：CLOSE"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#3",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：OPEN"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#16",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：HIGH"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#55",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：CLOSE"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#44",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：HIGH"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#50",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：VOLUME"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#15",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：HIGH"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#27",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#59",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#69",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#81",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#88",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：decay_linear() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#24",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#97",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#74",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#84",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_max() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#58",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#62",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#80",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#82",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#23",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#73",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#76",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
     {
       "factor_id": "HM:深度学习全频段融合因子",
       "status": "BLOCKED_MODEL",
@@ -176,6 +430,4956 @@
       "factor_id": "HM:债券信号股票因子",
       "status": "BLOCKED_MODEL",
       "reason": "map_to_equity 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径"
+    },
+    {
+      "factor_id": "HM:Kronos 时序模型直接预测因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '：' (U+FF1A)"
+    },
+    {
+      "factor_id": "HM:Kronos 向量回归因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:ViT 视觉模型 K线因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:行业12个月动量因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业ROE同比改善因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业分析师预期3个月修正因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:Amihud 非流动性因子（A股十分组）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '＝' (U+FF1D)"
+    },
+    {
+      "factor_id": "HM:换手率流动性因子（A股十分组）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:流动性复合得分因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:投资者因子 SophMinusOther（机构持仓）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '「' (U+300C)"
+    },
+    {
+      "factor_id": "HM:Auto-Alpha 自动因子库（框架型）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '＝' (U+FF1D)"
+    },
+    {
+      "factor_id": "HM:AlphaRLM 文献驱动符号因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '、' (U+3001)"
+    },
+    {
+      "factor_id": "HM:60特征 ML 随机折扣因子（SDF）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '、' (U+3001)"
+    },
+    {
+      "factor_id": "HM:盈利-现金流-应计分解因子（A股）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '、' (U+3001)"
+    },
+    {
+      "factor_id": "HM:非经常性损益 NRGLs 因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:SVR 多周期趋势因子（A股）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '、' (U+3001)"
+    },
+    {
+      "factor_id": "HM:成长板 ML 收益预测因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '、' (U+3001)"
+    },
+    {
+      "factor_id": "HM:成长板特质波动率因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:异常分析师覆盖度因子（A股）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '＝' (U+FF1D)"
+    },
+    {
+      "factor_id": "HM:显著性变化因子（A股）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid character '「' (U+300C)"
+    },
+    {
+      "factor_id": "HM:滚动日历增强成长因子 Growth_Cal_Roll",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: 不支持的语法节点 Tuple"
+    },
+    {
+      "factor_id": "HM:个股收益共振因子 PC1",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:股票关联中心性因子 Katz",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业盈利质量因子 ROE_TTM 环比增量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业盈利质量因子 单季度ROA 同比增量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业盈利质量因子 销售净利率 TTM 环比增量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业盈利质量因子 销售毛利率累计值同比增量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业成长因子 营业收入 TTM 同比增长率增速",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业成长因子 归母净利润累计值同比增长率增速",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:行业财务杠杆因子 资产负债率同比增量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:行业营运效率因子 总资产周转率同比增量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:对数成交额",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：avg_amount_1m"
+    },
+    {
+      "factor_id": "HM:Amihud 非流动性",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：daily_return"
+    },
+    {
+      "factor_id": "HM:1月反转",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：ret_1m"
+    },
+    {
+      "factor_id": "HM:1月波动率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：daily_return"
+    },
+    {
+      "factor_id": "HM:3月波动率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：daily_return"
+    },
+    {
+      "factor_id": "HM:6月波动率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：daily_return"
+    },
+    {
+      "factor_id": "HM:波动率收敛比",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：volatility_1m"
+    },
+    {
+      "factor_id": "HM:1月最大单日收益（彩票偏好）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：daily_return"
+    },
+    {
+      "factor_id": "HM:1月最小单日收益",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：daily_return"
+    },
+    {
+      "factor_id": "HM:1月上涨天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: 不支持的语法节点 Compare"
+    },
+    {
+      "factor_id": "HM:波动率调整动量",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：ret_3m"
+    },
+    {
+      "factor_id": "HM:14日相对强弱指标（RSI）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：up_move"
+    },
+    {
+      "factor_id": "HM:布林带位置",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：bollinger_lower_20_2"
+    },
+    {
+      "factor_id": "HM:净资产收益率（TTM）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：net_profit_ttm"
+    },
+    {
+      "factor_id": "HM:总资产收益率（TTM）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：net_profit_ttm"
+    },
+    {
+      "factor_id": "HM:销售净利率（TTM）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：net_profit_ttm"
+    },
+    {
+      "factor_id": "HM:营业收入同比增长率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：revenue_yoy"
+    },
+    {
+      "factor_id": "HM:净利润同比增长率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：profit_yoy"
+    },
+    {
+      "factor_id": "HM:每股收益同比增长率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：eps_yoy"
+    },
+    {
+      "factor_id": "HM:资产负债率（Quant API v2 factor_monthly）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：liabilities"
+    },
+    {
+      "factor_id": "HM:总资产周转率（TTM）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：revenue_ttm"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#1",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#7",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#9",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#10",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#17",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#21",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#25",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#28",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#31",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#33",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "不支持的运算符 BitXor"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#36",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#39",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#41",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "不支持的运算符 BitXor"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#43",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#46",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#47",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：adv20"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#48",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: 不支持的语法节点 Attribute"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#49",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#51",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#54",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "不支持的运算符 BitXor"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#60",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#61",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_min() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#63",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#64",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#65",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#66",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#67",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_min() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#68",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#70",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#71",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_rank() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#72",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#75",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#77",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：decay_linear() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#78",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#79",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#85",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#86",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#87",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：delta() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#89",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#90",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_max() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#91",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#92",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：decay_linear() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#93",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#94",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_min() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#95",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_min() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#96",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：correlation() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#98",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#99",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "规范化失败：ts_sum() 窗口非法"
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#100",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: 不支持的语法节点 Attribute"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#001",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#002",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#003",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#004",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#005",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#006",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#007",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#008",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#009",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#010",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#011",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#012",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#013",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#014",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#015",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#016",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#017",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#018",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#019",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#020",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#021",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#022",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#023",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#024",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#025",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#026",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#027",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#028",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#029",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#030",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#031",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#032",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#033",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#034",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#035",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#036",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#037",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#038",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#039",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#040",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#041",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#042",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#043",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#044",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#045",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#046",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#047",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#048",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#049",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#052",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#053",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#054",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#055",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#056",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#057",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#058",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#059",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#060",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#061",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#063",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#064",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#065",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#066",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#067",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#068",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#069",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#071",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#072",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#073",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#074",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#075",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#076",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#077",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#078",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#080",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#081",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#082",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#083",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#085",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#086",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#087",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#088",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#089",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#090",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#091",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#092",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#093",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#094",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#095",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#096",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#097",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#098",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#099",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#100",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#101",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#103",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#104",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#105",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#106",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#107",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#108",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#109",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#110",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#111",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#112",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#113",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#114",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#115",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#116",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#117",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#118",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#119",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#120",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#121",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#122",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#123",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#124",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#125",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#126",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#127",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#128",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#129",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#130",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#131",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#134",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#135",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#136",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#137",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#138",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#139",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#140",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#141",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#142",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#143",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#144",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#145",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#146",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#147",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#148",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#149",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#150",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#151",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#152",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#154",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#155",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#156",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#157",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: unmatched ')'"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#158",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#159",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#160",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#161",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#162",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#163",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#164",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#165",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#166",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#167",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#168",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#169",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#170",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#171",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#172",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#173",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#174",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#175",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#176",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#178",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#179",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#180",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#181",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#184",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#185",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#186",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#187",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#188",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#189",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#190",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:国泰君安191 Alpha#191",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日指数移动平均（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日简单移动平均（MA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日简单移动平均（MA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日简单移动平均（MA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日简单移动平均（MA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日平均真实波幅（ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日平均真实波幅（ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日平均真实波幅（ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日平均真实波幅（ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日相对强弱指标（RSI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日相对强弱指标（RSI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日相对强弱指标（RSI）（通达信经典技术指标体系）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日相对强弱指标（RSI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日乖离率（BIAS）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日乖离率（BIAS）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日乖离率（BIAS）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:多空指数（BBI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日威廉指标（WR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日威廉指标（WR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日商品通道指标（CCI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日商品通道指标（CCI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日上升动向线（PDI，6日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日下降动向线（MDI，6日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日平均动向指数（ADX，6日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日动向评估指数（ADXR，6日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日上升动向线（PDI，3日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日下降动向线（MDI，3日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日平均动向指数（ADX，3日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日动向评估指数（ADXR，3日平滑）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日布林带上轨（中轨+2倍标准差）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日布林带中轨（收盘均线）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日布林带下轨（中轨-2倍标准差）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日布林带上轨（中轨+2倍标准差）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日布林带中轨（收盘均线）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日布林带下轨（中轨-2倍标准差）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日心理线（PSY）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:PSY(12) 的 6日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日心理线（PSY）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:PSY(20) 的 10日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日变动率（ROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:ROC(12) 的 6日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日动量（MTM）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:MTM(12) 的 6日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日三重指数平滑均线（TRIX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:TRIX(12) 的 20日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日三重指数平滑均线（TRIX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:TRIX(9) 的 15日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日容量比率（VR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日容量比率（VR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日中间意愿指标（CR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日中间意愿指标（CR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日人气指标（AR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日意愿指标（BR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:能量潮（OBV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日资金流量指标（MFI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日资金流量指标（MFI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日区间震荡线（DPO，前移10日）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:DPO 的 6日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日唐安奇通道上轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日唐安奇通道中轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日唐安奇通道下轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日唐安奇通道上轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日唐安奇通道中轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日唐安奇通道下轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:肯特纳通道上轨（中轨+2×ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:肯特纳通道中轨（EMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:肯特纳通道下轨（中轨-2×ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日简易波动指标（EMV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:EMV(14) 的 9日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:梅斯线（MASS，9/25）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:MASS 的 6日移动平均",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:平行线差 DIF（DFMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:平行线差 DIFMA（DEA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日收盘价标准差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收盘价标准差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日ATR相对水平",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:布林带带宽",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日EMA横截面百分位",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量价相关合成因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:日内振幅",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:趋势强度合成因子",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日价格变动率（ROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日价格变动率（ROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日价格变动率（ROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日价格变动率（ROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日价格变动率（ROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日乖离率（BIAS）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日乖离率（BIAS）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日乖离率（BIAS）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日Aroon上升指标",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日Aroon下降指标",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:BBI乖离（BBIC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日商品通道指标（CCI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日商品通道指标（CCI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:88日商品通道指标（CCI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日三重指数平滑均线（TRIX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日三重指数平滑均线（TRIX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:近1月累计价格动量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:近3月累计价格动量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:近1年累计价格动量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:近1月收益横截面排名",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52周价格区间位置",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:多头力道（Bull Power）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:空头力道（Bear Power）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:量价趋势指标（VPT）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:单日量价趋势（VPT）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:单日VPT的6日均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:单日VPT的12日均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:近1月成交量动量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日价格线性回归斜率（PLRC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日价格线性回归斜率（PLRC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日价格线性回归斜率（PLRC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日成交量滚动均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日成交量滚动均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日成交量滚动均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日成交量滚动均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日成交量滚动均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:240日成交量滚动均值",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日量比（DAVOL）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日量比（DAVOL）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量比（DAVOL）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:换手率波动率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日成交额均值（TVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日成交额标准差（TVSTD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日成交额均值（TVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日成交额标准差（TVSTD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日成交量EMA（VEMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日成交量EMA（VEMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日成交量EMA（VEMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日成交量EMA（VEMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:人气指标（AR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:意愿指标（BR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:AR-BR组合指标",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日平均真实波幅（ATR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:成交量MACD DIFF（VDIFF）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:成交量MACD DEA（VDEA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:成交量MACD（VMACD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:成交量震荡指标（VOSC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:容量比率（VR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日成交量变动率（VROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日成交量变动率（VROC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:威廉变异离散量（WVAD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:WVAD移动平均（MAWVAD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日资金流（Money Flow）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日EMA乖离（EMAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日EMA乖离（EMAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日EMA乖离（EMAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日EMA乖离（EMAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日EMA乖离（EMAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日均线比率（MAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日均线比率（MAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日均线比率（MAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日均线比率（MAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日均线比率（MAC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:双均线差（MACDC）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:布林带上轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:布林带下轨",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收益率方差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日夏普比率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收益率偏度",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收益率峰度",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收益率方差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日夏普比率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收益率偏度",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收益率峰度",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日收益率方差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日夏普比率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日收益率偏度",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:120日收益率峰度",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:日收益波动率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:历史波动率（Sigma）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:残差波动率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:累积区间位置",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:流动性（风格因子）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:月换手率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:年换手率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:季换手率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:贝塔（Beta）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线实体幅度（KMID）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线全长幅度（KLEN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线实体占全长比（KMID2）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线上影幅度（KUP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线上影占全长比（KUP2）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线下影幅度（KLOW）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线下影占全长比（KLOW2）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线重心偏移（KSFT）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:K线重心偏移占全长比（KSFT2）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:开盘价相对收盘价（OPEN0）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:最高价相对收盘价（HIGH0）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:最低价相对收盘价（LOW0）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:成交均价相对收盘价（VWAP0）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日前收盘相对现价比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日前收盘相对现价比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日前收盘相对现价比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日前收盘相对现价比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日前收盘相对现价比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日收盘均线相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日收盘均线相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收盘均线相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日收盘均线相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收盘均线相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日收盘标准差相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日收盘标准差相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收盘标准差相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日收盘标准差相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收盘标准差相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日价格趋势斜率（BETA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日价格趋势斜率（BETA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日价格趋势斜率（BETA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日价格趋势斜率（BETA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日趋势拟合优度（RSQR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日趋势拟合优度（RSQR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日趋势拟合优度（RSQR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日趋势拟合优度（RSQR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日趋势拟合优度（RSQR）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日趋势回归残差（RESI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日趋势回归残差（RESI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日趋势回归残差（RESI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日趋势回归残差（RESI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日趋势回归残差（RESI）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日最高价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日最高价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日最高价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日最高价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日最高价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日最低价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日最低价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日最低价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日最低价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日最低价相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日收盘80%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日收盘80%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收盘80%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日收盘80%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收盘80%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日收盘20%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日收盘20%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收盘20%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日收盘20%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收盘20%分位相对现价",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日收盘时序百分位",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日收盘时序百分位",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日收盘时序百分位",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日收盘时序百分位",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日收盘时序百分位",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日随机指标（RSV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日随机指标（RSV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日随机指标（RSV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日随机指标（RSV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日随机指标（RSV）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日最高价位置指数（IMAX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日最高价位置指数（IMAX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日最高价位置指数（IMAX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日最高价位置指数（IMAX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日最高价位置指数（IMAX）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日最低价位置指数（IMIN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日最低价位置指数（IMIN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日最低价位置指数（IMIN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日最低价位置指数（IMIN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日最低价位置指数（IMIN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日高低点位置差（IMXD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日高低点位置差（IMXD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日高低点位置差（IMXD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日高低点位置差（IMXD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日高低点位置差（IMXD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日量价相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日量价相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量价相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日量价相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日量价相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日量价变化相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日量价变化相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量价变化相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日量价变化相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日量价变化相关系数",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日上涨天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日上涨天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日上涨天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日上涨天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日上涨天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日下跌天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日下跌天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日下跌天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日下跌天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日下跌天数占比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日涨跌天数占比差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日涨跌天数占比差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日涨跌天数占比差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日涨跌天数占比差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日涨跌天数占比差",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日上涨幅度占比（SUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日上涨幅度占比（SUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日上涨幅度占比（SUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日上涨幅度占比（SUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日上涨幅度占比（SUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日下跌幅度占比（SUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日下跌幅度占比（SUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日下跌幅度占比（SUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日下跌幅度占比（SUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日下跌幅度占比（SUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日涨跌幅占比差（SUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日涨跌幅占比差（SUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日涨跌幅占比差（SUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日涨跌幅占比差（SUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日涨跌幅占比差（SUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日成交量均值相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日成交量均值相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日成交量均值相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日成交量均值相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日成交量均值相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日成交量标准差相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日成交量标准差相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日成交量标准差相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日成交量标准差相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日成交量标准差相对当量",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日量价波动率（WVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日量价波动率（WVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量价波动率（WVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日量价波动率（WVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日量价波动率（WVMA）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日放量上涨占比（VSUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日放量上涨占比（VSUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日放量上涨占比（VSUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日放量上涨占比（VSUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日放量上涨占比（VSUMP）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日放量下跌占比（VSUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日放量下跌占比（VSUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日放量下跌占比（VSUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日放量下跌占比（VSUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日放量下跌占比（VSUMN）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日量能方向差（VSUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日量能方向差（VSUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日量能方向差（VSUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日量能方向差（VSUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:60日量能方向差（VSUMD）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:59日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:58日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:57日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:56日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:55日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:54日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:53日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:51日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:49日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:48日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:47日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:46日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:45日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:44日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:43日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:42日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:41日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:39日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:38日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:37日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:36日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:35日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:34日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:33日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:32日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:31日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:29日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:28日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:27日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:23日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:22日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:21日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:19日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:18日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:17日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:16日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:13日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:11日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:8日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:4日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:3日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:2日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:1日前收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:当日收盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:59日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:58日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:57日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:56日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:55日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:54日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:53日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:51日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:49日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:48日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:47日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:46日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:45日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:44日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:43日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:42日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:41日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:39日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:38日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:37日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:36日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:35日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:34日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:33日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:32日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:31日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:29日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:28日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:27日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:23日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:22日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:21日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:19日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:18日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:17日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:16日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:13日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:11日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:8日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:4日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:3日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:2日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:1日前开盘价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:59日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:58日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:57日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:56日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:55日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:54日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:53日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:51日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:49日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:48日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:47日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:46日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:45日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:44日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:43日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:42日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:41日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:39日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:38日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:37日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:36日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:35日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:34日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:33日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:32日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:31日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:29日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:28日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:27日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:23日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:22日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:21日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:19日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:18日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:17日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:16日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:13日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:11日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:8日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:4日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:3日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:2日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:1日前最高价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:59日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:58日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:57日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:56日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:55日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:54日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:53日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:51日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:49日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:48日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:47日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:46日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:45日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:44日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:43日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:42日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:41日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:39日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:38日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:37日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:36日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:35日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:34日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:33日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:32日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:31日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:29日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:28日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:27日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:23日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:22日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:21日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:19日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:18日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:17日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:16日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:13日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:11日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:8日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:4日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:3日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:2日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:1日前最低价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:59日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:58日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:57日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:56日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:55日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:54日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:53日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:51日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:49日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:48日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:47日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:46日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:45日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:44日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:43日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:42日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:41日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:39日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:38日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:37日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:36日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:35日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:34日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:33日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:32日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:31日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:29日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:28日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:27日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:23日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:22日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:21日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:19日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:18日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:17日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:16日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:13日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:11日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:8日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:4日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:3日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:2日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:1日前成交均价（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:59日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:58日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:57日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:56日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:55日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:54日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:53日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:52日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:51日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:50日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:49日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:48日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:47日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:46日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:45日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:44日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:43日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:42日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:41日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:39日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:38日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:37日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:36日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:35日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:34日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:33日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:32日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:31日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:30日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:29日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:28日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:27日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:26日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:25日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:24日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:23日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:22日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:21日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:19日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:18日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:17日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:16日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:15日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:14日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:13日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:12日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:11日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:10日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:9日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:8日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:7日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:6日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:4日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:3日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:2日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:1日前成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:当日成交量（归一）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:规模因子（SIZE）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：total_shares"
+    },
+    {
+      "factor_id": "HM:动量因子（MOMENTUM）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid decimal literal"
+    },
+    {
+      "factor_id": "HM:账面市值比因子（BTOP）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：book_value"
+    },
+    {
+      "factor_id": "HM:盈利收益率因子（EARNYILD）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：net_profit_ttm"
+    },
+    {
+      "factor_id": "HM:成长因子（GROWTH）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax. Perhaps you forgot a comma?"
+    },
+    {
+      "factor_id": "HM:杠杆因子（LEVERAGE）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：total_liability"
+    },
+    {
+      "factor_id": "HM:流动性因子（LIQUIDITY）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：w1"
+    },
+    {
+      "factor_id": "HM:非线性规模因子（NLIZE）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: 不支持的语法节点 List"
+    },
+    {
+      "factor_id": "HM:特质残差波动率因子（RESVOL）",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:换手率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:5日平均换手率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：过去5个交易日换手率的算术平均值"
+    },
+    {
+      "factor_id": "HM:20日平均换手率（JQ/GM 风格因子体系）",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：过去20个交易日换手率的算术平均值"
+    },
+    {
+      "factor_id": "HM:60日平均换手率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：过去60个交易日换手率的算术平均值"
+    },
+    {
+      "factor_id": "HM:120日平均换手率",
+      "status": "BLOCKED_FIELDS",
+      "reason": "字段未登记：过去120个交易日换手率的算术平均值"
+    },
+    {
+      "factor_id": "HM:5日与120日平均换手率之比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:20日与120日平均换手率之比",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
+    },
+    {
+      "factor_id": "HM:40日平均换手率",
+      "status": "BLOCKED_SYNTAX",
+      "reason": "E_SYNTAX: invalid syntax"
     },
     {
       "factor_id": "HM:SUE",

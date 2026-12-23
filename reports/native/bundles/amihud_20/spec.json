@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "20日Amihud非流动性",
   "factor_id": "HM:AMIHUD_20",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：复权日收益、成交额",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[5]申万宏源-中美股市风格共振.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
   "formula": "MEAN((ABS(RETURNS) / AMOUNT), 20)",
   "description": "日收益绝对值与当日成交额之比的近 20 日均值，衡量单位成交额引起的价格冲击。",
   "frequency": "day",
@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "流动性",
-    "非流动性"
+    "风险与风格",
+    "流动性"
   ],
   "notes": [
     "目标公式：MEAN((ABS(RETURNS) / AMOUNT), 20)",

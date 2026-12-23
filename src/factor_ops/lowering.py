@@ -97,6 +97,12 @@ class Lower(ast.NodeTransformer):
 
 def lower(record):
     text = clean(str(record.get('calc_expr') or ''))
+    if not text:
+        # 新入库的因子往往只有 formula_expr（论文/平台原写法）：先转写成规范写法，
+        # 转写不了的留给缺口清单，不能当作“没有公式”一笔勾掉。
+        from .library_input import to_canonical
+        text, _ = to_canonical(str(record.get('formula_expr') or ''))
+        text = clean(text)
     text = re.sub(r'\bcount\(\s*dividend\s*,\s*3y\s*\)',
                   '(dividend_events_y0 + dividend_events_y1 + dividend_events_y2)',text)
     weighted = re.fullmatch(r'sum\(k=1\.\.(\d+),\s*w_k\s*\*\s*f_k\)',text)

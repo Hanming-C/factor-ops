@@ -28,8 +28,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "盈利质量",
-    "资产回报"
+    "基本面",
+    "盈利质量"
   ],
   "notes": [
     "目标公式：(NP_TTM / ((TA + TA_PERIOD_START) / 2))",

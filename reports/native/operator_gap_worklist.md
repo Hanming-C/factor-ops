@@ -4,12 +4,47 @@
 
 ## 一、必须补进算子库（补丁也没盖住）
 
-无。
+### `Amount`（2 条因子）
+- 因子：`HM:国泰君安191 Alpha#070`
+  - 表达式：``
+  - 原文定义：（字典未填 definition）
+  - 出处：https://guorn.com/static/upload/file/3/134065454575605.pdf
+- 因子：`HM:国泰君安191 Alpha#132`
+  - 表达式：``
+  - 原文定义：（字典未填 definition）
+  - 出处：https://guorn.com/static/upload/file/3/134065454575605.pdf
+
+### `product`（1 条因子）
+- 因子：`HM:WorldQuant Alpha#29`
+  - 表达式：``
+  - 原文定义：（字典未填 definition）
+  - 出处：https://arxiv.org/pdf/1601.00991
+
+### `rolling_ols_beta`（1 条因子）
+- 因子：`HM:贝塔因子（BETA）`
+  - 表达式：``
+  - 原文定义：（字典未填 definition）
+  - 出处：基于日频行情（与所需财报字段）按 Barra CNE5 口径滚动计算；月频取月末截面暴露。
+
+### `ts_argmax`（1 条因子）
+- 因子：`HM:WorldQuant Alpha#57`
+  - 表达式：``
+  - 原文定义：（字典未填 definition）
+  - 出处：https://arxiv.org/pdf/1601.00991
+
+### `行业成分股按自由流通市值加权的换手率`（1 条因子）
+- 因子：`HM:行业低自由流通换手因子`
+  - 表达式：``
+  - 原文定义：（字典未填 definition）
+  - 出处：https://finance.sina.com.cn/stock/stockzmt/2026-12-04/doc-inkaxhpq8738594.shtml
+
+处置：按原文定义实现 → 登记本库算子 → 加进 `integrations/agentmatrix/operators_ext.py` → 跑 `python3 tools/build_operator_patch.py`、`tools/operator_parity.py` 逐点比对 → 重跑流水线。
 
 ## 二、补丁已实现、等上游合入（不算搁置）
 
 - `GROUP_MEAN`：2 条因子 （HM:INDUSTRY_MOM_12_1、HM:产能周期文本因子）
-- `MAX2`：2 条因子 （HM:SHADOW_RATIO_20、HM:TURNOVER_VOL_60）
+- `MAX2`：4 条因子 （HM:1月振幅、HM:1月最大单日收益（彩票偏好）、HM:SHADOW_RATIO_20、HM:TURNOVER_VOL_60）
+- `MIN2`：2 条因子 （HM:1月最小单日收益、HM:WorldQuant Alpha#29）
 - `MULTIRESID`：1 条因子 （HM:IVOL_60）
 - `REGRESID`：1 条因子 （HM:IVOL_60_MKT）
 - `TS_MEDIAN`：1 条因子 （HM:TARGET_RETURN）
@@ -19,6 +54,33 @@
 
 ## 三、需要研究侧给口径（不是算子问题）
 
+- `HM:固定日历增强成长因子 Growth_Cal_LHN`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '：' (U+FF1A)
+- `HM:交易行为合成因子（开源金工）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:ETF流量价格冲击反转因子 EFPI10`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:可解释ML因子（XGBoost+SHAP 分解，A股）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#13`（BLOCKED_FIELDS）：字段未登记：CLOSE
+- `HM:WorldQuant Alpha#3`（BLOCKED_FIELDS）：字段未登记：OPEN
+- `HM:WorldQuant Alpha#16`（BLOCKED_FIELDS）：字段未登记：HIGH
+- `HM:WorldQuant Alpha#55`（BLOCKED_FIELDS）：字段未登记：CLOSE
+- `HM:WorldQuant Alpha#44`（BLOCKED_FIELDS）：字段未登记：HIGH
+- `HM:WorldQuant Alpha#50`（BLOCKED_FIELDS）：字段未登记：VOLUME
+- `HM:WorldQuant Alpha#15`（BLOCKED_FIELDS）：字段未登记：HIGH
+- `HM:WorldQuant Alpha#27`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#59`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#69`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#81`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#88`（BLOCKED_SYNTAX）：规范化失败：decay_linear() 窗口非法
+- `HM:WorldQuant Alpha#24`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#97`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#74`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#84`（BLOCKED_SYNTAX）：规范化失败：ts_max() 窗口非法
+- `HM:WorldQuant Alpha#58`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#62`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#80`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#82`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#23`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#73`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#76`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
 - `HM:深度学习全频段融合因子`（BLOCKED_MODEL）：dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径
 - `HM:Score_v5 深度学习因子`（BLOCKED_MODEL）：dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径
 - `HM:GAN_GRU 因子`（BLOCKED_MODEL）：dl_predict 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径
@@ -27,4 +89,994 @@
 - `HM:宏观新闻跳跃风险因子`（BLOCKED_MODEL）：fama_macbeth 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径
 - `HM:预期特质波动率 Expected IVOL`（BLOCKED_MODEL）：expected_component 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径
 - `HM:债券信号股票因子`（BLOCKED_MODEL）：map_to_equity 属于模型/映射类实现，不是算子库能补的：需要先确定模型与输入口径
+- `HM:Kronos 时序模型直接预测因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '：' (U+FF1A)
+- `HM:Kronos 向量回归因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:ViT 视觉模型 K线因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax. Perhaps you forgot a comma?
+- `HM:行业12个月动量因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业ROE同比改善因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业分析师预期3个月修正因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:Amihud 非流动性因子（A股十分组）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '＝' (U+FF1D)
+- `HM:换手率流动性因子（A股十分组）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax. Perhaps you forgot a comma?
+- `HM:流动性复合得分因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:投资者因子 SophMinusOther（机构持仓）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '「' (U+300C)
+- `HM:Auto-Alpha 自动因子库（框架型）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '＝' (U+FF1D)
+- `HM:AlphaRLM 文献驱动符号因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '、' (U+3001)
+- `HM:60特征 ML 随机折扣因子（SDF）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '、' (U+3001)
+- `HM:盈利-现金流-应计分解因子（A股）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '、' (U+3001)
+- `HM:非经常性损益 NRGLs 因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax. Perhaps you forgot a comma?
+- `HM:SVR 多周期趋势因子（A股）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '、' (U+3001)
+- `HM:成长板 ML 收益预测因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '、' (U+3001)
+- `HM:成长板特质波动率因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:异常分析师覆盖度因子（A股）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '＝' (U+FF1D)
+- `HM:显著性变化因子（A股）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid character '「' (U+300C)
+- `HM:滚动日历增强成长因子 Growth_Cal_Roll`（BLOCKED_SYNTAX）：E_SYNTAX: 不支持的语法节点 Tuple
+- `HM:个股收益共振因子 PC1`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:股票关联中心性因子 Katz`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业盈利质量因子 ROE_TTM 环比增量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业盈利质量因子 单季度ROA 同比增量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业盈利质量因子 销售净利率 TTM 环比增量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业盈利质量因子 销售毛利率累计值同比增量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业成长因子 营业收入 TTM 同比增长率增速`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业成长因子 归母净利润累计值同比增长率增速`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:行业财务杠杆因子 资产负债率同比增量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax. Perhaps you forgot a comma?
+- `HM:行业营运效率因子 总资产周转率同比增量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax. Perhaps you forgot a comma?
+- `HM:对数成交额`（BLOCKED_FIELDS）：字段未登记：avg_amount_1m
+- `HM:Amihud 非流动性`（BLOCKED_FIELDS）：字段未登记：daily_return
+- `HM:1月反转`（BLOCKED_FIELDS）：字段未登记：ret_1m
+- `HM:1月波动率`（BLOCKED_FIELDS）：字段未登记：daily_return
+- `HM:3月波动率`（BLOCKED_FIELDS）：字段未登记：daily_return
+- `HM:6月波动率`（BLOCKED_FIELDS）：字段未登记：daily_return
+- `HM:波动率收敛比`（BLOCKED_FIELDS）：字段未登记：volatility_1m
+- `HM:1月最大单日收益（彩票偏好）`（BLOCKED_FIELDS）：字段未登记：daily_return
+- `HM:1月最小单日收益`（BLOCKED_FIELDS）：字段未登记：daily_return
+- `HM:1月上涨天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: 不支持的语法节点 Compare
+- `HM:波动率调整动量`（BLOCKED_FIELDS）：字段未登记：ret_3m
+- `HM:14日相对强弱指标（RSI）`（BLOCKED_FIELDS）：字段未登记：up_move
+- `HM:布林带位置`（BLOCKED_FIELDS）：字段未登记：bollinger_lower_20_2
+- `HM:净资产收益率（TTM）`（BLOCKED_FIELDS）：字段未登记：net_profit_ttm
+- `HM:总资产收益率（TTM）`（BLOCKED_FIELDS）：字段未登记：net_profit_ttm
+- `HM:销售净利率（TTM）`（BLOCKED_FIELDS）：字段未登记：net_profit_ttm
+- `HM:营业收入同比增长率`（BLOCKED_FIELDS）：字段未登记：revenue_yoy
+- `HM:净利润同比增长率`（BLOCKED_FIELDS）：字段未登记：profit_yoy
+- `HM:每股收益同比增长率`（BLOCKED_FIELDS）：字段未登记：eps_yoy
+- `HM:资产负债率（Quant API v2 factor_monthly）`（BLOCKED_FIELDS）：字段未登记：liabilities
+- `HM:总资产周转率（TTM）`（BLOCKED_FIELDS）：字段未登记：revenue_ttm
+- `HM:WorldQuant Alpha#1`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#7`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#9`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#10`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#17`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#21`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#25`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#28`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#31`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#33`（BLOCKED_SYNTAX）：不支持的运算符 BitXor
+- `HM:WorldQuant Alpha#36`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#39`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#41`（BLOCKED_SYNTAX）：不支持的运算符 BitXor
+- `HM:WorldQuant Alpha#43`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#46`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#47`（BLOCKED_FIELDS）：字段未登记：adv20
+- `HM:WorldQuant Alpha#48`（BLOCKED_SYNTAX）：E_SYNTAX: 不支持的语法节点 Attribute
+- `HM:WorldQuant Alpha#49`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#51`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#54`（BLOCKED_SYNTAX）：不支持的运算符 BitXor
+- `HM:WorldQuant Alpha#60`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#61`（BLOCKED_SYNTAX）：规范化失败：ts_min() 窗口非法
+- `HM:WorldQuant Alpha#63`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#64`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#65`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#66`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#67`（BLOCKED_SYNTAX）：规范化失败：ts_min() 窗口非法
+- `HM:WorldQuant Alpha#68`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#70`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#71`（BLOCKED_SYNTAX）：规范化失败：ts_rank() 窗口非法
+- `HM:WorldQuant Alpha#72`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#75`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#77`（BLOCKED_SYNTAX）：规范化失败：decay_linear() 窗口非法
+- `HM:WorldQuant Alpha#78`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#79`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#85`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#86`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WorldQuant Alpha#87`（BLOCKED_SYNTAX）：规范化失败：delta() 窗口非法
+- `HM:WorldQuant Alpha#89`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#90`（BLOCKED_SYNTAX）：规范化失败：ts_max() 窗口非法
+- `HM:WorldQuant Alpha#91`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#92`（BLOCKED_SYNTAX）：规范化失败：decay_linear() 窗口非法
+- `HM:WorldQuant Alpha#93`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#94`（BLOCKED_SYNTAX）：规范化失败：ts_min() 窗口非法
+- `HM:WorldQuant Alpha#95`（BLOCKED_SYNTAX）：规范化失败：ts_min() 窗口非法
+- `HM:WorldQuant Alpha#96`（BLOCKED_SYNTAX）：规范化失败：correlation() 窗口非法
+- `HM:WorldQuant Alpha#98`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#99`（BLOCKED_SYNTAX）：规范化失败：ts_sum() 窗口非法
+- `HM:WorldQuant Alpha#100`（BLOCKED_SYNTAX）：E_SYNTAX: 不支持的语法节点 Attribute
+- `HM:国泰君安191 Alpha#001`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#002`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#003`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#004`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#005`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#006`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#007`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#008`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#009`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#010`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#011`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#012`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#013`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#014`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#015`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#016`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#017`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#018`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#019`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#020`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#021`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#022`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#023`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#024`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#025`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#026`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#027`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#028`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#029`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#030`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#031`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#032`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#033`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#034`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#035`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#036`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#037`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#038`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#039`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#040`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#041`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#042`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#043`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#044`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#045`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#046`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#047`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#048`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#049`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#052`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#053`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#054`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#055`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#056`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#057`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#058`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#059`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#060`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#061`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#063`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#064`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#065`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#066`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#067`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#068`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#069`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#071`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#072`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#073`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#074`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#075`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#076`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#077`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#078`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#080`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#081`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#082`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#083`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#085`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#086`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#087`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#088`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#089`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#090`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#091`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#092`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#093`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#094`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#095`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#096`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#097`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#098`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#099`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#100`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#101`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#103`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#104`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#105`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#106`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#107`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#108`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#109`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#110`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#111`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#112`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#113`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#114`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#115`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#116`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#117`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#118`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#119`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#120`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#121`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#122`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#123`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#124`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#125`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#126`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#127`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#128`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#129`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#130`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#131`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#134`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#135`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#136`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#137`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#138`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#139`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#140`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#141`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#142`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#143`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#144`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#145`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#146`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#147`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#148`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#149`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#150`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#151`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#152`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#154`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#155`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#156`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#157`（BLOCKED_SYNTAX）：E_SYNTAX: unmatched ')'
+- `HM:国泰君安191 Alpha#158`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#159`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#160`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#161`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#162`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#163`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#164`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#165`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#166`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#167`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#168`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#169`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#170`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#171`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#172`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#173`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#174`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#175`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#176`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#178`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#179`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#180`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#181`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#184`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#185`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#186`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#187`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#188`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#189`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#190`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:国泰君安191 Alpha#191`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日指数移动平均（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日简单移动平均（MA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日简单移动平均（MA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日简单移动平均（MA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日简单移动平均（MA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日平均真实波幅（ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日平均真实波幅（ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日平均真实波幅（ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日平均真实波幅（ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日相对强弱指标（RSI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日相对强弱指标（RSI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日相对强弱指标（RSI）（通达信经典技术指标体系）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日相对强弱指标（RSI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日乖离率（BIAS）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日乖离率（BIAS）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日乖离率（BIAS）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:多空指数（BBI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日威廉指标（WR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日威廉指标（WR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日商品通道指标（CCI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日商品通道指标（CCI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日上升动向线（PDI，6日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日下降动向线（MDI，6日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日平均动向指数（ADX，6日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日动向评估指数（ADXR，6日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日上升动向线（PDI，3日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日下降动向线（MDI，3日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日平均动向指数（ADX，3日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日动向评估指数（ADXR，3日平滑）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日布林带上轨（中轨+2倍标准差）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日布林带中轨（收盘均线）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日布林带下轨（中轨-2倍标准差）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日布林带上轨（中轨+2倍标准差）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日布林带中轨（收盘均线）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日布林带下轨（中轨-2倍标准差）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日心理线（PSY）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:PSY(12) 的 6日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日心理线（PSY）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:PSY(20) 的 10日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日变动率（ROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:ROC(12) 的 6日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日动量（MTM）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:MTM(12) 的 6日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日三重指数平滑均线（TRIX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:TRIX(12) 的 20日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日三重指数平滑均线（TRIX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:TRIX(9) 的 15日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日容量比率（VR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日容量比率（VR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日中间意愿指标（CR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日中间意愿指标（CR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日人气指标（AR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日意愿指标（BR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:能量潮（OBV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日资金流量指标（MFI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日资金流量指标（MFI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日区间震荡线（DPO，前移10日）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:DPO 的 6日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日唐安奇通道上轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日唐安奇通道中轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日唐安奇通道下轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日唐安奇通道上轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日唐安奇通道中轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日唐安奇通道下轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:肯特纳通道上轨（中轨+2×ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:肯特纳通道中轨（EMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:肯特纳通道下轨（中轨-2×ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日简易波动指标（EMV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:EMV(14) 的 9日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:梅斯线（MASS，9/25）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:MASS 的 6日移动平均`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:平行线差 DIF（DFMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:平行线差 DIFMA（DEA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日收盘价标准差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收盘价标准差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日ATR相对水平`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:布林带带宽`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日EMA横截面百分位`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量价相关合成因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:日内振幅`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:趋势强度合成因子`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日价格变动率（ROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日价格变动率（ROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日价格变动率（ROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日价格变动率（ROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日价格变动率（ROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日乖离率（BIAS）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日乖离率（BIAS）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日乖离率（BIAS）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日Aroon上升指标`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日Aroon下降指标`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:BBI乖离（BBIC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日商品通道指标（CCI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日商品通道指标（CCI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:88日商品通道指标（CCI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日三重指数平滑均线（TRIX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日三重指数平滑均线（TRIX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:近1月累计价格动量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:近3月累计价格动量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:近1年累计价格动量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:近1月收益横截面排名`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52周价格区间位置`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:多头力道（Bull Power）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:空头力道（Bear Power）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:量价趋势指标（VPT）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:单日量价趋势（VPT）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:单日VPT的6日均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:单日VPT的12日均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:近1月成交量动量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日价格线性回归斜率（PLRC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日价格线性回归斜率（PLRC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日价格线性回归斜率（PLRC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日成交量滚动均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日成交量滚动均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日成交量滚动均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日成交量滚动均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日成交量滚动均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:240日成交量滚动均值`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日量比（DAVOL）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日量比（DAVOL）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量比（DAVOL）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:换手率波动率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日成交额均值（TVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日成交额标准差（TVSTD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日成交额均值（TVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日成交额标准差（TVSTD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日成交量EMA（VEMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日成交量EMA（VEMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日成交量EMA（VEMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日成交量EMA（VEMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:人气指标（AR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:意愿指标（BR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:AR-BR组合指标`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日平均真实波幅（ATR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:成交量MACD DIFF（VDIFF）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:成交量MACD DEA（VDEA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:成交量MACD（VMACD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:成交量震荡指标（VOSC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:容量比率（VR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日成交量变动率（VROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日成交量变动率（VROC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:威廉变异离散量（WVAD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:WVAD移动平均（MAWVAD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日资金流（Money Flow）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日EMA乖离（EMAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日EMA乖离（EMAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日EMA乖离（EMAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日EMA乖离（EMAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日EMA乖离（EMAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日均线比率（MAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日均线比率（MAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日均线比率（MAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日均线比率（MAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日均线比率（MAC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:双均线差（MACDC）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:布林带上轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:布林带下轨`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收益率方差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日夏普比率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收益率偏度`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收益率峰度`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收益率方差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日夏普比率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收益率偏度`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收益率峰度`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日收益率方差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日夏普比率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日收益率偏度`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:120日收益率峰度`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:日收益波动率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:历史波动率（Sigma）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:残差波动率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:累积区间位置`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:流动性（风格因子）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:月换手率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:年换手率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:季换手率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:贝塔（Beta）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线实体幅度（KMID）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线全长幅度（KLEN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线实体占全长比（KMID2）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线上影幅度（KUP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线上影占全长比（KUP2）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线下影幅度（KLOW）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线下影占全长比（KLOW2）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线重心偏移（KSFT）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:K线重心偏移占全长比（KSFT2）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:开盘价相对收盘价（OPEN0）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:最高价相对收盘价（HIGH0）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:最低价相对收盘价（LOW0）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:成交均价相对收盘价（VWAP0）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日前收盘相对现价比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日前收盘相对现价比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日前收盘相对现价比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日前收盘相对现价比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日前收盘相对现价比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日收盘均线相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日收盘均线相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收盘均线相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日收盘均线相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收盘均线相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日收盘标准差相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日收盘标准差相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收盘标准差相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日收盘标准差相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收盘标准差相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日价格趋势斜率（BETA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日价格趋势斜率（BETA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日价格趋势斜率（BETA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日价格趋势斜率（BETA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日趋势拟合优度（RSQR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日趋势拟合优度（RSQR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日趋势拟合优度（RSQR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日趋势拟合优度（RSQR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日趋势拟合优度（RSQR）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日趋势回归残差（RESI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日趋势回归残差（RESI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日趋势回归残差（RESI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日趋势回归残差（RESI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日趋势回归残差（RESI）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日最高价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日最高价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日最高价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日最高价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日最高价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日最低价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日最低价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日最低价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日最低价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日最低价相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日收盘80%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日收盘80%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收盘80%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日收盘80%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收盘80%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日收盘20%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日收盘20%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收盘20%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日收盘20%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收盘20%分位相对现价`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日收盘时序百分位`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日收盘时序百分位`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日收盘时序百分位`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日收盘时序百分位`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日收盘时序百分位`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日随机指标（RSV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日随机指标（RSV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日随机指标（RSV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日随机指标（RSV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日随机指标（RSV）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日最高价位置指数（IMAX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日最高价位置指数（IMAX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日最高价位置指数（IMAX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日最高价位置指数（IMAX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日最高价位置指数（IMAX）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日最低价位置指数（IMIN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日最低价位置指数（IMIN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日最低价位置指数（IMIN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日最低价位置指数（IMIN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日最低价位置指数（IMIN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日高低点位置差（IMXD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日高低点位置差（IMXD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日高低点位置差（IMXD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日高低点位置差（IMXD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日高低点位置差（IMXD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日量价相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日量价相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量价相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日量价相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日量价相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日量价变化相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日量价变化相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量价变化相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日量价变化相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日量价变化相关系数`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日上涨天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日上涨天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日上涨天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日上涨天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日上涨天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日下跌天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日下跌天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日下跌天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日下跌天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日下跌天数占比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日涨跌天数占比差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日涨跌天数占比差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日涨跌天数占比差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日涨跌天数占比差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日涨跌天数占比差`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日上涨幅度占比（SUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日上涨幅度占比（SUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日上涨幅度占比（SUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日上涨幅度占比（SUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日上涨幅度占比（SUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日下跌幅度占比（SUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日下跌幅度占比（SUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日下跌幅度占比（SUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日下跌幅度占比（SUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日下跌幅度占比（SUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日涨跌幅占比差（SUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日涨跌幅占比差（SUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日涨跌幅占比差（SUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日涨跌幅占比差（SUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日涨跌幅占比差（SUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日成交量均值相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日成交量均值相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日成交量均值相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日成交量均值相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日成交量均值相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日成交量标准差相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日成交量标准差相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日成交量标准差相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日成交量标准差相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日成交量标准差相对当量`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日量价波动率（WVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日量价波动率（WVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量价波动率（WVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日量价波动率（WVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日量价波动率（WVMA）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日放量上涨占比（VSUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日放量上涨占比（VSUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日放量上涨占比（VSUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日放量上涨占比（VSUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日放量上涨占比（VSUMP）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日放量下跌占比（VSUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日放量下跌占比（VSUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日放量下跌占比（VSUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日放量下跌占比（VSUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日放量下跌占比（VSUMN）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日量能方向差（VSUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日量能方向差（VSUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日量能方向差（VSUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日量能方向差（VSUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:60日量能方向差（VSUMD）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:59日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:58日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:57日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:56日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:55日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:54日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:53日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:51日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:49日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:48日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:47日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:46日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:45日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:44日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:43日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:42日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:41日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:39日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:38日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:37日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:36日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:35日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:34日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:33日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:32日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:31日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:29日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:28日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:27日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:23日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:22日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:21日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:19日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:18日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:17日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:16日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:13日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:11日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:8日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:4日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:3日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:2日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:1日前收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:当日收盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:59日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:58日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:57日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:56日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:55日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:54日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:53日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:51日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:49日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:48日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:47日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:46日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:45日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:44日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:43日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:42日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:41日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:39日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:38日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:37日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:36日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:35日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:34日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:33日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:32日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:31日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:29日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:28日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:27日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:23日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:22日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:21日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:19日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:18日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:17日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:16日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:13日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:11日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:8日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:4日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:3日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:2日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:1日前开盘价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:59日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:58日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:57日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:56日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:55日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:54日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:53日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:51日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:49日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:48日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:47日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:46日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:45日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:44日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:43日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:42日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:41日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:39日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:38日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:37日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:36日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:35日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:34日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:33日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:32日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:31日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:29日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:28日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:27日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:23日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:22日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:21日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:19日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:18日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:17日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:16日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:13日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:11日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:8日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:4日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:3日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:2日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:1日前最高价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:59日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:58日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:57日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:56日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:55日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:54日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:53日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:51日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:49日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:48日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:47日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:46日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:45日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:44日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:43日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:42日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:41日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:39日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:38日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:37日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:36日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:35日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:34日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:33日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:32日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:31日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:29日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:28日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:27日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:23日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:22日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:21日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:19日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:18日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:17日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:16日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:13日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:11日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:8日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:4日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:3日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:2日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:1日前最低价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:59日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:58日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:57日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:56日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:55日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:54日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:53日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:51日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:49日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:48日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:47日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:46日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:45日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:44日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:43日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:42日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:41日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:39日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:38日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:37日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:36日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:35日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:34日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:33日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:32日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:31日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:29日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:28日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:27日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:23日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:22日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:21日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:19日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:18日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:17日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:16日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:13日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:11日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:8日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:4日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:3日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:2日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:1日前成交均价（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:59日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:58日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:57日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:56日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:55日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:54日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:53日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:52日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:51日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:50日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:49日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:48日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:47日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:46日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:45日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:44日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:43日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:42日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:41日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:39日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:38日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:37日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:36日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:35日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:34日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:33日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:32日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:31日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:30日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:29日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:28日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:27日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:26日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:25日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:24日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:23日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:22日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:21日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:19日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:18日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:17日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:16日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:15日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:14日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:13日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:12日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:11日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:10日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:9日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:8日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:7日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:6日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:4日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:3日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:2日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:1日前成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:当日成交量（归一）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:规模因子（SIZE）`（BLOCKED_FIELDS）：字段未登记：total_shares
+- `HM:动量因子（MOMENTUM）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid decimal literal
+- `HM:账面市值比因子（BTOP）`（BLOCKED_FIELDS）：字段未登记：book_value
+- `HM:盈利收益率因子（EARNYILD）`（BLOCKED_FIELDS）：字段未登记：net_profit_ttm
+- `HM:成长因子（GROWTH）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax. Perhaps you forgot a comma?
+- `HM:杠杆因子（LEVERAGE）`（BLOCKED_FIELDS）：字段未登记：total_liability
+- `HM:流动性因子（LIQUIDITY）`（BLOCKED_FIELDS）：字段未登记：w1
+- `HM:非线性规模因子（NLIZE）`（BLOCKED_SYNTAX）：E_SYNTAX: 不支持的语法节点 List
+- `HM:特质残差波动率因子（RESVOL）`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:换手率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:5日平均换手率`（BLOCKED_FIELDS）：字段未登记：过去5个交易日换手率的算术平均值
+- `HM:20日平均换手率（JQ/GM 风格因子体系）`（BLOCKED_FIELDS）：字段未登记：过去20个交易日换手率的算术平均值
+- `HM:60日平均换手率`（BLOCKED_FIELDS）：字段未登记：过去60个交易日换手率的算术平均值
+- `HM:120日平均换手率`（BLOCKED_FIELDS）：字段未登记：过去120个交易日换手率的算术平均值
+- `HM:5日与120日平均换手率之比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:20日与120日平均换手率之比`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
+- `HM:40日平均换手率`（BLOCKED_SYNTAX）：E_SYNTAX: invalid syntax
 - `HM:SUE`（BLOCKED_WINDOW）：窗口/次幂参数未绑定到具体数值：n

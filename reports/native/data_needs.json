@@ -1,6 +1,6 @@
 {
-  "waiting": 25,
-  "field_count": 70,
+  "waiting": 26,
+  "field_count": 71,
   "fields": {
     "cap": {
       "contract": {
@@ -15,6 +15,7 @@
         "HM:DIVYIELD",
         "HM:EP_TTM",
         "HM:SP_TTM",
+        "HM:WorldQuant Alpha#56",
         "HM:总量净股票发行 NSI"
       ]
     },
@@ -520,6 +521,17 @@
         "HM:PLEDGE_RATIO"
       ]
     },
+    "returns": {
+      "contract": {
+        "unit": "小数",
+        "axis": "exchange_session",
+        "basis": "由同一复权基准的收盘价派生",
+        "blocked_if": "自动填充空价、跨股票取昨收"
+      },
+      "factors": [
+        "HM:WorldQuant Alpha#56"
+      ]
+    },
     "rev_q": {
       "contract": {
         "unit": "元",
@@ -846,6 +858,15 @@
       "fields": [
         "cap",
         "net_issuance"
+      ],
+      "reason": ""
+    },
+    {
+      "factor_id": "HM:WorldQuant Alpha#56",
+      "formula": "(0 - (1 * (RANK((SUM(RETURNS, 10) / SUM(SUM(RETURNS, 2), 3))) * RANK((RETURNS * CAP)))))",
+      "fields": [
+        "cap",
+        "returns"
       ],
       "reason": ""
     },

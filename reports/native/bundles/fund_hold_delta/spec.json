@@ -27,8 +27,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "机构持仓",
-    "机构持仓变化"
+    "机构与持仓",
+    "公募与机构持仓"
   ],
   "notes": [
     "目标公式：((FUND_HOLD_MV / FREE_FLOAT_CAP) - (FUND_HOLD_MV_REPORT_LAG1 / FREE_FLOAT_CAP_REPORT_LAG1))",

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "20日最大单日收益",
   "factor_id": "HM:MAXRET_20",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：复权日收益",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
   "formula": "MAX(RETURNS, 20)",
   "description": "近 20 个交易日中最高的单日涨幅，刻画极端上涨倾向。",
   "frequency": "day",
@@ -26,8 +26,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "风险",
-    "彩票型偏好"
+    "情绪与文本",
+    "交易行为偏差"
   ],
   "notes": [
     "目标公式：MAX(RETURNS, 20)",

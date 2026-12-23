@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "隔夜收益动量（20日）",
   "factor_id": "HM:NRET_20",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：开盘价、昨收",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/券商研报_东吴证券_技术分析拥抱选股因子十七_PLUS的新K线_20261203.pdf",
   "formula": "MEAN(((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1), 20)",
   "description": "近 20 日隔夜收益（昨收到今开）均值，衡量夜间信息带来的收益延续性。",
   "frequency": "day",
@@ -28,8 +28,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "动量",
-    "隔夜收益"
+    "量价",
+    "反转"
   ],
   "notes": [
     "目标公式：MEAN(((OPEN / ((CLOSE) - DELTA(CLOSE, 1))) - 1), 20)",

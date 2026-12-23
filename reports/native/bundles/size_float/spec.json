@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "display_name": "流通市值（对数）",
   "factor_id": "HM:SIZE_FLOAT",
-  "source_document": "真实A股行情/财务（新浪财经 akshare）· 输入：流通股数、未复权收盘价",
+  "source_document": "https://hanming-c.github.io/factor-lit/pdf/[5]申万宏源-中美股市风格共振.pdf ; https://hanming-c.github.io/factor-lit/pdf/[8]东方证券-高波动风格强势.pdf",
   "formula": "LOG((FLOAT_SHARES * CLOSE))",
   "description": "流通股本与收盘价乘积的自然对数，衡量可自由流通的市值规模。",
   "frequency": "day",
@@ -25,8 +25,8 @@
   ],
   "neutralization": [],
   "tags": [
-    "规模",
-    "市值"
+    "风险与风格",
+    "规模"
   ],
   "notes": [
     "目标公式：LOG((FLOAT_SHARES * CLOSE))",
