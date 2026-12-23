@@ -32,7 +32,7 @@ inputs:
 outputs:
   - float64 Series，0–1
 
-example: group_rank(rev_yoy, industry)
+example: group_rank(close, industry)
 
 impl_backend: groupby([date, group]).rank(pct=True)
 

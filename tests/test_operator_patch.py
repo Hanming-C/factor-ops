@@ -87,20 +87,36 @@ def test_patched_upstream_capabilities_all_true(patched_upstream: Path):
                                  "FACTOR_OPS_UPSTREAM": str(patched_upstream)})
     assert result.returncode == 0, result.stderr[-600:]
     extension = json.loads(result.stdout)
-    assert len(extension) == 15 and all(extension.values())
+    from factor_ops import upstream as upstream_module
+    assert len(extension) == len(upstream_module.EXTENSION_PROBES) and all(extension.values())
 
 
 def test_patched_upstream_compiles_more_factors(patched_upstream: Path):
     """补丁前后：进目标词汇的条数与仍然缺的算子，都要有实际差别。"""
-    before = run_tool("native_sync.py", upstream.locate(), "--compile-only",
-                      "--out", str(patched_upstream.parent / "out-before"))
-    after = run_tool("native_sync.py", patched_upstream, "--compile-only",
-                     "--out", str(patched_upstream.parent / "out-after"))
-    assert before.returncode == 0 and after.returncode == 0, (before.stderr[-400:], after.stderr[-400:])
-    gap_before = json.loads((patched_upstream.parent / "out-before" / "native_gaps.json").read_text(encoding="utf-8"))
-    gap_after = json.loads((patched_upstream.parent / "out-after" / "native_gaps.json").read_text(encoding="utf-8"))
-    assert "ZSCORE" in gap_before["operators"]
-    assert "ZSCORE" not in gap_after["operators"]
-    # 仍然缺的只剩模型/映射类，不是算子问题
-    assert set(gap_after["operators"]) <= {"dl_predict", "sde_vol", "expected_component",
-                                           "fama_macbeth", "map_to_equity"}
+    import csv
+    dictionary = patched_upstream.parent / 'fixture.csv'
+    with dictionary.open('w', newline='', encoding='utf-8') as handle:
+        writer = csv.writer(handle)
+        writer.writerow(['factor_id', 'calc_expr'])
+        for n, expr in enumerate(['zscore(close)', 'max(close,open)', 'ts_median(close,5)',
+                                  'industry_mean(close,industry)', 'ts_product(close,3)']):
+            writer.writerow([f'HM:case{n}', expr])
+    common = ['--dictionary',str(dictionary),'--compile-only','--out']
+    for prefix, checkout in [('before',upstream.locate()), ('after',patched_upstream)]:
+        out = patched_upstream.parent / prefix
+        proc=run_tool('native_sync.py',checkout,*common,str(out))
+        assert proc.returncode==0,proc.stderr[-500:]
+        report=json.loads((out/'native_report.json').read_text())
+        if prefix=='before':
+            assert set(report['operator_gaps'])=={'ZSCORE','MAX2','TS_MEDIAN','GROUP_MEAN','TS_PRODUCT'}
+        else:
+            assert report['operator_gaps']=={} and report['native_compiled']==5
+
+
+def test_product_registration(patched_upstream):
+    assert 'TS_PRODUCT' in upstream.EXTENSION_PROBES
+    result = run_tool('operator_parity.py', patched_upstream, '--json')
+    checks = json.loads(result.stdout)['results']
+    for op in ('TS_PRODUCT','SCALE','COV','DECAY_LINEAR'):
+        row = next(x for x in checks if x['formula'].startswith(op+'('))
+        assert row['status']=='passed' and row['points']>0 and not row['mask_mismatch'],row

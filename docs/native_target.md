@@ -7,6 +7,10 @@
 | 自包含（0.9 起） | `tools/agentmatrix_sync.py` | 生成一份独立 Python 实现，三文件齐全 | 只能说"能跑"，不能说"用的是目标算子" |
 | 原生（1.0 起） | `tools/native_sync.py` | 生成 GTJA 风格公式 + 一个 `compute` 转调目标 `compile_formula` | 能：公式先在目标解析器里解析成功，再在目标算子库上算出值 |
 
+## 当前独立库接入
+
+[ashare-ops](../src/ashare_ops/README.md) 支持另一种显式接入：预装包后用 `make_factor` 暴露 `compute(panel)`。下文是原生路径的历史说明。现有补丁另注册 `TS_PRODUCT`，复用上游函数。`avg` 取两端均值，不是 `MEAN`。
+
 ## 一、上游锁定
 
 `upstream/agentmatrix-research` 是只读子模块，版本记在 `upstream/LOCK.json`
@@ -23,7 +27,7 @@ python3 -m pytest tests/test_native.py -q    # 子模块缺失时这些用例整
 
 | 本库 | 目标 | 说明 |
 |---|---|---|
-| `avg` / `ts_mean` | `MEAN` | 满窗 `min_periods`，与目标一致 |
+| `ts_mean` | `MEAN` | 满窗 `min_periods`，与目标一致 |
 | `stddev` / `ts_std` | `STD` | `ddof=0`，与目标一致 |
 | `ts_sum` / `ts_max` / `ts_min` | `SUM` / `MAX` / `MIN` | 窗口算子 |
 | `delta` / `ts_delta` | `DELTA` | |

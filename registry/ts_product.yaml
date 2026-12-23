@@ -1,0 +1,23 @@
+id: "OPS_TS_PRODUCT"
+name: "ts_product"
+name_zh: "滚动连乘"
+category: "time_series"
+signature: "ts_product(x, d) -> Series"
+definition: "过去 d 个交易日之积，满窗才出值"
+params: {"d": "正整数"}
+grouping: "按 code、date 升序"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "d"
+min_history: "d"
+lookahead: false
+inputs: ["x", "d"]
+outputs: ["原索引 Series"]
+example: "ts_product(close, 5)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_ashare_ops.py"
+reference_impl: "过去 d 个交易日之积，满窗才出值"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["口径与目标实现一致，逐点可比"]
+aliases: [product]

@@ -42,6 +42,7 @@ NAMESPACE_ANCHOR = '''    namespace: dict[str, object] = {
         "pd": pd,'''
 
 NEW_IMPORTS = '''# factor-ops 补齐的算子实现（新增文件，不改既有实现）
+from research_core.factor_lab.operators import ts_product
 from research_core.factor_lab.operators_ext import (
     cross_sectional_winsorize,
     cross_sectional_zscore,
@@ -68,6 +69,7 @@ NEW_TABLE = '''    "CORR":          ("rolling_corr",          2),
     # ↓ 由 factor-ops 补齐：目标词汇表原本没有这些名字（语义按 factor-ops 登记口径）
     "TS_MEDIAN":     ("ts_median",              1),
     "TS_COUNT":      ("ts_count",               1),
+    "TS_PRODUCT":    ("ts_product",             1),
     "ZSCORE":        ("cross_sectional_zscore",  1),
     "WINSORIZE":     ("cross_sectional_winsorize", 1),
     "VECTOR_STD":    ("vector_std",             1),
@@ -98,6 +100,7 @@ NEW_NAMESPACE = '''    namespace: dict[str, object] = {
         "MIN2": min2,
         "ts_median": ts_median,
         "ts_count": ts_count,
+        "ts_product": ts_product,
         "cross_sectional_zscore": cross_sectional_zscore,
         "cross_sectional_winsorize": cross_sectional_winsorize,
         "group_mean": group_mean,

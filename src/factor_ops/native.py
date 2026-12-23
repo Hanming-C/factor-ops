@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 from . import __version__
 from . import upstream
-from .expr import analyze, clean, known
+from .expr import ALIASES, analyze, clean, known
 from .lowering import lower
 from .target_agentmatrix import slug_for
 
@@ -43,6 +43,9 @@ NATIVE_OPS: dict[str, str] = {
     "correlation": "CORR",
     "ts_corr": "CORR",
     "ols_slope": "REGBETA",
+    "covariance": "COV",
+    "scale": "SCALE",
+    "decay_linear": "DECAY_LINEAR",
 }
 
 #: 目标端**现有词汇之外**的算子：我们算子 → (目标名, 形态)。
@@ -52,6 +55,7 @@ NATIVE_EXT_OPS: dict[str, tuple[str, str]] = {
     "winsorize": ("WINSORIZE", "panel1"),
     "ts_median": ("TS_MEDIAN", "windowed"),
     "ts_count": ("TS_COUNT", "windowed"),
+    "ts_product": ("TS_PRODUCT", "windowed"),
     "count": ("TS_COUNT", "windowed"),
     "vector_std": ("VECTOR_STD", "panel1"),
     "vector_mean": ("VECTOR_MEAN", "panel1"),
@@ -68,7 +72,7 @@ NATIVE_EXT_OPS: dict[str, tuple[str, str]] = {
 }
 
 #: 需要 (x, d) 两个参数、且目标端按窗口透传的算子。
-NATIVE_WINDOWED = {"MEAN", "STD", "SUM", "MAX", "MIN", "TS_RANK", "DELTA"}
+NATIVE_WINDOWED = {"MEAN", "STD", "SUM", "MAX", "MIN", "TS_RANK", "DELTA", "DECAY_LINEAR"}
 
 #: 字段名 → 目标公式里的写法（目标端按 name.upper()，再回落 name.lower()）。
 NATIVE_FIELDS = {
@@ -195,6 +199,7 @@ class _Lower:
         raise NativeError(STATUS_SYNTAX, "不支持的语法节点 " + type(node).__name__)
 
     def _call(self, name: str, args: list[ast.AST]) -> str:
+        name = ALIASES.get(name, name)   # 平台别名（rolling_ols_beta 等）先归一到规范名
         if name in ("delay", "ts_delay"):
             if len(args) != 2:
                 raise NativeError(STATUS_SYNTAX, f"{name} 需要 (x, d)")
@@ -250,15 +255,22 @@ class _Lower:
                 raise NativeError(STATUS_SYNTAX, f"{name} 需要 (x, d)")
             return f"{target}({self.emit(args[0])}, {_num(args[1])})"
 
+        if target == "SCALE":
+            # scale(x) 或 scale(x, a)：目标端 SCALE(x, a) 语义为 x·a/Σ|x|
+            if len(args) not in (1, 2):
+                raise NativeError(STATUS_SYNTAX, "scale 需要 (x) 或 (x, a)")
+            a = _num(args[1]) if len(args) == 2 else "1"
+            return f"SCALE({self.emit(args[0])}, {a})"
+
         if target == "RANK":
             if len(args) != 1:
                 raise NativeError(STATUS_SYNTAX, "rank 只需要一个参数")
             return f"RANK({self.emit(args[0])})"
 
-        if target == "CORR":
+        if target in ("CORR", "COV"):
             if len(args) != 3:
                 raise NativeError(STATUS_SYNTAX, "correlation 需要 (x, y, d)")
-            return f"CORR({self.emit(args[0])}, {self.emit(args[1])}, {_num(args[2])})"
+            return f"{target}({self.emit(args[0])}, {self.emit(args[1])}, {_num(args[2])})"
 
         if target == "REGBETA":
             if len(args) != 3:
@@ -570,6 +582,7 @@ class NativeBundle:
     status: str
     slug: str
     formula: str | None
+    expression: str = ""
     files: dict[str, str] = field(default_factory=dict)
     required: list[str] = field(default_factory=list)
     reason: str = ""
@@ -594,14 +607,15 @@ def compile_record(record: dict, *, with_golden: bool = True) -> NativeBundle:
     lowering = to_native(normalized)
     if not lowering.ok:
         return NativeBundle(lowering.status, slug, lowering.formula, reason=lowering.reason,
-                            missing=lowering.missing, notes=lowering.notes)
+                            missing=lowering.missing, notes=lowering.notes,
+                            expression=lowering.expression)
 
     info = analyze(lowering.expression)
     unresolved = sorted(set(info.unknown_fields))
     if unresolved:
         return NativeBundle(STATUS_FIELDS, slug, lowering.formula,
                             reason="字段未登记（需先补字段口径）：" + ", ".join(unresolved),
-                            missing=unresolved)
+                            missing=unresolved, expression=lowering.expression)
     required = required_columns(lowering.expression)
 
     periods = history_days(lowering.expression)
@@ -618,5 +632,6 @@ def compile_record(record: dict, *, with_golden: bool = True) -> NativeBundle:
         "test_factor.py": TEST_FILE.format(display=display, slug=slug, golden=values,
                                           periods=periods, required=required),
     }
-    return NativeBundle(STATUS_OK, slug, lowering.formula, files=files, required=required,
+    return NativeBundle(STATUS_OK, slug, lowering.formula, expression=lowering.expression,
+                        files=files, required=required,
                         notes=lowering.notes, requires_patch=patch_ops)

@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "3.1.0",
   "operators": {
     "abs": {
       "id": "MATH_ABS",
@@ -101,6 +101,78 @@
       "status": "tested",
       "_file": "correlation.yaml"
     },
+    "covariance": {
+      "id": "OPS_COVARIANCE",
+      "name": "covariance",
+      "name_zh": "滚动样本协方差",
+      "category": "time_series",
+      "signature": "covariance(x, y, d) -> Series",
+      "definition": "过去 d 个交易日的样本协方差（ddof=1），满窗才出值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "y",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "covariance(close, open, 20)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "过去 d 个交易日的样本协方差（ddof=1），满窗才出值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "aliases": [
+        "ts_covariance"
+      ],
+      "_file": "covariance.yaml"
+    },
+    "decay_linear": {
+      "id": "OPS_DECAY_LINEAR",
+      "name": "decay_linear",
+      "name_zh": "线性衰减加权平均",
+      "category": "time_series",
+      "signature": "decay_linear(x, d) -> Series",
+      "definition": "窗口内按 1..d 线性加权（最新权重最大）后除以权重和，满窗才出值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "decay_linear(close, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "窗口内按 1..d 线性加权（最新权重最大）后除以权重和，满窗才出值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "_file": "decay_linear.yaml"
+    },
     "delay": {
       "id": "TS_DELAY",
       "name": "delay",
@@ -198,7 +270,7 @@
       "outputs": [
         "float64 Series，0–1"
       ],
-      "example": "group_rank(rev_yoy, industry)",
+      "example": "group_rank(close, industry)",
       "impl_backend": "groupby([date, group]).rank(pct=True)",
       "tests": "tests/test_group_ops.py",
       "reference_impl": "手算组内百分位",
@@ -232,7 +304,7 @@
       "outputs": [
         "float64 Series"
       ],
-      "example": "mom_12_1 - industry_mean(mom_12_1, industry)",
+      "example": "industry_mean(close, industry)",
       "impl_backend": "groupby([date, group]).transform",
       "tests": "tests/test_group_ops.py",
       "reference_impl": "手算组内均值",
@@ -243,6 +315,9 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
+      "aliases": [
+        "group_mean"
+      ],
       "_file": "industry_mean.yaml"
     },
     "industry_median": {
@@ -267,7 +342,7 @@
       "outputs": [
         "float64 Series"
       ],
-      "example": "(cfo_ttm + rd_ttm) / ta - industry_median((cfo_ttm + rd_ttm) / ta, peers=25)",
+      "example": "industry_median(close, industry)",
       "impl_backend": "groupby([date, group]).transform(\"median\")",
       "tests": "tests/test_group_ops.py",
       "reference_impl": "手算组内中位数",
@@ -277,6 +352,9 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
+      "aliases": [
+        "group_median"
+      ],
       "_file": "industry_median.yaml"
     },
     "log": {
@@ -431,7 +509,7 @@
       "outputs": [
         "float64 Series"
       ],
-      "example": "neutralize(rank(bp), industry)",
+      "example": "neutralize(close, industry)",
       "impl_backend": "x - industry_mean(x, group)",
       "tests": "tests/test_group_ops.py",
       "reference_impl": "手算去均值",
@@ -441,6 +519,9 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
+      "aliases": [
+        "group_neutralize"
+      ],
       "_file": "neutralize.yaml"
     },
     "ols_resid": {
@@ -513,6 +594,9 @@
       "owner": "Hanming-C",
       "version": "1.0.0",
       "status": "tested",
+      "aliases": [
+        "rolling_ols_beta"
+      ],
       "_file": "ols_slope.yaml"
     },
     "peer_median25": {
@@ -613,6 +697,40 @@
       "status": "tested",
       "_file": "resid_std.yaml"
     },
+    "scale": {
+      "id": "OPS_SCALE",
+      "name": "scale",
+      "name_zh": "截面绝对值和归一化",
+      "category": "cross_section",
+      "signature": "scale(x, a=1.0) -> Series",
+      "definition": "按交易日截面 x·a/Σ|x|；分母为 0 或缺失时该日给 0",
+      "params": {
+        "a": "缩放倍数，默认 1.0"
+      },
+      "grouping": "按交易日截面",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "a"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "scale(close)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "按交易日截面 x·a/Σ|x|；分母为 0 或缺失时该日给 0",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "_file": "scale.yaml"
+    },
     "sign": {
       "id": "MATH_SIGN",
       "name": "sign",
@@ -689,7 +807,7 @@
         "d": "正整数窗口"
       },
       "grouping": "按 code 分组滚动",
-      "missing_policy": "计数本身不出缺失；窗口内没有任何观测即 0",
+      "missing_policy": "不满窗口返回缺失；满窗后统计非空值，全缺失为 0",
       "window_rule": "满窗口",
       "min_history": "d 行",
       "lookahead": false,
@@ -699,7 +817,7 @@
       "outputs": [
         "float64 Series（整数计数）"
       ],
-      "example": "ts_count(dividend, 756)",
+      "example": "ts_count(close, 5)",
       "impl_backend": "groupby.rolling.sum（对非缺失指示求和）",
       "tests": "tests/test_new_ops.py",
       "reference_impl": "手算非缺失个数",
@@ -844,6 +962,43 @@
       ],
       "_file": "ts_min.yaml"
     },
+    "ts_product": {
+      "id": "OPS_TS_PRODUCT",
+      "name": "ts_product",
+      "name_zh": "滚动连乘",
+      "category": "time_series",
+      "signature": "ts_product(x, d) -> Series",
+      "definition": "过去 d 个交易日之积，满窗才出值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "ts_product(close, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "过去 d 个交易日之积，满窗才出值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "aliases": [
+        "product"
+      ],
+      "_file": "ts_product.yaml"
+    },
     "ts_rank": {
       "id": "TS_RANK",
       "name": "ts_rank",
@@ -881,7 +1036,8 @@
       "id": "TS_STD",
       "name": "ts_std",
       "aliases": [
-        "stddev"
+        "stddev",
+        "ts_std_dev"
       ],
       "name_zh": "滚动标准差",
       "category": "statistics",
@@ -978,6 +1134,9 @@
       "notes": [
         "按输入可见时间对齐，不前向填充"
       ],
+      "aliases": [
+        "vec_avg"
+      ],
       "_file": "vector_mean.yaml"
     },
     "vector_std": {
@@ -1064,7 +1223,7 @@
       "outputs": [
         "float64 Series"
       ],
-      "example": "zscore(industry_mean(llm_tag(report_text, \"capacity_cycle\"), industry))",
+      "example": "zscore(close)",
       "impl_backend": "pandas groupby.transform",
       "tests": "tests/test_cross_ops.py",
       "reference_impl": "手算 (x-mean)/std",
@@ -1082,23 +1241,31 @@
     "avg": "TS_AVG",
     "correlation": "STATS_CORRELATION",
     "ts_corr": "STATS_CORRELATION",
+    "covariance": "OPS_COVARIANCE",
+    "ts_covariance": "OPS_COVARIANCE",
+    "decay_linear": "OPS_DECAY_LINEAR",
     "delay": "TS_DELAY",
     "ts_delay": "TS_DELAY",
     "delta": "OPS_DELTA",
     "ts_delta": "OPS_DELTA",
     "group_rank": "GROUP_RANK",
     "industry_mean": "GROUP_MEAN",
+    "group_mean": "GROUP_MEAN",
     "industry_median": "GROUP_MEDIAN",
+    "group_median": "GROUP_MEDIAN",
     "log": "MATH_LOG",
     "max": "MATH_MAX",
     "min": "OPS_MIN",
     "multi_resid": "OPS_MULTI_RESID",
     "neutralize": "GROUP_NEUTRALIZE",
+    "group_neutralize": "GROUP_NEUTRALIZE",
     "ols_resid": "STATS_OLS_RESID",
     "ols_slope": "STATS_OLS_SLOPE",
+    "rolling_ols_beta": "STATS_OLS_SLOPE",
     "peer_median25": "OPS_PEER_MEDIAN25",
     "rank": "CROSS_RANK",
     "resid_std": "STATS_RESID_STD",
+    "scale": "OPS_SCALE",
     "sign": "MATH_SIGN",
     "sqrt": "MATH_SQRT",
     "ts_count": "TS_COUNT",
@@ -1107,11 +1274,15 @@
     "ts_mean": "TS_MEAN",
     "ts_median": "TS_MEDIAN",
     "ts_min": "OPS_TS_MIN",
+    "ts_product": "OPS_TS_PRODUCT",
+    "product": "OPS_TS_PRODUCT",
     "ts_rank": "TS_RANK",
     "ts_std": "TS_STD",
     "stddev": "TS_STD",
+    "ts_std_dev": "TS_STD",
     "ts_sum": "OPS_TS_SUM",
     "vector_mean": "OPS_VECTOR_MEAN",
+    "vec_avg": "OPS_VECTOR_MEAN",
     "vector_std": "OPS_VECTOR_STD",
     "winsorize": "CROSS_WINSORIZE",
     "zscore": "CROSS_ZSCORE"

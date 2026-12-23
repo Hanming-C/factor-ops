@@ -30,7 +30,7 @@ inputs:
 outputs:
   - float64 Series
 
-example: zscore(industry_mean(llm_tag(report_text, "capacity_cycle"), industry))
+example: zscore(close)
 
 impl_backend: pandas groupby.transform
 

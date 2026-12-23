@@ -32,7 +32,7 @@ inputs:
 outputs:
   - float64 Series
 
-example: mom_12_1 - industry_mean(mom_12_1, industry)
+example: industry_mean(close, industry)
 
 impl_backend: groupby([date, group]).transform
 
@@ -49,3 +49,4 @@ owner: Hanming-C
 version: 1.0.0
 
 status: tested
+aliases: [group_mean]

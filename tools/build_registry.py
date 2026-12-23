@@ -48,17 +48,18 @@ def main() -> None:
                 raise SystemExit(f'重复算子名或别名: {name}')
             aliases[name] = entry['id']
     payload = {
-        "version": "3.0.0",
+        "version": "3.1.0",
         "operators": {entry["name"]: entry for entry in entries},
         "aliases": aliases,
     }
-    (REGISTRY / "registry.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for directory in (REGISTRY, ROOT / 'src' / 'ashare_ops'):
+        (directory / 'registry.json').write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    rows = ["| 算子 | 中文名 | 分类 | 签名 | 状态 | 版本 |", "|---|---|---|---|---|---|"]
+    rows = ["| 算子 | 中文名 | 分类 | 签名 | 别名 | 示例 |", "|---|---|---|---|---|---|"]
     for entry in entries:
         rows.append(f"| {entry['name']} | {entry['name_zh']} | {entry['category']} | "
-                    f"`{entry['signature']}` | {entry['status']} | {entry['version']} |")
+                    f"`{entry['signature']}` | {', '.join(entry.get('aliases', [])) or '—'} | `{entry['example']}` |")
     (ROOT / "docs" / "operators.md").write_text(
         "# 算子清单（自动生成，勿手改）\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"OK: {len(entries)} 个算子 → registry/registry.json, docs/operators.md")

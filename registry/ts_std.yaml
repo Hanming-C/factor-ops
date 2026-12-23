@@ -4,7 +4,7 @@ id: TS_STD
 
 name: ts_std
 
-aliases: [stddev]
+aliases: [stddev, ts_std_dev]
 
 name_zh: 滚动标准差
 

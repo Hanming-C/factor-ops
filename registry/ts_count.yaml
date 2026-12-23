@@ -19,7 +19,7 @@ params:
 
 grouping: 按 code 分组滚动
 
-missing_policy: 计数本身不出缺失；窗口内没有任何观测即 0
+missing_policy: 不满窗口返回缺失；满窗后统计非空值，全缺失为 0
 
 window_rule: 满窗口
 
@@ -33,7 +33,7 @@ inputs:
 outputs:
   - float64 Series（整数计数）
 
-example: ts_count(dividend, 756)
+example: ts_count(close, 5)
 
 impl_backend: groupby.rolling.sum（对非缺失指示求和）
 

@@ -87,6 +87,25 @@ def _returns(frame):
     return returns
 
 
+def _covariance(frame, x, y, window):
+    result = pd.Series(np.nan, index=frame.index)
+    for _, group in frame.groupby("code", sort=False):
+        idx = group.index
+        result.loc[idx] = x.loc[idx].rolling(window).cov(y.loc[idx], ddof=1)
+    return result
+
+
+def _scale(frame, x, a=1.):
+    total = x.abs().groupby(frame["date"]).transform("sum")
+    return (x * a / total.where(total > 0)).where(total > 0, x * 0.)
+
+
+def _reduce(frame, x, d, product):
+    def reduce(values):
+        return np.prod(values) if product else np.average(values, weights=np.arange(1, d + 1))
+    return x.groupby(frame["code"]).transform(lambda c: c.rolling(d).apply(reduce, raw=True))
+
+
 def _corr(frame, x, y, window):
     mean_x = _roll(frame, x, window, "mean")
     mean_y = _roll(frame, y, window, "mean")
@@ -269,6 +288,10 @@ class _Generator:
         if name == "avg":
             base = self._emit(f"_shift(df, {args[0]}, int({args[1]}) - 1)")
             return self._emit(f"({args[0]} + {base}) / 2.0")
+        if name in ("ts_product", "decay_linear"):
+            return self._emit(f"_reduce(df, {args[0]}, {args[1]}, {name == 'ts_product'})")
+        if name in ("scale", "covariance"):
+            return self._emit(f"_{name}(df, {', '.join(args)})")
         if name == "correlation":
             return self._emit(f"_corr(df, {args[0]}, {args[1]}, {args[2]})")
         if name == "multi_resid":

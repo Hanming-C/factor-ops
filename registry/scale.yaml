@@ -1,0 +1,22 @@
+id: "OPS_SCALE"
+name: "scale"
+name_zh: "截面绝对值和归一化"
+category: "cross_section"
+signature: "scale(x, a=1.0) -> Series"
+definition: "按交易日截面 x·a/Σ|x|；分母为 0 或缺失时该日给 0"
+params: {"a": "缩放倍数，默认 1.0"}
+grouping: "按交易日截面"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "1"
+min_history: "1"
+lookahead: false
+inputs: ["x", "a"]
+outputs: ["原索引 Series"]
+example: "scale(close)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_ashare_ops.py"
+reference_impl: "按交易日截面 x·a/Σ|x|；分母为 0 或缺失时该日给 0"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["口径与目标实现一致，逐点可比"]

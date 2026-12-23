@@ -1,0 +1,1290 @@
+{
+  "version": "3.1.0",
+  "operators": {
+    "abs": {
+      "id": "MATH_ABS",
+      "name": "abs",
+      "name_zh": "绝对值",
+      "category": "math",
+      "signature": "abs(x) -> Series",
+      "definition": "逐元素取绝对值 |x|",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "abs(returns)",
+      "impl_backend": "pandas.Series.abs",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.abs",
+      "notes": [
+        "分母近零的保护要用 max 显式写，不能靠 abs 统一取绝对值掩盖符号。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "abs.yaml"
+    },
+    "avg": {
+      "id": "TS_AVG",
+      "name": "avg",
+      "name_zh": "期初期末均值",
+      "category": "time_series",
+      "signature": "avg(x, n) -> Series",
+      "definition": "(x_t + x_{t-n+1}) / 2；财务因子用它做「期初与期末平均」",
+      "params": {
+        "n": "窗口跨度，默认 2（即当期与上一期）"
+      },
+      "grouping": "按 code 分组；财务口径下 1 期 = 1 个报告期",
+      "missing_policy": "任一端缺失则缺失",
+      "window_rule": "两端都需存在",
+      "min_history": "n 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "np_ttm / avg(equity, 2)",
+      "impl_backend": "shift 后取两端均值",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算两端均值",
+      "notes": [
+        "只取两端、不做全窗平均——这是「平均总资产/净资产」的通行口径，别和 ts_mean 混用。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "avg.yaml"
+    },
+    "correlation": {
+      "id": "STATS_CORRELATION",
+      "name": "correlation",
+      "aliases": [
+        "ts_corr"
+      ],
+      "name_zh": "滚动相关系数",
+      "category": "statistics",
+      "signature": "correlation(x, y, d) -> Series",
+      "definition": "窗口 d 内的 Pearson 相关系数（总体口径）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "任一侧缺失则结果缺失；任一侧方差为 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "两条数值序列"
+      ],
+      "outputs": [
+        "float64 Series，取值 [-1, 1]"
+      ],
+      "example": "correlation(close, volume, 20)",
+      "impl_backend": "cov / sqrt(var_x var_y)（矩法定式）",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.corrcoef 逐窗对照",
+      "notes": [
+        "值域截断只做数值保护，不改变语义。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "correlation.yaml"
+    },
+    "covariance": {
+      "id": "OPS_COVARIANCE",
+      "name": "covariance",
+      "name_zh": "滚动样本协方差",
+      "category": "time_series",
+      "signature": "covariance(x, y, d) -> Series",
+      "definition": "过去 d 个交易日的样本协方差（ddof=1），满窗才出值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "y",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "covariance(close, open, 20)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "过去 d 个交易日的样本协方差（ddof=1），满窗才出值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "aliases": [
+        "ts_covariance"
+      ],
+      "_file": "covariance.yaml"
+    },
+    "decay_linear": {
+      "id": "OPS_DECAY_LINEAR",
+      "name": "decay_linear",
+      "name_zh": "线性衰减加权平均",
+      "category": "time_series",
+      "signature": "decay_linear(x, d) -> Series",
+      "definition": "窗口内按 1..d 线性加权（最新权重最大）后除以权重和，满窗才出值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "decay_linear(close, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "窗口内按 1..d 线性加权（最新权重最大）后除以权重和，满窗才出值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "_file": "decay_linear.yaml"
+    },
+    "delay": {
+      "id": "TS_DELAY",
+      "name": "delay",
+      "aliases": [
+        "ts_delay"
+      ],
+      "name_zh": "时间滞后",
+      "category": "time_series",
+      "signature": "delay(x, d) -> Series",
+      "expression_form": "delay(x, d)",
+      "definition": "按单只股票、按交易日定位到第 t-d 行的值：y_t = x_{t-d}",
+      "params": {
+        "d": "非负整数，默认 1"
+      },
+      "grouping": "按 code 分组，按 date 升序；禁止跨股票取值",
+      "missing_policy": "目标位置缺失则结果缺失；不跳到上一个非空日",
+      "window_rule": "单点滞后，只检查目标位置",
+      "min_history": "d + 1 行",
+      "lookahead": false,
+      "inputs": [
+        "任意数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，与输入面板行序对齐"
+      ],
+      "example": "delay(close, 21)",
+      "impl_backend": "pandas.Series.groupby.shift",
+      "tests": "tests/test_delay.py",
+      "reference_impl": "按股票逐窗循环手算（设计文档第 6 页样本表）",
+      "notes": [
+        "停牌日保留空行再滞后：A 停牌当天缺失，次日 delay 取到缺失，不能跳到停牌前的值。",
+        "负数步长一律拒绝（E_BAD_PARAM），不做 forward shift。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "delay.yaml"
+    },
+    "delta": {
+      "id": "OPS_DELTA",
+      "name": "delta",
+      "name_zh": "滞后差分",
+      "category": "time_series",
+      "signature": "delta(x, d) -> Series",
+      "definition": "当前减去前 d 个交易日的值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d + 1",
+      "min_history": "d + 1",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "delta(close, 1)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "当前减去前 d 个交易日的值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "aliases": [
+        "ts_delta"
+      ],
+      "_file": "delta.yaml"
+    },
+    "group_rank": {
+      "id": "GROUP_RANK",
+      "name": "group_rank",
+      "name_zh": "组内排名",
+      "category": "group",
+      "signature": "group_rank(x, group=\"industry\") -> Series",
+      "definition": "同一交易日、同一分组内的百分位排名（0–1）",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "缺失不参与排名，结果仍缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "group_rank(close, industry)",
+      "impl_backend": "groupby([date, group]).rank(pct=True)",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算组内百分位",
+      "notes": [
+        "与 rank（全市场截面）、ts_rank（时序）三者互不相同，选错不报错但结论全变。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "group_rank.yaml"
+    },
+    "industry_mean": {
+      "id": "GROUP_MEAN",
+      "name": "industry_mean",
+      "name_zh": "行业均值",
+      "category": "group",
+      "signature": "industry_mean(x, group=\"industry\") -> Series",
+      "definition": "同一交易日、同一分组内的均值",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "分组字段缺失的行返回缺失，不并入「其它」组",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "industry_mean(close, industry)",
+      "impl_backend": "groupby([date, group]).transform",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算组内均值",
+      "notes": [
+        "分组字段必须由 attach_industry 挂载并注明分类标准（申万一级/二级等）。",
+        "把缺失分组并入他组，会让不同行业的基准混在一起，属静默错误。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "aliases": [
+        "group_mean"
+      ],
+      "_file": "industry_mean.yaml"
+    },
+    "industry_median": {
+      "id": "GROUP_MEDIAN",
+      "name": "industry_median",
+      "name_zh": "行业中位数",
+      "category": "group",
+      "signature": "industry_median(x, group=\"industry\") -> Series",
+      "definition": "同一交易日、同一分组内的中位数",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "分组缺失返回缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "industry_median(close, industry)",
+      "impl_backend": "groupby([date, group]).transform(\"median\")",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算组内中位数",
+      "notes": [
+        "字典里的 peers=25 是「同类近邻」口径，本算子只做严格同组；近邻口径需先定义相似度，不在此隐式实现。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "aliases": [
+        "group_median"
+      ],
+      "_file": "industry_median.yaml"
+    },
+    "log": {
+      "id": "MATH_LOG",
+      "name": "log",
+      "name_zh": "自然对数",
+      "category": "math",
+      "signature": "log(x) -> Series",
+      "definition": "逐元素自然对数，仅对 x>0 定义",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "x<=0 返回缺失；缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "log(float_shares * close)",
+      "impl_backend": "numpy.log",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.log",
+      "notes": [
+        "规模类因子取对数前要确认市值 >0；单位不同只影响常数项，不影响截面排序。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "log.yaml"
+    },
+    "max": {
+      "id": "MATH_MAX",
+      "name": "max",
+      "name_zh": "逐元素取大",
+      "category": "math",
+      "signature": "max(x, y) -> Series",
+      "definition": "逐元素取较大值，y 可为常数",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "任一侧缺失则缺失；常数不填补缺失",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "另一序列或常数"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "max(ts_mean(turn, 60), 1e-8)",
+      "impl_backend": "numpy.maximum",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.maximum",
+      "notes": [
+        "分母保护的标准写法：max(分母, 1e-8)，保留原符号。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "max.yaml"
+    },
+    "min": {
+      "id": "OPS_MIN",
+      "name": "min",
+      "name_zh": "逐元素最小值",
+      "category": "math",
+      "signature": "min(x, y) -> Series",
+      "definition": "逐元素取两者中小值",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "y"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "min(close, open)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "逐元素取两者中小值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "min.yaml"
+    },
+    "multi_resid": {
+      "id": "OPS_MULTI_RESID",
+      "name": "multi_resid",
+      "name_zh": "多因子回归当日残差",
+      "category": "time_series",
+      "signature": "multi_resid(y, x, d) -> Series",
+      "definition": "按股票滚动含截距最小二乘；x 必须为稳定顺序的多因子收益向量，秩不足返回缺失",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "y",
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "multi_resid(returns, factor_returns, 60)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "按股票滚动含截距最小二乘；x 必须为稳定顺序的多因子收益向量，秩不足返回缺失",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "multi_resid.yaml"
+    },
+    "neutralize": {
+      "id": "GROUP_NEUTRALIZE",
+      "name": "neutralize",
+      "name_zh": "分组中性化",
+      "category": "group",
+      "signature": "neutralize(x, group=\"industry\") -> Series",
+      "definition": "x 减去同日同组均值（行业中性化的去均值一步）",
+      "params": {
+        "group": "分组字段名，默认 industry"
+      },
+      "grouping": "按 (date, group) 双维分组",
+      "missing_policy": "分组缺失返回缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式",
+        "分组字段"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "neutralize(close, industry)",
+      "impl_backend": "x - industry_mean(x, group)",
+      "tests": "tests/test_group_ops.py",
+      "reference_impl": "手算去均值",
+      "notes": [
+        "只去均值，不做回归式中性化（未对市值等连续暴露做正交化）；需要时另用 ols_resid。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "aliases": [
+        "group_neutralize"
+      ],
+      "_file": "neutralize.yaml"
+    },
+    "ols_resid": {
+      "id": "STATS_OLS_RESID",
+      "name": "ols_resid",
+      "name_zh": "滚动 OLS 残差",
+      "category": "regression",
+      "signature": "ols_resid(y, x, d) -> Series",
+      "definition": "pointwise 口径：每个 t 用它自己那段窗口的拟合，取 t 点的残差 y_t - (alpha + beta*x_t)",
+      "params": {
+        "d": "正整数窗口",
+        "mode": "pointwise（默认，输出等长序列）"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "y：被解释变量",
+        "x：解释变量"
+      ],
+      "outputs": [
+        "float64 Series（残差序列，与面板等长）"
+      ],
+      "example": "stddev(ols_resid(returns, index_returns, 60), 60) * sqrt(252)",
+      "impl_backend": "矩法定 beta、alpha，再逐点作差",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.linalg.lstsq 逐窗对照 + 窗内残差恒等式 sqrt(var_y - beta^2 var_x)",
+      "notes": [
+        "两种口径必须分清：pointwise（本实现，供 stddev(...) 再滚动）与 windowwise（每窗只出窗内残差标准差）。",
+        "windowwise 可由 sqrt(ts_std(y,d)**2 - ols_slope(y,x,d)**2 * ts_std(x,d)**2) 表达，不需要专门算子，但必须显式写。",
+        "两者结果不同，不能默认等价。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ols_resid.yaml"
+    },
+    "ols_slope": {
+      "id": "STATS_OLS_SLOPE",
+      "name": "ols_slope",
+      "name_zh": "滚动 OLS 斜率",
+      "category": "regression",
+      "signature": "ols_slope(y, x, d) -> Series",
+      "definition": "按股票分组、窗口 d 内对 y 关于 x 做含截距的一元 OLS，取斜率 beta",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动；x、y 均为同一天的观测",
+      "missing_policy": "窗口内任一缺失则结果缺失；var_x <= 0 时缺失（不猜 0）",
+      "window_rule": "满窗口（min_periods = d）",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "y：被解释变量序列",
+        "x：解释变量序列"
+      ],
+      "outputs": [
+        "float64 Series（beta）"
+      ],
+      "example": "ols_slope(returns, index_returns, 252)",
+      "impl_backend": "矩法定式 E[xy]-E[x]E[y] / (E[x^2]-E[x]^2)",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.linalg.lstsq 逐窗对照",
+      "notes": [
+        "不用 rolling.cov(other=整列)：那样会对齐错位、长度翻倍。",
+        "与 lstsq 逐点一致（相对误差 1e-9）；零方差窗口返回缺失而不是 0。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "aliases": [
+        "rolling_ols_beta"
+      ],
+      "_file": "ols_slope.yaml"
+    },
+    "peer_median25": {
+      "id": "OPS_PEER_MEDIAN25",
+      "name": "peer_median25",
+      "name_zh": "同行中位数",
+      "category": "statistics",
+      "signature": "peer_median25(x) -> Series",
+      "definition": "恰好25家指定同行的数值向量取中位数，不按行业代替",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "peer_median25(peer_cash_profit_25)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "恰好25家指定同行的数值向量取中位数，不按行业代替",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "peer_median25.yaml"
+    },
+    "rank": {
+      "id": "CROSS_RANK",
+      "name": "rank",
+      "name_zh": "截面排名",
+      "category": "cross_section",
+      "signature": "rank(x) -> Series",
+      "definition": "同一交易日横截面内升序排名，归一化到 (0, 1]",
+      "params": null,
+      "grouping": "按 date 分组（截面），禁止按股票",
+      "missing_policy": "缺失不参与排名，结果仍缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行（但截面至少 2 只才有意义）",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "rank(delay(close, 21) / delay(close, 252) - 1)",
+      "impl_backend": "pandas groupby.rank(method=\"average\", pct=True)",
+      "tests": "tests/test_cross_ops.py",
+      "reference_impl": "手算分位",
+      "notes": [
+        "与 ts_rank 严格区分：rank 是同日跨股票，ts_rank 是过去 d 天内的时序分位。写反不报错但结果全变。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "rank.yaml"
+    },
+    "resid_std": {
+      "id": "STATS_RESID_STD",
+      "name": "resid_std",
+      "name_zh": "窗口内残差标准差",
+      "category": "regression",
+      "signature": "resid_std(y, x, d) -> Series",
+      "definition": "windowwise 口径：窗口 d 内对 y 关于 x 做含截距 OLS，取该窗残差的标准差 sqrt(var_y - beta^2 * var_x)，ddof=0",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失；var_x <= 0 时缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "y：被解释变量",
+        "x：解释变量"
+      ],
+      "outputs": [
+        "float64 Series（一段窗口一个数）"
+      ],
+      "example": "resid_std(returns, index_returns, 60) * sqrt(252)",
+      "impl_backend": "矩法定式 var_y - beta^2 * var_x",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy lstsq 残差标准差逐窗对照；并与既有 IVOL_60_MKT 真值吻合到 1e-13",
+      "notes": [
+        "与 ols_resid 的 pointwise 口径不同：那是一条残差序列，再滚动求波动；本算子是一段窗口直接给残差标准差。",
+        "字典里 IVOL_60_MKT 的 calc_expr 写的是 stddev(ols_resid(...),60)，字面实现会得到高相关但不同数值的因子（Spearman 0.9989）；",
+        "实测既有真值用的是本算子口径，建议把字典表达式改写为 resid_std(returns, index_returns, 60) * sqrt(252)。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "resid_std.yaml"
+    },
+    "scale": {
+      "id": "OPS_SCALE",
+      "name": "scale",
+      "name_zh": "截面绝对值和归一化",
+      "category": "cross_section",
+      "signature": "scale(x, a=1.0) -> Series",
+      "definition": "按交易日截面 x·a/Σ|x|；分母为 0 或缺失时该日给 0",
+      "params": {
+        "a": "缩放倍数，默认 1.0"
+      },
+      "grouping": "按交易日截面",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "a"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "scale(close)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "按交易日截面 x·a/Σ|x|；分母为 0 或缺失时该日给 0",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "_file": "scale.yaml"
+    },
+    "sign": {
+      "id": "MATH_SIGN",
+      "name": "sign",
+      "name_zh": "符号函数",
+      "category": "math",
+      "signature": "sign(x) -> Series",
+      "definition": "x>0 取 1、x<0 取 −1、x=0 取 0；缺失传播",
+      "params": null,
+      "grouping": "逐元素",
+      "missing_policy": "缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series（-1/0/1）"
+      ],
+      "example": "sign(np_yoy)",
+      "impl_backend": "numpy.sign",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "numpy.sign",
+      "notes": [
+        "不要把 sign 当成方向判定：因子方向由验证器定，算子只做数学。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "sign.yaml"
+    },
+    "sqrt": {
+      "id": "MATH_SQRT",
+      "name": "sqrt",
+      "name_zh": "平方根",
+      "category": "math",
+      "signature": "sqrt(x) -> Series",
+      "definition": "逐元素平方根，仅对 x>=0 定义",
+      "params": null,
+      "grouping": "不分，逐元素",
+      "missing_policy": "负数返回缺失；缺失传播",
+      "window_rule": "不涉及",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "sqrt(252)",
+      "impl_backend": "numpy.sqrt",
+      "tests": "tests/test_math_ops.py",
+      "reference_impl": "numpy.sqrt",
+      "notes": [
+        "年化 exponent 用 sqrt(252) 表达，不硬编码常数。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "sqrt.yaml"
+    },
+    "ts_count": {
+      "id": "TS_COUNT",
+      "name": "ts_count",
+      "aliases": [
+        "count"
+      ],
+      "name_zh": "窗口内有效观测数",
+      "category": "statistics",
+      "signature": "ts_count(x, d) -> Series",
+      "definition": "过去 d 个交易日内非缺失观测的个数（事件型因子数「出现几次」）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "不满窗口返回缺失；满窗后统计非空值，全缺失为 0",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series（整数计数）"
+      ],
+      "example": "ts_count(close, 5)",
+      "impl_backend": "groupby.rolling.sum（对非缺失指示求和）",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算非缺失个数",
+      "notes": [
+        "非空观测数不等于分红事件数；年度事件须用各年事件数。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_count.yaml"
+    },
+    "ts_max": {
+      "id": "TS_MAX",
+      "name": "ts_max",
+      "name_zh": "滚动最大值",
+      "category": "time_series",
+      "signature": "ts_max(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的最大值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_max(returns, 20)",
+      "impl_backend": "pandas groupby.rolling.max",
+      "tests": "tests/test_time_ops.py",
+      "reference_impl": "按股票逐窗 numpy.max 手算",
+      "notes": [
+        "易与逐元素 max 混淆：ts_max 是窗口统计，max(x, y) 是两列逐行比较。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_max.yaml"
+    },
+    "ts_mean": {
+      "id": "TS_MEAN",
+      "name": "ts_mean",
+      "name_zh": "滚动均值",
+      "category": "time_series",
+      "signature": "ts_mean(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的算术均值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失；不插值、不缩窗",
+      "window_rule": "满窗口（min_periods = d）",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_mean(turn, 20)",
+      "impl_backend": "pandas groupby.rolling.mean",
+      "tests": "tests/test_time_ops.py",
+      "reference_impl": "按股票逐窗 numpy.mean 手算",
+      "notes": [
+        "窗口含当日；不足满窗口返回缺失。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_mean.yaml"
+    },
+    "ts_median": {
+      "id": "TS_MEDIAN",
+      "name": "ts_median",
+      "name_zh": "滚动中位数",
+      "category": "statistics",
+      "signature": "ts_median(x, d) -> Series",
+      "definition": "过去 d 个交易日（含当日）的中位数",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_median(target_price, 20)",
+      "impl_backend": "pandas groupby.rolling.median",
+      "tests": "tests/test_stats_ops.py",
+      "reference_impl": "numpy.median 逐窗对照",
+      "notes": [
+        "中位数对极端值稳健，但比均值慢；全量 50 万行耗时见基准。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_median.yaml"
+    },
+    "ts_min": {
+      "id": "OPS_TS_MIN",
+      "name": "ts_min",
+      "name_zh": "滚动最小值",
+      "category": "time_series",
+      "signature": "ts_min(x, d) -> Series",
+      "definition": "过去 d 个交易日最小值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "ts_min(close, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "过去 d 个交易日最小值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "ts_min.yaml"
+    },
+    "ts_product": {
+      "id": "OPS_TS_PRODUCT",
+      "name": "ts_product",
+      "name_zh": "滚动连乘",
+      "category": "time_series",
+      "signature": "ts_product(x, d) -> Series",
+      "definition": "过去 d 个交易日之积，满窗才出值",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "ts_product(close, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_ashare_ops.py",
+      "reference_impl": "过去 d 个交易日之积，满窗才出值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "口径与目标实现一致，逐点可比"
+      ],
+      "aliases": [
+        "product"
+      ],
+      "_file": "ts_product.yaml"
+    },
+    "ts_rank": {
+      "id": "TS_RANK",
+      "name": "ts_rank",
+      "name_zh": "时序分位",
+      "category": "time_series",
+      "signature": "ts_rank(x, d) -> Series",
+      "definition": "当日值在过去 d 个交易日（含当日）中的百分位，0–1",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，0–1"
+      ],
+      "example": "ts_rank(volume, 60)",
+      "impl_backend": "pandas groupby.rolling.rank(pct=True)",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算窗口内百分位",
+      "notes": [
+        "与 rank 严格区分：ts_rank 是时序分位（同一只股票的过去），rank 是截面分位（同一天的横截面）。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_rank.yaml"
+    },
+    "ts_std": {
+      "id": "TS_STD",
+      "name": "ts_std",
+      "aliases": [
+        "stddev",
+        "ts_std_dev"
+      ],
+      "name_zh": "滚动标准差",
+      "category": "statistics",
+      "signature": "ts_std(x, d, ddof=0) -> Series",
+      "definition": "过去 d 个交易日（含当日）的标准差",
+      "params": {
+        "d": "正整数",
+        "ddof": "自由度，默认 0（总体标准差）"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "窗口内任一缺失则结果缺失",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "ts_std(returns, 20) * sqrt(252)",
+      "impl_backend": "pandas groupby.rolling.std",
+      "tests": "tests/test_time_ops.py",
+      "reference_impl": "按股票逐窗 numpy.std 手算",
+      "notes": [
+        "默认 ddof=0：与本地验证器口径一致；ddof=1 需显式传入并写入 run manifest。",
+        "stddev 是同一实现的别名，仅在分组、窗口与自由度相同后成立。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_std.yaml"
+    },
+    "ts_sum": {
+      "id": "OPS_TS_SUM",
+      "name": "ts_sum",
+      "name_zh": "滚动求和",
+      "category": "time_series",
+      "signature": "ts_sum(x, d) -> Series",
+      "definition": "过去 d 个交易日之和",
+      "params": {
+        "d": "正整数"
+      },
+      "grouping": "按 code、date 升序",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "d",
+      "min_history": "d",
+      "lookahead": false,
+      "inputs": [
+        "x",
+        "d"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "ts_sum(volume, 5)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "过去 d 个交易日之和",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "ts_sum.yaml"
+    },
+    "vector_mean": {
+      "id": "OPS_VECTOR_MEAN",
+      "name": "vector_mean",
+      "name_zh": "同一时点向量均值",
+      "category": "statistics",
+      "signature": "vector_mean(x) -> Series",
+      "definition": "同一股票同一时点的向量均值",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "vector_mean(eps_est)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "同一股票同一时点的向量均值",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "aliases": [
+        "vec_avg"
+      ],
+      "_file": "vector_mean.yaml"
+    },
+    "vector_std": {
+      "id": "OPS_VECTOR_STD",
+      "name": "vector_std",
+      "name_zh": "同一时点向量总体标准差",
+      "category": "statistics",
+      "signature": "vector_std(x) -> Series",
+      "definition": "向量总体标准差，ddof=0",
+      "params": {},
+      "grouping": "同一行",
+      "missing_policy": "所需输入缺失则缺失",
+      "window_rule": "1",
+      "min_history": "1",
+      "lookahead": false,
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "原索引 Series"
+      ],
+      "example": "vector_std(eps_est)",
+      "impl_backend": "numpy/pandas",
+      "tests": "tests/test_compiler_upgrade.py",
+      "reference_impl": "向量总体标准差，ddof=0",
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "notes": [
+        "按输入可见时间对齐，不前向填充"
+      ],
+      "_file": "vector_std.yaml"
+    },
+    "winsorize": {
+      "id": "CROSS_WINSORIZE",
+      "name": "winsorize",
+      "name_zh": "截面去极值",
+      "category": "cross_section",
+      "signature": "winsorize(x, lower=0.01, upper=0.99) -> Series",
+      "definition": "按当日横截面的 lower/upper 分位截断",
+      "params": {
+        "lower": "下分位，默认 0.01",
+        "upper": "上分位，默认 0.99"
+      },
+      "grouping": "按 date 分组（截面）",
+      "missing_policy": "缺失不参与分位计算，结果仍缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "winsorize(ts_mean(abs(returns) / amount, 20))",
+      "impl_backend": "groupby.transform + clip",
+      "tests": "tests/test_new_ops.py",
+      "reference_impl": "手算分位截断值",
+      "notes": [
+        "分位法固定为 pandas linear；不隐式中性化、不隐式标准化，截断比例必须显式写进表达式与 manifest。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "winsorize.yaml"
+    },
+    "zscore": {
+      "id": "CROSS_ZSCORE",
+      "name": "zscore",
+      "name_zh": "截面标准化",
+      "category": "cross_section",
+      "signature": "zscore(x) -> Series",
+      "definition": "当日横截面 (x - mean) / std（总体标准差 ddof=0）",
+      "params": null,
+      "grouping": "按 date 分组（截面）",
+      "missing_policy": "缺失不参与统计，结果仍缺失；当日有效样本 <2 或 std=0 时缺失",
+      "window_rule": "当日截面",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "zscore(close)",
+      "impl_backend": "pandas groupby.transform",
+      "tests": "tests/test_cross_ops.py",
+      "reference_impl": "手算 (x-mean)/std",
+      "notes": [
+        "先做 winsorize 再 zscore 是研究口径问题，不在算子里隐式做。"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "zscore.yaml"
+    }
+  },
+  "aliases": {
+    "abs": "MATH_ABS",
+    "avg": "TS_AVG",
+    "correlation": "STATS_CORRELATION",
+    "ts_corr": "STATS_CORRELATION",
+    "covariance": "OPS_COVARIANCE",
+    "ts_covariance": "OPS_COVARIANCE",
+    "decay_linear": "OPS_DECAY_LINEAR",
+    "delay": "TS_DELAY",
+    "ts_delay": "TS_DELAY",
+    "delta": "OPS_DELTA",
+    "ts_delta": "OPS_DELTA",
+    "group_rank": "GROUP_RANK",
+    "industry_mean": "GROUP_MEAN",
+    "group_mean": "GROUP_MEAN",
+    "industry_median": "GROUP_MEDIAN",
+    "group_median": "GROUP_MEDIAN",
+    "log": "MATH_LOG",
+    "max": "MATH_MAX",
+    "min": "OPS_MIN",
+    "multi_resid": "OPS_MULTI_RESID",
+    "neutralize": "GROUP_NEUTRALIZE",
+    "group_neutralize": "GROUP_NEUTRALIZE",
+    "ols_resid": "STATS_OLS_RESID",
+    "ols_slope": "STATS_OLS_SLOPE",
+    "rolling_ols_beta": "STATS_OLS_SLOPE",
+    "peer_median25": "OPS_PEER_MEDIAN25",
+    "rank": "CROSS_RANK",
+    "resid_std": "STATS_RESID_STD",
+    "scale": "OPS_SCALE",
+    "sign": "MATH_SIGN",
+    "sqrt": "MATH_SQRT",
+    "ts_count": "TS_COUNT",
+    "count": "TS_COUNT",
+    "ts_max": "TS_MAX",
+    "ts_mean": "TS_MEAN",
+    "ts_median": "TS_MEDIAN",
+    "ts_min": "OPS_TS_MIN",
+    "ts_product": "OPS_TS_PRODUCT",
+    "product": "OPS_TS_PRODUCT",
+    "ts_rank": "TS_RANK",
+    "ts_std": "TS_STD",
+    "stddev": "TS_STD",
+    "ts_std_dev": "TS_STD",
+    "ts_sum": "OPS_TS_SUM",
+    "vector_mean": "OPS_VECTOR_MEAN",
+    "vec_avg": "OPS_VECTOR_MEAN",
+    "vector_std": "OPS_VECTOR_STD",
+    "winsorize": "CROSS_WINSORIZE",
+    "zscore": "CROSS_ZSCORE"
+  }
+}

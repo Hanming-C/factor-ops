@@ -20,3 +20,4 @@ owner: "Hanming-C"
 version: "1.0.0"
 status: "tested"
 notes: ["按输入可见时间对齐，不前向填充"]
+aliases: [vec_avg]

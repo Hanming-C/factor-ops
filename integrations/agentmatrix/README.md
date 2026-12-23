@@ -9,6 +9,8 @@
 | `agentmatrix-operators.patch` | 由 `tools/build_operator_patch.py` 自动生成：新增该文件 + 在 `formula_compiler.py` 里登记新名字 |
 | `agentmatrix-operators.patch` 的目标版本 | `64c063a`（见 `upstream/LOCK.json`） |
 
+本轮另把上游已有的 `ts_product` 注册为 `TS_PRODUCT`，不重写算法。共 15 个扩展加 1 个注册项。下方历史快照不含该项；当前逐点对照还包含原生 COV、DECAY_LINEAR、SCALE。
+
 ## 一、补丁做了三件事，全是增加
 
 1. 新增 `research_core/factor_lab/operators_ext.py`；

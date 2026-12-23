@@ -1,0 +1,22 @@
+id: "OPS_DECAY_LINEAR"
+name: "decay_linear"
+name_zh: "线性衰减加权平均"
+category: "time_series"
+signature: "decay_linear(x, d) -> Series"
+definition: "窗口内按 1..d 线性加权（最新权重最大）后除以权重和，满窗才出值"
+params: {"d": "正整数"}
+grouping: "按 code、date 升序"
+missing_policy: "所需输入缺失则缺失"
+window_rule: "d"
+min_history: "d"
+lookahead: false
+inputs: ["x", "d"]
+outputs: ["原索引 Series"]
+example: "decay_linear(close, 5)"
+impl_backend: "numpy/pandas"
+tests: "tests/test_ashare_ops.py"
+reference_impl: "窗口内按 1..d 线性加权（最新权重最大）后除以权重和，满窗才出值"
+owner: "Hanming-C"
+version: "1.0.0"
+status: "tested"
+notes: ["口径与目标实现一致，逐点可比"]

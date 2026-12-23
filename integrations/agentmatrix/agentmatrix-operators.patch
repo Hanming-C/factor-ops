@@ -1,12 +1,13 @@
 diff --git a/research_core/factor_lab/formula_compiler.py b/research_core/factor_lab/formula_compiler.py
-index 9a3f76e..d3a8ec3 100644
+index 9a3f76e..28f69cb 100644
 --- a/research_core/factor_lab/formula_compiler.py
 +++ b/research_core/factor_lab/formula_compiler.py
-@@ -51,6 +51,27 @@ from research_core.factor_lab.operators import (
+@@ -51,6 +51,28 @@ from research_core.factor_lab.operators import (
      wma,
  )
  
 +# factor-ops 补齐的算子实现（新增文件，不改既有实现）
++from research_core.factor_lab.operators import ts_product
 +from research_core.factor_lab.operators_ext import (
 +    cross_sectional_winsorize,
 +    cross_sectional_zscore,
@@ -30,13 +31,14 @@ index 9a3f76e..d3a8ec3 100644
  # ── AST node types ──────────────────────────────────────────────────────
  
  @dataclass
-@@ -295,6 +316,20 @@ _PANEL_OPERATORS: dict[str, tuple[str, int]] = {
+@@ -295,6 +317,21 @@ _PANEL_OPERATORS: dict[str, tuple[str, int]] = {
      "INDNEUTRALIZE": ("indneutralize",         1),   # (value_expr, group_field_name)
      "CORR":          ("rolling_corr",          2),
      "COV":           ("rolling_cov",           2),
 +    # ↓ 由 factor-ops 补齐：目标词汇表原本没有这些名字（语义按 factor-ops 登记口径）
 +    "TS_MEDIAN":     ("ts_median",              1),
 +    "TS_COUNT":      ("ts_count",               1),
++    "TS_PRODUCT":    ("ts_product",             1),
 +    "ZSCORE":        ("cross_sectional_zscore",  1),
 +    "WINSORIZE":     ("cross_sectional_winsorize", 1),
 +    "VECTOR_STD":    ("vector_std",             1),
@@ -51,7 +53,7 @@ index 9a3f76e..d3a8ec3 100644
  }
  
  _SERIES_OPERATORS: dict[str, str] = {
-@@ -454,6 +489,12 @@ class CodeGenerator:
+@@ -454,6 +491,12 @@ class CodeGenerator:
                          self.statements.append(
                              f"{var} = {py_func}({assign}, \"{col_name}\", scale={scale})"
                          )
@@ -64,7 +66,7 @@ index 9a3f76e..d3a8ec3 100644
                      elif func_name == "INDNEUTRALIZE":
                          # Second arg is a group-column FIELD NAME (not an expression).
                          # Extract the actual column name from the AST directly.
-@@ -638,6 +679,23 @@ def compile_formula(
+@@ -638,6 +681,24 @@ def compile_formula(
      namespace: dict[str, object] = {
          "np": np,
          "pd": pd,
@@ -74,6 +76,7 @@ index 9a3f76e..d3a8ec3 100644
 +        "MIN2": min2,
 +        "ts_median": ts_median,
 +        "ts_count": ts_count,
++        "ts_product": ts_product,
 +        "cross_sectional_zscore": cross_sectional_zscore,
 +        "cross_sectional_winsorize": cross_sectional_winsorize,
 +        "group_mean": group_mean,

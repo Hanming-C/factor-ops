@@ -1,5 +1,7 @@
 # factor-ops —— A 股因子算子库
 
+**独立使用入口：** [ashare-ops 安装与调用](src/ashare_ops/README.md) · [算子、别名和示例](docs/operators.md)。仅使用算子库时不需要初始化 AgentMatrix 子模块。
+
 把「因子公式」变成「能算对的东西」：一套统一口径的算子 + 一个只认白名单的表达式引擎，
 再加两件验证工具（字典覆盖率、与既有真值逐点对照）。不含任何授权行情数据。
 
@@ -48,7 +50,7 @@ mom = evaluate("delay(close, 21) / delay(close, 252) - 1", ctx)
 2. **缺失**：窗口不足或窗口内缺值 → 缺失，不插值、不缩窗；停牌保留空行，`delay` 取到缺失也不跳过。
 3. **方向**：算子只做数学，不翻转符号；方向由验证器按训练期 IC 决定。
 
-## 算子（24 个登记，状态 tested）
+## 部分算子示例（完整目录见 docs/operators.md）
 
 - **时序**：`delay` `delta` `ts_mean` `ts_std`(ddof=0，可传 1) `ts_max` `ts_min` `ts_sum` `ts_median` `ts_rank` `avg`(期初期末均值)
 - **回归统计**：`ols_slope` `ols_resid`(pointwise 残差序列) `resid_std`(windowwise 窗内残差标准差) `correlation` `ts_count`
