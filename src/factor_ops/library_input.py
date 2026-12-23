@@ -30,7 +30,7 @@ from .fields import FIELD_CONTRACT
 
 _SYMBOLS = {
     "×": "*", "·": "*", "÷": "/", "−": "-", "–": "-", "—": "-",
-    "√": "sqrt", "（": "(", "）": ")", "，": ",", "；": ";", "％": "%",
+    "（": "(", "）": ")", "，": ",", "；": ";", "％": "%",
     # 全角/中文标点：只做「字形→ASCII」的一对一替换，不解释含义
     "＝": "=", "、": ",", "：": ":", "＞": ">", "＜": "<", "＋": "+", "－": "-",
     "「": " ", "」": " ", "『": " ", "』": " ", "【": " ", "】": " ",
@@ -107,10 +107,22 @@ PLATFORM_ALIASES = {
 }
 
 
+#: 中文/平台写法里常见「√252」「ln MktCap」这种不带括号的函数写法
+_BARE_FUNCTION = re.compile(
+    r"(?<![A-Za-z0-9_.])(sqrt|log)(?![A-Za-z0-9_.])\s*(-?[\d.]+|[A-Za-z_][A-Za-z0-9_.]*)")
+
+
 def normalize_symbols(text: str) -> str:
-    """把各家写法里的符号统一成 Python 运算符（``^`` 幂次除外，见返回值说明）。"""
+    """把各家写法里的符号统一成 Python 运算符（``^`` 幂次由 replace_power 处理）。"""
     for source, target in _SYMBOLS.items():
         text = text.replace(source, target)
+    # 根号：`√252` / `√(x)` 都要写成 sqrt(...)
+    text = re.sub(r"√\s*\(", "sqrt(", text)
+    text = re.sub(r"√\s*(-?[\d.]+|[A-Za-z_][A-Za-z0-9_.]*)", r"sqrt(\1)", text)
+    text = re.sub(r"(?<![A-Za-z0-9_.])(?:ln|lg)(?![A-Za-z0-9_.])", "log", text)
+    # 「√252」「ln market_cap」「log cap」这类不带括号的写法补成函数调用；
+    # 名字后面直接跟标识符字符的（log_return）不动，避免把字段名切开
+    text = _BARE_FUNCTION.sub(lambda match: f"{match.group(1)}({match.group(2)})", text)
     return text.strip()
 
 

@@ -65,6 +65,14 @@ def test_ternary_and_logical_translation():
     assert "max" in canonical("(close > open) || (close > 0)")
 
 
+def test_bare_math_symbols_get_parentheses():
+    """「×√252」「ln MktCap」这类不带括号的写法要补成函数调用。"""
+    assert canonical("Std($returns, 20) × √252") == "ts_std(returns, 20) * sqrt(252)"
+    assert canonical("ln(market_cap)") == "log(cap)"
+    assert canonical("ln market_cap") == "log(cap)"
+    assert canonical("log_return") == "log_return"      # 字段名不能被切开
+
+
 def test_full_width_punctuation_and_symbols():
     assert canonical("close×volume") == "close*volume"
     assert canonical("（close＋open）÷2") == "(close+open)/2"
