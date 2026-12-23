@@ -83,7 +83,7 @@ BLOCKED_DATA = "BLOCKED_DATA"
 
 # --------------------------------------------------------------------------- 确定性校验面板
 # 同一份源码同时用于「编译期算黄金值」和「生成的测试文件」——保证两边用的是同一块面板。
-PANEL_SOURCE = '''def _panel(periods: int = 540):
+PANEL_SOURCE = '''def _panel(periods: int = 900):
     """确定性合成面板（无随机数）：四只股票、价格路径互相交叉、量能相位不同。
 
     截面排名类因子（correlation(rank(x), rank(y)) 一类）需要排名随时间变化才有有效点，
@@ -94,10 +94,12 @@ PANEL_SOURCE = '''def _panel(periods: int = 540):
     frames = []
     for position, code in enumerate(("000001.XSHE", "600000.XSHG", "000002.XSHE", "600004.XSHG")):
         index = np.arange(periods, dtype=float)
-        close = (10.0 + 5.0 * position) * (
+        # 价格水平接近、路径互相交叉：截面排名才会随时间变化，
+        # 否则 correlation(rank(x), rank(y), d) 一类因子恒为缺失（同一只股票窗内无变化）
+        close = 10.0 * (
             1.0 + 0.0012 * index
-            + 0.03 * np.sin(index / 9.0 + position)
-            + 0.02 * np.sin(index / 23.0 + 1.7 * position)
+            + 0.06 * np.sin(index / 9.0 + position)
+            + 0.05 * np.sin(index / 23.0 + 1.7 * position)
         )
         open_ = close * (1.0 + 0.004 * np.cos(index / 5.0 + position))
         frames.append(pd.DataFrame({
@@ -107,9 +109,14 @@ PANEL_SOURCE = '''def _panel(periods: int = 540):
             "high": np.maximum(close, open_) * 1.01,
             "low": np.minimum(close, open_) * 0.99,
             "close": close,
-            "volume": 1.0e6 + 2.0e5 * np.cos(index / 11.0 + 2.1 * position),
-            "amount": 1.0e7 + 1.0e6 * np.sin(index / 13.0 + 0.9 * position),
-            "turnover_rate": 0.012 + 0.004 * np.sin(index / 7.0 + position),
+            # 量能也做成交叉的多周期叠加：否则 rank(volume) 在同一只股票窗内几乎不变，
+            # correlation(rank(x), rank(y), d) 会整段缺失
+            "volume": 1.0e6 * (1.0 + 0.35 * np.sin(index / 4.0 + 2.1 * position)
+                               + 0.25 * np.cos(index / 11.0 + 3.3 * position)),
+            "amount": 1.0e7 * (1.0 + 0.30 * np.sin(index / 5.0 + 0.9 * position)
+                               + 0.20 * np.cos(index / 13.0 + 2.7 * position)),
+            "turnover_rate": 0.012 + 0.004 * np.sin(index / 4.0 + position)
+                             + 0.002 * np.cos(index / 9.0 + 1.3 * position),
             "index_returns": 0.0004 + 0.008 * np.cos(index / 17.0 + position),
         }))
     return pd.concat(frames, ignore_index=True)
@@ -132,7 +139,7 @@ def _fixture(columns):
         return PANEL_SOURCE
     return PANEL_SOURCE + f"""
 _base_panel = _panel
-def _panel(periods=540):
+def _panel(periods=900):
     data = _base_panel(periods)
     for i, field in enumerate({columns!r}, 1):
         if field == 'industry':

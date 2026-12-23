@@ -7,9 +7,9 @@
 | 分组 | 条数 |
 |---|---:|
 | 非公式：方法描述（等研究侧给写法） | 28 |
-| 测试参考值生成失败（工程待修） | 22 |
 | 写法待修（转录截断或结构不支持） | 14 |
 | 缺字段 / 字段名不认 | 13 |
+| 测试参考值生成失败（工程待修） | 10 |
 | 缺算子（多为模型类） | 9 |
 
 ## 非公式：方法描述（等研究侧给写法）（28 条）
@@ -44,33 +44,6 @@
 | `HM:行业成长因子 营业收入 TTM 同比增长率增速` | 行业成长因子 营业收入 TTM 同比增长率增速 | 原文是方法描述，不是可执行公式：营业收入（TTM）同比增长率的增速（二阶变化）（原文因子代码 or_ttm2_y | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `营业收入（TTM）同比增长率的增速（二阶变化）（原文因子代码 or_ttm2_yoygr_qoq），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
 | `HM:行业财务杠杆因子 资产负债率同比增量` | 行业财务杠杆因子 资产负债率同比增量 | 原文是方法描述，不是可执行公式：资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_ | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_yoy），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
 | `HM:行业营运效率因子 总资产周转率同比增量` | 行业营运效率因子 总资产周转率同比增量 | 原文是方法描述，不是可执行公式：总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-
-## 测试参考值生成失败（工程待修）（22 条）
-
-| 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
-|---|---|---|---|---|---|
-| `HM:WorldQuant Alpha#3` | WorldQuant Alpha#3 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1 * correlation(rank(OPEN), rank(VOLUME), 10)` | https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c |
-| `HM:WorldQuant Alpha#50` | WorldQuant Alpha#50 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1 * ts_max(rank(correlation(rank(VOLUME), rank(VWAP), 5)), 5)` | https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c |
-| `HM:WorldQuant Alpha#15` | WorldQuant Alpha#15 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1 * sum(rank(correlation(rank(HIGH), rank(VOLUME), 3)), 3)` | https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c |
-| `HM:WorldQuant Alpha#68` | WorldQuant Alpha#68 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `((Ts_Rank(correlation(rank(high), rank(adv15), 8.91644), 13.9333) < ra` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#75` | WorldQuant Alpha#75 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `(rank(correlation(vwap, volume, 4.24304)) < rank(correlation(rank(low)` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#92` | WorldQuant Alpha#92 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `min(Ts_Rank(decay_linear(((((high + low) / 2) + close) < (low + open))` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#96` | WorldQuant Alpha#96 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.8387` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#98` | WorldQuant Alpha#98 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `(rank(decay_linear(correlation(vwap, sum(adv5, 26.4719), 4.58418), 7.1` | https://arxiv.org/pdf/1601.00991 |
-| `HM:国泰君安191 Alpha#093` | 国泰君安191 Alpha#093 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1*Rank(WMA(Corr(Rank($vwap,1),Rank($volume,1),5),14),4)` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:国泰君安191 Alpha#095` | 国泰君安191 Alpha#095 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1*Rank(WMA(Corr(Rank($high,1),Rank(Mean($volume,15),1),9),8),1)` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:国泰君安191 Alpha#105` | 国泰君安191 Alpha#105 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1*Corr(Rank($open,1),Rank($volume,1),10)` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:国泰君安191 Alpha#119` | 国泰君安191 Alpha#119 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `Rank(WMA(Corr($vwap,Sum(Mean($volume,5),26),5),7),1)-Rank(WMA(Rank(TsA` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:国泰君安191 Alpha#125` | 国泰君安191 Alpha#125 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `Rank(WMA(Corr($vwap,Mean($volume,17),5),6),1)*Rank(WMA(Rank(Corr(Rank(` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:国泰君安191 Alpha#141` | 国泰君安191 Alpha#141 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1*Rank(Corr(Rank($high,1),Rank(Mean($volume,15),1),9),1)` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:国泰君安191 Alpha#179` | 国泰君安191 Alpha#179 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `Rank(Corr($vwap,$volume,4),1)*Rank(Corr(Rank($low,1),Rank(Mean($volume` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:26日容量比率（VR）` | 26日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 26)` | 通达信 88 |
-| `HM:12日容量比率（VR）` | 12日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 12)` | 通达信 88 |
-| `HM:26日意愿指标（BR）` | 26日意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 26)` | 通达信 88 |
-| `HM:14日资金流量指标（MFI）` | 14日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 14)` | 通达信 88 |
-| `HM:9日资金流量指标（MFI）` | 9日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 9)` | 通达信 88 |
-| `HM:意愿指标（BR）` | 意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 20)` | https://www.joinquant.com/help/api/help |
-| `HM:容量比率（VR）` | 容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 20)` | https://www.joinquant.com/help/api/help |
 
 ## 写法待修（转录截断或结构不支持）（14 条）
 
@@ -108,6 +81,21 @@
 | `HM:规模因子（SIZE）` | 规模因子（SIZE） | 未登记字段：total_shares | 总股本字段（本库只有 float_shares）→ 接入数据或改用流通股本并写明口径 | `ln(close * total_shares)` | Barra CNE5 |
 | `HM:流动性因子（LIQUIDITY）` | 流动性因子（LIQUIDITY） | 未登记字段：w1, w2, w3 | 加权和的权重未给出 → 权重需显式（复合因子的权重是研究侧决定）；同 w1：权重需显式 | `w1*log(avg_turnover_21d) + w2*log(avg_turnover_60d) + w3*log(avg_turno` | Barra CNE5 |
 | `HM:特质残差波动率因子（RESVOL）` | 特质残差波动率因子（RESVOL） | 未登记字段：residual_return | 未归类字段：residual_return（需回原文确认口径） | `std(residual_return, 60) where residual from style/industry regression` | Barra CNE5 |
+
+## 测试参考值生成失败（工程待修）（10 条）
+
+| 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
+|---|---|---|---|---|---|
+| `HM:WorldQuant Alpha#15` | WorldQuant Alpha#15 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1 * sum(rank(correlation(rank(HIGH), rank(VOLUME), 3)), 3)` | https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c |
+| `HM:WorldQuant Alpha#71` | WorldQuant Alpha#71 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `max(Ts_Rank(decay_linear(correlation(Ts_Rank(close, 3.43976), Ts_Rank(` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#96` | WorldQuant Alpha#96 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.8387` | https://arxiv.org/pdf/1601.00991 |
+| `HM:26日容量比率（VR）` | 26日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 26)` | 通达信 88 |
+| `HM:12日容量比率（VR）` | 12日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 12)` | 通达信 88 |
+| `HM:26日意愿指标（BR）` | 26日意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 26)` | 通达信 88 |
+| `HM:14日资金流量指标（MFI）` | 14日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 14)` | 通达信 88 |
+| `HM:9日资金流量指标（MFI）` | 9日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 9)` | 通达信 88 |
+| `HM:意愿指标（BR）` | 意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 20)` | https://www.joinquant.com/help/api/help |
+| `HM:容量比率（VR）` | 容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 20)` | https://www.joinquant.com/help/api/help |
 
 ## 缺算子（多为模型类）（9 条）
 

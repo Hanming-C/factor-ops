@@ -47,28 +47,6 @@
       "source": "https://arxiv.org/abs/2606.12843"
     },
     {
-      "factor_id": "HM:WorldQuant Alpha#3",
-      "name_cn": "WorldQuant Alpha#3",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "-1 * correlation(rank(OPEN), rank(VOLUME), 10)",
-      "factor_set": "WorldQuant 101（华泰多因子11 测试）",
-      "source": "https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c2cd-4f05-bb6c-e5ac8d216d3d.pdf"
-    },
-    {
-      "factor_id": "HM:WorldQuant Alpha#50",
-      "name_cn": "WorldQuant Alpha#50",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "-1 * ts_max(rank(correlation(rank(VOLUME), rank(VWAP), 5)), 5)",
-      "factor_set": "WorldQuant 101（华泰多因子11 测试）",
-      "source": "https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c2cd-4f05-bb6c-e5ac8d216d3d.pdf"
-    },
-    {
       "factor_id": "HM:WorldQuant Alpha#15",
       "name_cn": "WorldQuant Alpha#15",
       "group": "testdata",
@@ -619,24 +597,13 @@
       "source": "https://arxiv.org/pdf/1601.00991"
     },
     {
-      "factor_id": "HM:WorldQuant Alpha#68",
-      "name_cn": "WorldQuant Alpha#68",
+      "factor_id": "HM:WorldQuant Alpha#71",
+      "name_cn": "WorldQuant Alpha#71",
       "group": "testdata",
       "status": "BLOCKED_DATA",
       "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
       "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "((Ts_Rank(correlation(rank(high), rank(adv15), 8.91644), 13.9333) < rank(delta(((close * 0.518371) + (low * (1 - 0.518371))), 1.06157))) * -1)",
-      "factor_set": "WorldQuant 101（华泰多因子11 测试）",
-      "source": "https://arxiv.org/pdf/1601.00991"
-    },
-    {
-      "factor_id": "HM:WorldQuant Alpha#75",
-      "name_cn": "WorldQuant Alpha#75",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "(rank(correlation(vwap, volume, 4.24304)) < rank(correlation(rank(low), rank(adv50), 12.4413)))",
+      "formula_expr": "max(Ts_Rank(decay_linear(correlation(Ts_Rank(close, 3.43976), Ts_Rank(adv180, 12.0647), 18.0175), 4.20501), 15.6948), Ts_Rank(decay_linear((rank(((low + open) - (vwap + vwap)))^2), 16.4662), 4.4388))",
       "factor_set": "WorldQuant 101（华泰多因子11 测试）",
       "source": "https://arxiv.org/pdf/1601.00991"
     },
@@ -674,17 +641,6 @@
       "source": "https://arxiv.org/pdf/1601.00991"
     },
     {
-      "factor_id": "HM:WorldQuant Alpha#92",
-      "name_cn": "WorldQuant Alpha#92",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "min(Ts_Rank(decay_linear(((((high + low) / 2) + close) < (low + open)), 14.7221), 18.8683), Ts_Rank(decay_linear(correlation(rank(low), rank(adv30), 7.58555), 6.94024), 6.80584))",
-      "factor_set": "WorldQuant 101（华泰多因子11 测试）",
-      "source": "https://arxiv.org/pdf/1601.00991"
-    },
-    {
       "factor_id": "HM:WorldQuant Alpha#96",
       "name_cn": "WorldQuant Alpha#96",
       "group": "testdata",
@@ -692,17 +648,6 @@
       "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
       "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
       "formula_expr": "(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.83878), 4.16783), 8.38151), Ts_Rank(decay_linear(Ts_ArgMax(correlation(Ts_Rank(close, 7.45404), Ts_Rank(adv60, 4.13242), 3.65459), 12.",
-      "factor_set": "WorldQuant 101（华泰多因子11 测试）",
-      "source": "https://arxiv.org/pdf/1601.00991"
-    },
-    {
-      "factor_id": "HM:WorldQuant Alpha#98",
-      "name_cn": "WorldQuant Alpha#98",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "(rank(decay_linear(correlation(vwap, sum(adv5, 26.4719), 4.58418), 7.18088)) - rank(decay_linear(Ts_Rank(Ts_ArgMin(correlation(rank(open), rank(adv15), 20.8187), 8.62571), 6.95668), 8.07206)))",
       "factor_set": "WorldQuant 101（华泰多因子11 测试）",
       "source": "https://arxiv.org/pdf/1601.00991"
     },
@@ -729,72 +674,6 @@
       "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
     },
     {
-      "factor_id": "HM:国泰君安191 Alpha#093",
-      "name_cn": "国泰君安191 Alpha#093",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "-1*Rank(WMA(Corr(Rank($vwap,1),Rank($volume,1),5),14),4)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
-      "factor_id": "HM:国泰君安191 Alpha#095",
-      "name_cn": "国泰君安191 Alpha#095",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "-1*Rank(WMA(Corr(Rank($high,1),Rank(Mean($volume,15),1),9),8),1)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
-      "factor_id": "HM:国泰君安191 Alpha#105",
-      "name_cn": "国泰君安191 Alpha#105",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "-1*Corr(Rank($open,1),Rank($volume,1),10)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
-      "factor_id": "HM:国泰君安191 Alpha#119",
-      "name_cn": "国泰君安191 Alpha#119",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "Rank(WMA(Corr($vwap,Sum(Mean($volume,5),26),5),7),1)-Rank(WMA(Rank(TsArgmin(Corr(Rank($open,1),Rank(Mean($volume,15),1),21),9),7),8),1)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
-      "factor_id": "HM:国泰君安191 Alpha#125",
-      "name_cn": "国泰君安191 Alpha#125",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "Rank(WMA(Corr($vwap,Mean($volume,17),5),6),1)*Rank(WMA(Rank(Corr(Rank($low,1),Rank(Mean($volume,10),1),5),6),2),1)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
-      "factor_id": "HM:国泰君安191 Alpha#141",
-      "name_cn": "国泰君安191 Alpha#141",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "-1*Rank(Corr(Rank($high,1),Rank(Mean($volume,15),1),9),1)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
       "factor_id": "HM:国泰君安191 Alpha#157",
       "name_cn": "国泰君安191 Alpha#157",
       "group": "syntax",
@@ -802,17 +681,6 @@
       "reason": "E_SYNTAX: unmatched ')'",
       "advice": "括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号）",
       "formula_expr": "Less(Rank(Rank(Log(Sum(Min(Rank(Rank(-1*Rank(Delta($close-$open,5),1)),1),1),2),1)),1),1),5)+Rank(Delta($vwap,1),5)",
-      "factor_set": "国泰君安 191（数量化专题93）",
-      "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
-    },
-    {
-      "factor_id": "HM:国泰君安191 Alpha#179",
-      "name_cn": "国泰君安191 Alpha#179",
-      "group": "testdata",
-      "status": "BLOCKED_DATA",
-      "reason": "未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义",
-      "advice": "表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项）",
-      "formula_expr": "Rank(Corr($vwap,$volume,4),1)*Rank(Corr(Rank($low,1),Rank(Mean($volume,50),1),12),1)",
       "factor_set": "国泰君安 191（数量化专题93）",
       "source": "https://guorn.com/static/upload/file/3/134065454575605.pdf"
     },
@@ -951,9 +819,9 @@
   ],
   "groups": {
     "prose": 28,
-    "testdata": 22,
     "syntax": 14,
     "field": 13,
+    "testdata": 10,
     "op": 9
   }
 }

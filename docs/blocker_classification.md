@@ -4,12 +4,12 @@
 
 | 分类 | 条数 | 处置 |
 |---|---:|---|
-| 已编译 | 970 | 可直接生成提交目录 |
+| 已编译 | 982 | 可直接生成提交目录 |
 | 已编译（demo 面板缺列） | 67 | 表达式可用；提交时由对方补列 |
 | 非公式：方法描述 | 28 | 原文是自然语言/建模流程，等研究侧给写法或落成字段 |
-| 测试参考值生成失败 | 22 | 表达式能读；合成测试没出有效点或含无穷，属工程待修 |
 | 写法待修 | 14 | 转录截断或用了不支持的结构，需回原文补全 |
 | 缺字段 | 13 | 要么接入数据，要么在字典里改用已有字段（逐条建议见清单） |
+| 测试参考值生成失败 | 10 | 表达式能读；合成测试没出有效点或含无穷，属工程待修 |
 | 缺算子（模型类为主） | 9 | 模型类离线落成字段；其余按清单确认 |
 | 模型/记法待显式化 | 1 | 需要研究侧给出显式写法 |
 | 窗口/参数待确认 | 1 | 需拍板取整与映射规则（见窗口清单） |
@@ -66,25 +66,13 @@
 | `HM:行业财务杠杆因子 资产负债率同比增量` | 行业财务杠杆因子 资产负债率同比增量 | `资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_yoy），行业层面聚合后做截面排序` | 原文是方法描述，不是可执行公式：资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_yoy） |
 | `HM:行业营运效率因子 总资产周转率同比增量` | 行业营运效率因子 总资产周转率同比增量 | `总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合后做截面排序` | 原文是方法描述，不是可执行公式：总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合后做截面 |
 
-## 测试参考值生成失败（22 条）
+## 测试参考值生成失败（10 条）
 
 | 因子 | 中文名 | 原文公式（截断） | 卡点 |
 |---|---|---|---|
-| `HM:WorldQuant Alpha#3` | WorldQuant Alpha#3 | `-1 * correlation(rank(OPEN), rank(VOLUME), 10)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:WorldQuant Alpha#50` | WorldQuant Alpha#50 | `-1 * ts_max(rank(correlation(rank(VOLUME), rank(VWAP), 5)), 5)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
 | `HM:WorldQuant Alpha#15` | WorldQuant Alpha#15 | `-1 * sum(rank(correlation(rank(HIGH), rank(VOLUME), 3)), 3)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:WorldQuant Alpha#68` | WorldQuant Alpha#68 | `((Ts_Rank(correlation(rank(high), rank(adv15), 8.91644), 13.9333) < rank(delta((` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:WorldQuant Alpha#75` | WorldQuant Alpha#75 | `(rank(correlation(vwap, volume, 4.24304)) < rank(correlation(rank(low), rank(adv` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:WorldQuant Alpha#92` | WorldQuant Alpha#92 | `min(Ts_Rank(decay_linear(((((high + low) / 2) + close) < (low + open)), 14.7221)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
+| `HM:WorldQuant Alpha#71` | WorldQuant Alpha#71 | `max(Ts_Rank(decay_linear(correlation(Ts_Rank(close, 3.43976), Ts_Rank(adv180, 12` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
 | `HM:WorldQuant Alpha#96` | WorldQuant Alpha#96 | `(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.83878), 4.1678` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:WorldQuant Alpha#98` | WorldQuant Alpha#98 | `(rank(decay_linear(correlation(vwap, sum(adv5, 26.4719), 4.58418), 7.18088)) - r` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#093` | 国泰君安191 Alpha#093 | `-1*Rank(WMA(Corr(Rank($vwap,1),Rank($volume,1),5),14),4)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#095` | 国泰君安191 Alpha#095 | `-1*Rank(WMA(Corr(Rank($high,1),Rank(Mean($volume,15),1),9),8),1)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#105` | 国泰君安191 Alpha#105 | `-1*Corr(Rank($open,1),Rank($volume,1),10)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#119` | 国泰君安191 Alpha#119 | `Rank(WMA(Corr($vwap,Sum(Mean($volume,5),26),5),7),1)-Rank(WMA(Rank(TsArgmin(Corr` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#125` | 国泰君安191 Alpha#125 | `Rank(WMA(Corr($vwap,Mean($volume,17),5),6),1)*Rank(WMA(Rank(Corr(Rank($low,1),Ra` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#141` | 国泰君安191 Alpha#141 | `-1*Rank(Corr(Rank($high,1),Rank(Mean($volume,15),1),9),1)` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
-| `HM:国泰君安191 Alpha#179` | 国泰君安191 Alpha#179 | `Rank(Corr($vwap,$volume,4),1)*Rank(Corr(Rank($low,1),Rank(Mean($volume,50),1),12` | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 |
 | `HM:26日容量比率（VR）` | 26日容量比率（VR） | `VR($close, $volume, 26)` | 未能生成测试参考值：测试结果含无穷值 |
 | `HM:12日容量比率（VR）` | 12日容量比率（VR） | `VR($close, $volume, 12)` | 未能生成测试参考值：测试结果含无穷值 |
 | `HM:26日意愿指标（BR）` | 26日意愿指标（BR） | `BR($open, $close, $high, $low, 26)` | 未能生成测试参考值：测试结果含无穷值 |
