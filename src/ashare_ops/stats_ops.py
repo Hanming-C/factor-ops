@@ -64,6 +64,26 @@ def ts_var(ctx: Context, x, d: int, ddof: int = 0) -> pd.Series:
     return align(_roll(work, values, _window(d), "var", ddof=ddof), ctx.panel)
 
 
+def ts_mad(ctx: Context, x, d: int) -> pd.Series:
+    """窗口内平均绝对偏差（通达信 AVEDEV）：对窗口均值取绝对离差再平均。
+
+    与「先算滚动均值再滚动取均值」不同——那个式子会混入相邻窗口的均值，
+    偏差口径完全不同，CCI 一类指标必须用这一个。
+    """
+    work, values = _ordered(ctx, x)
+    window = _window(d)
+
+    def deviation(block: np.ndarray) -> float:
+        if not np.isfinite(block).all():
+            return np.nan
+        return float(np.mean(np.abs(block - block.mean())))
+
+    grouped = values.groupby(work["code"], sort=False)
+    rolled = grouped.rolling(window, min_periods=window).apply(deviation, raw=True)
+    rolled.index = rolled.index.droplevel(0)
+    return align(rolled.reindex(work.index), ctx.panel)
+
+
 def ts_skew(ctx: Context, x, d: int) -> pd.Series:
     """滚动偏度（无偏估计，pandas bias=False）；窗口内有效值不足或方差为 0 时缺失。"""
     work, values = _ordered(ctx, x)
@@ -137,6 +157,7 @@ REGISTRY = {
     "ts_median": ts_median,
     "ols_rsquare": ols_rsquare,
     "ts_var": ts_var,
+    "ts_mad": ts_mad,
     "ts_skew": ts_skew,
     "ts_kurt": ts_kurt,
 }

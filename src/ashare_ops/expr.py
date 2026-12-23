@@ -45,8 +45,10 @@ FUNCTIONS = {
     "ts_quantile": time_ops.ts_quantile,
     "ts_argmax": time_ops.ts_argmax,
     "ts_argmin": time_ops.ts_argmin,
+    "cum_sum": time_ops.cum_sum,
     "ols_rsquare": stats_ops.ols_rsquare,
     "ts_var": stats_ops.ts_var,
+    "ts_mad": stats_ops.ts_mad,
     "ts_skew": stats_ops.ts_skew,
     "ts_kurt": stats_ops.ts_kurt,
     "pow": math_ops.power,
@@ -87,7 +89,7 @@ ROLLING_WINDOW_INDEX = {
     "ts_count": 1, "count": 1, "avg": 1, "ts_rank": 1,
     "covariance": 2, "decay_linear": 1, "ts_product": 1,
     "ema": 1, "sma": 1, "ts_quantile": 1, "ts_argmax": 1, "ts_argmin": 1, "ols_rsquare": 2,
-    "ts_var": 1, "ts_skew": 1, "ts_kurt": 1,
+    "ts_var": 1, "ts_skew": 1, "ts_kurt": 1, "ts_mad": 1,
 }
 for alias, target in ALIASES.items():
     if target in ROLLING_WINDOW_INDEX:

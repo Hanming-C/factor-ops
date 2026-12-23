@@ -6,6 +6,7 @@
 | avg | 期初期末均值 | time_series | `avg(x, n) -> Series` | — | `np_ttm / avg(equity, 2)` |
 | correlation | 滚动相关系数 | statistics | `correlation(x, y, d) -> Series` | ts_corr, Corr, corr | `correlation(close, volume, 20)` |
 | covariance | 滚动样本协方差 | time_series | `covariance(x, y, d) -> Series` | ts_covariance, Cov, cov | `covariance(close, open, 20)` |
+| cum_sum | 累计求和 | time_series | `cum_sum(x) -> Series` | CUMSUM, cumsum | `cum_sum(volume)` |
 | decay_linear | 线性衰减加权平均 | time_series | `decay_linear(x, d) -> Series` | Decay, WMA, DecayLinear, decay, wma, decaylinear | `decay_linear(close, 5)` |
 | delay | 时间滞后 | time_series | `delay(x, d) -> Series` | ts_delay, Ref, Lag, ref, lag | `delay(close, 21)` |
 | delta | 滞后差分 | time_series | `delta(x, d) -> Series` | ts_delta, Delta | `delta(close, 1)` |
@@ -37,6 +38,7 @@
 | ts_argmin | 窗口最小值位置 | time_series | `ts_argmin(x, d) -> Series` | IdxMin, Ts_ArgMin, TsArgmin, idxmin, tsargmin | `ts_argmin(close, 20)` |
 | ts_count | 窗口内有效观测数 | statistics | `ts_count(x, d) -> Series` | count, Ts_Count | `ts_count(close, 5)` |
 | ts_kurt | 滚动超额峰度 | statistics | `ts_kurt(x, d) -> Series` | Kurtosis, kurt, kurtosis | `ts_kurt(returns, 60)` |
+| ts_mad | 平均绝对偏差 | statistics | `ts_mad(x, d) -> Series` | AVEDEV, avedev | `ts_mad(close, 14)` |
 | ts_max | 滚动最大值 | time_series | `ts_max(x, d) -> Series` | Ts_Max | `ts_max(returns, 20)` |
 | ts_mean | 滚动均值 | time_series | `ts_mean(x, d) -> Series` | Mean, mean | `ts_mean(turn, 20)` |
 | ts_median | 滚动中位数 | statistics | `ts_median(x, d) -> Series` | Median, Ts_Median, median | `ts_median(target_price, 20)` |

@@ -1,5 +1,13 @@
 # 变更记录
 
+## 2026-12-23　技术指标展开（第二批）
+
+- 新增算子 `ts_mad`（平均绝对偏差 / AVEDEV）与 `cum_sum`（按股票累计求和），共 **52** 个算子。
+- 新增 `indicators/indicators.json`：50 个技术指标（ATR、RSI、CCI、BOLL、TRIX、VR、ADX 家族、
+  OBV、VPT、WVAD、WR、PSY、Bias、Aroon、Keltner、唐安奇通道等）全部用已登记算子写成表达式。
+- 新增 `tools/indicator_expand.py` → `reports/indicator_expansion.json` + `docs/indicators.md`：
+  逐个展开、在合成面板上真跑，并与字典缺口清单对照（字典 51 个指标名，已铺开 50 个）。
+
 ## 2026-12-23　算子扩容到 50 个
 
 按因子库公式的真实调用补充算子：`pow`、`signed_power`、`ema`、`sma`、`ts_quantile`、

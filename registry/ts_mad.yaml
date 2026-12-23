@@ -1,0 +1,52 @@
+# 平均绝对偏差（ts_mad）—— 算子档案；口径的唯一来源
+
+id: STAT_MAD
+
+name: ts_mad
+
+aliases: [AVEDEV, avedev]
+
+name_zh: 平均绝对偏差
+
+category: statistics
+
+signature: ts_mad(x, d) -> Series
+
+definition: 窗口内每个观测与该窗口均值之差的绝对值取平均（通达信 AVEDEV）
+
+params:
+  d: 正整数窗口
+
+grouping: 按 code 分组滚动
+
+missing_policy: 满窗且窗口内全部有效才出值
+
+window_rule: 满窗口
+
+min_history: d 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series，≥0
+
+example: ts_mad(close, 14)
+
+impl_backend: pandas groupby.rolling.apply(mean|block-mean|)
+
+tests: tests/test_indicators.py
+
+reference_impl: 逐窗手算对照（含常数序列应为 0）
+
+notes:
+  - 不是 ts_mean(abs(x - ts_mean(x,d)), d)：后者混入相邻窗口的均值，CCI 一类指标会算出别的数
+  - rolling.apply 逐窗调用，比向量化算子慢，长面板留意
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

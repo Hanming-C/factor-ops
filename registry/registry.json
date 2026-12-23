@@ -147,6 +147,42 @@
       ],
       "_file": "covariance.yaml"
     },
+    "cum_sum": {
+      "id": "TS_CUMSUM",
+      "name": "cum_sum",
+      "aliases": [
+        "CUMSUM",
+        "cumsum"
+      ],
+      "name_zh": "累计求和",
+      "category": "time_series",
+      "signature": "cum_sum(x) -> Series",
+      "definition": "按 code 自序列开头累加到当日；缺失按 0 累加，累计值不回退",
+      "params": {},
+      "grouping": "按 code 分组、按 date 升序",
+      "missing_policy": "缺失日不加不减，累计值继续沿用",
+      "window_rule": "自序列首日起",
+      "min_history": "1 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series"
+      ],
+      "example": "cum_sum(volume)",
+      "impl_backend": "pandas groupby.cumsum",
+      "tests": "tests/test_indicators.py",
+      "reference_impl": "cumsum 与手算累加对照",
+      "notes": [
+        "存量型指标（OBV / VPT / 资金流）靠它，不能用滚动窗口替代：窗口长度一变数值含义就变",
+        "起点依赖数据范围：面板起始日不同，累计值不可直接比较"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "cum_sum.yaml"
+    },
     "decay_linear": {
       "id": "OPS_DECAY_LINEAR",
       "name": "decay_linear",
@@ -1307,6 +1343,44 @@
       "status": "tested",
       "_file": "ts_kurt.yaml"
     },
+    "ts_mad": {
+      "id": "STAT_MAD",
+      "name": "ts_mad",
+      "aliases": [
+        "AVEDEV",
+        "avedev"
+      ],
+      "name_zh": "平均绝对偏差",
+      "category": "statistics",
+      "signature": "ts_mad(x, d) -> Series",
+      "definition": "窗口内每个观测与该窗口均值之差的绝对值取平均（通达信 AVEDEV）",
+      "params": {
+        "d": "正整数窗口"
+      },
+      "grouping": "按 code 分组滚动",
+      "missing_policy": "满窗且窗口内全部有效才出值",
+      "window_rule": "满窗口",
+      "min_history": "d 行",
+      "lookahead": false,
+      "inputs": [
+        "数值字段或表达式"
+      ],
+      "outputs": [
+        "float64 Series，≥0"
+      ],
+      "example": "ts_mad(close, 14)",
+      "impl_backend": "pandas groupby.rolling.apply(mean|block-mean|)",
+      "tests": "tests/test_indicators.py",
+      "reference_impl": "逐窗手算对照（含常数序列应为 0）",
+      "notes": [
+        "不是 ts_mean(abs(x - ts_mean(x,d)), d)：后者混入相邻窗口的均值，CCI 一类指标会算出别的数",
+        "rolling.apply 逐窗调用，比向量化算子慢，长面板留意"
+      ],
+      "owner": "Hanming-C",
+      "version": "1.0.0",
+      "status": "tested",
+      "_file": "ts_mad.yaml"
+    },
     "ts_max": {
       "id": "TS_MAX",
       "name": "ts_max",
@@ -1871,6 +1945,9 @@
     "ts_covariance": "OPS_COVARIANCE",
     "Cov": "OPS_COVARIANCE",
     "cov": "OPS_COVARIANCE",
+    "cum_sum": "TS_CUMSUM",
+    "CUMSUM": "TS_CUMSUM",
+    "cumsum": "TS_CUMSUM",
     "decay_linear": "OPS_DECAY_LINEAR",
     "Decay": "OPS_DECAY_LINEAR",
     "WMA": "OPS_DECAY_LINEAR",
@@ -1972,6 +2049,9 @@
     "Kurtosis": "TS_KURT",
     "kurt": "TS_KURT",
     "kurtosis": "TS_KURT",
+    "ts_mad": "STAT_MAD",
+    "AVEDEV": "STAT_MAD",
+    "avedev": "STAT_MAD",
     "ts_max": "TS_MAX",
     "Ts_Max": "TS_MAX",
     "ts_mean": "TS_MEAN",

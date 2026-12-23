@@ -1,0 +1,52 @@
+# 累计求和（cum_sum）—— 算子档案；口径的唯一来源
+
+id: TS_CUMSUM
+
+name: cum_sum
+
+aliases: [CUMSUM, cumsum]
+
+name_zh: 累计求和
+
+category: time_series
+
+signature: cum_sum(x) -> Series
+
+definition: 按 code 自序列开头累加到当日；缺失按 0 累加，累计值不回退
+
+params:
+  {}
+
+grouping: 按 code 分组、按 date 升序
+
+missing_policy: 缺失日不加不减，累计值继续沿用
+
+window_rule: 自序列首日起
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: cum_sum(volume)
+
+impl_backend: pandas groupby.cumsum
+
+tests: tests/test_indicators.py
+
+reference_impl: cumsum 与手算累加对照
+
+notes:
+  - 存量型指标（OBV / VPT / 资金流）靠它，不能用滚动窗口替代：窗口长度一变数值含义就变
+  - 起点依赖数据范围：面板起始日不同，累计值不可直接比较
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

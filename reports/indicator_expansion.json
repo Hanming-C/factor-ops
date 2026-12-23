@@ -1,0 +1,1088 @@
+{
+  "panel": {
+    "rows": 1280,
+    "periods": 320,
+    "codes": 4,
+    "seed": 42
+  },
+  "counts": {
+    "ok": 50
+  },
+  "indicators": [
+    {
+      "name": "ATR",
+      "name_zh": "平均真实波幅",
+      "family": "波动",
+      "params": {
+        "n": 14,
+        "m": 6
+      },
+      "note": "真实波幅取三者最大：当日振幅、向上跳空、向下跳空，再取滚动均值。滚动均值也可换 sma(tr, n, 1)，两种平滑口径不同，用时写明。",
+      "expression": "ts_mean(max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1))), 14)",
+      "functions": [
+        "abs",
+        "delay",
+        "max",
+        "ts_mean"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1224,
+      "rows": 1280
+    },
+    {
+      "name": "CCI",
+      "name_zh": "商品通道指标",
+      "family": "超买超卖",
+      "params": {
+        "n": 14
+      },
+      "note": "分母是 0.015×平均绝对偏差；AVEDEV 必须用 ts_mad，不能用滚动均值的再平均。",
+      "expression": "(((high + low + close) / 3) - ts_mean(((high + low + close) / 3), 14)) / (0.015 * ts_mad(((high + low + close) / 3), 14))",
+      "functions": [
+        "ts_mad",
+        "ts_mean"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1228,
+      "rows": 1280
+    },
+    {
+      "name": "RSI",
+      "name_zh": "相对强弱指标",
+      "family": "超买超卖",
+      "params": {
+        "n": 14
+      },
+      "note": "通达信用 alpha=1/n 的递归平滑（sma），不是简单均值；分母为 0 时结果缺失。",
+      "expression": "sma(max(close - delay(close, 1), 0), 14, 1) / sma(abs(close - delay(close, 1)), 14, 1) * 100",
+      "functions": [
+        "abs",
+        "delay",
+        "max",
+        "sma"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1276,
+      "rows": 1280
+    },
+    {
+      "name": "BIAS",
+      "name_zh": "乖离率",
+      "family": "偏离",
+      "params": {
+        "n": 6
+      },
+      "note": "",
+      "expression": "(close - ts_mean(close, 6)) / ts_mean(close, 6) * 100",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1260,
+      "rows": 1280
+    },
+    {
+      "name": "WR",
+      "name_zh": "威廉指标",
+      "family": "超买超卖",
+      "params": {
+        "n": 10
+      },
+      "note": "",
+      "expression": "(ts_max(high, 10) - close) / (ts_max(high, 10) - ts_min(low, 10)) * 100",
+      "functions": [
+        "ts_max",
+        "ts_min"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1244,
+      "rows": 1280
+    },
+    {
+      "name": "BOLL_UP",
+      "name_zh": "布林带上轨",
+      "family": "通道",
+      "params": {
+        "n": 20,
+        "k": 2
+      },
+      "note": "标准差口径 ddof=0（与 ts_std 默认一致）；换 ddof=1 上下轨会整体外扩。",
+      "expression": "ts_mean(close, 20) + 2 * ts_std(close, 20)",
+      "functions": [
+        "ts_mean",
+        "ts_std"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "BOLL_MID",
+      "name_zh": "布林带中轨",
+      "family": "通道",
+      "params": {
+        "n": 20
+      },
+      "note": "",
+      "expression": "ts_mean(close, 20)",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "BOLL_DN",
+      "name_zh": "布林带下轨",
+      "family": "通道",
+      "params": {
+        "n": 20,
+        "k": 2
+      },
+      "note": "",
+      "expression": "ts_mean(close, 20) - 2 * ts_std(close, 20)",
+      "functions": [
+        "ts_mean",
+        "ts_std"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "PSY",
+      "name_zh": "心理线",
+      "family": "情绪",
+      "params": {
+        "n": 12
+      },
+      "note": "几天里上涨天数占比；条件是逐行比较，缺失行计 0 不参与，不改变分母（分母固定为 n）。",
+      "expression": "ts_sum(greater(close, delay(close, 1)), 12) / 12 * 100",
+      "functions": [
+        "delay",
+        "greater",
+        "ts_sum"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1232,
+      "rows": 1280
+    },
+    {
+      "name": "PSYMA",
+      "name_zh": "心理线均线",
+      "family": "情绪",
+      "params": {
+        "n": 12,
+        "m": 6
+      },
+      "note": "",
+      "expression": "ts_mean(ts_sum(greater(close, delay(close, 1)), 12) / 12 * 100, 6)",
+      "functions": [
+        "delay",
+        "greater",
+        "ts_mean",
+        "ts_sum"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1212,
+      "rows": 1280
+    },
+    {
+      "name": "TRIX",
+      "name_zh": "三重指数平滑均线",
+      "family": "趋势",
+      "params": {
+        "n": 12
+      },
+      "note": "先做三次指数平滑再求单日变化率；经典定义乘 100，倍数只影响尺度，用时写明。",
+      "expression": "(ema(ema(ema(close, 12), 12), 12)) - delay((ema(ema(ema(close, 12), 12), 12)), 1)",
+      "functions": [
+        "delay",
+        "ema"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1276,
+      "rows": 1280
+    },
+    {
+      "name": "TRMA",
+      "name_zh": "TRIX 的移动平均",
+      "family": "趋势",
+      "params": {
+        "n": 12,
+        "m": 20
+      },
+      "note": "",
+      "expression": "ts_mean((ema(ema(ema(close, 12), 12), 12)) - delay((ema(ema(ema(close, 12), 12), 12)), 1), 20)",
+      "functions": [
+        "delay",
+        "ema",
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1200,
+      "rows": 1280
+    },
+    {
+      "name": "AR",
+      "name_zh": "人气指标",
+      "family": "情绪",
+      "params": {
+        "n": 26
+      },
+      "note": "",
+      "expression": "ts_sum(high - open, 26) / ts_sum(open - low, 26) * 100",
+      "functions": [
+        "ts_sum"
+      ],
+      "fields": [
+        "high",
+        "low",
+        "open"
+      ],
+      "status": "ok",
+      "valid": 1180,
+      "rows": 1280
+    },
+    {
+      "name": "BR",
+      "name_zh": "意愿指标",
+      "family": "情绪",
+      "params": {
+        "n": 26
+      },
+      "note": "",
+      "expression": "ts_sum(max(close - delay(close, 1), 0), 26) / ts_sum(max(delay(close, 1) - close, 0), 26) * 100",
+      "functions": [
+        "delay",
+        "max",
+        "ts_sum"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1176,
+      "rows": 1280
+    },
+    {
+      "name": "CR",
+      "name_zh": "中间意愿指标",
+      "family": "情绪",
+      "params": {
+        "n": 26
+      },
+      "note": "",
+      "expression": "ts_sum(max(high - delay(((high + low) / 2), 1), 0), 26) / ts_sum(max(delay(((high + low) / 2), 1) - low, 0), 26) * 100",
+      "functions": [
+        "delay",
+        "max",
+        "ts_sum"
+      ],
+      "fields": [
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1176,
+      "rows": 1280
+    },
+    {
+      "name": "VR",
+      "name_zh": "容量比率",
+      "family": "量能",
+      "params": {
+        "n": 26
+      },
+      "note": "平盘日的量按经典定义也算进分母一半，这里按「不计」处理，用时写明口径。",
+      "expression": "ts_sum(if_else(close > delay(close, 1), volume, 0), 26) / ts_sum(if_else(close < delay(close, 1), volume, 0), 26) * 100",
+      "functions": [
+        "delay",
+        "if_else",
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1176,
+      "rows": 1280
+    },
+    {
+      "name": "OBV",
+      "name_zh": "能量潮",
+      "family": "量能",
+      "params": {},
+      "note": "存量型：从面板首日起累计，起点不同数值不可直接比较。",
+      "expression": "cum_sum(if_else(close > delay(close, 1), volume, if_else(close < delay(close, 1), 0 - volume, 0)))",
+      "functions": [
+        "cum_sum",
+        "delay",
+        "if_else"
+      ],
+      "fields": [
+        "close",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1280,
+      "rows": 1280
+    },
+    {
+      "name": "VPT",
+      "name_zh": "量价趋势",
+      "family": "量能",
+      "params": {},
+      "note": "",
+      "expression": "cum_sum(volume * (close - delay(close, 1)) / delay(close, 1))",
+      "functions": [
+        "cum_sum",
+        "delay"
+      ],
+      "fields": [
+        "close",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1280,
+      "rows": 1280
+    },
+    {
+      "name": "WVAD",
+      "name_zh": "威廉变异离散量",
+      "family": "量能",
+      "params": {
+        "n": 24
+      },
+      "note": "当日 high=low 时分母为 0，结果为缺失而不是 0。",
+      "expression": "ts_sum((close - open) / (high - low) * volume, 24)",
+      "functions": [
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low",
+        "open",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1188,
+      "rows": 1280
+    },
+    {
+      "name": "MFI",
+      "name_zh": "资金流量指标",
+      "family": "量能",
+      "params": {
+        "n": 14
+      },
+      "note": "",
+      "expression": "ts_sum(if_else(close > delay(close, 1), ((high + low + close) / 3) * volume, 0), 14) / ts_sum(if_else(close < delay(close, 1), ((high + low + close) / 3) * volume, 0), 14) * 100",
+      "functions": [
+        "delay",
+        "if_else",
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1224,
+      "rows": 1280
+    },
+    {
+      "name": "EMV",
+      "name_zh": "简易波动指标",
+      "family": "量价",
+      "params": {
+        "n": 14
+      },
+      "note": "",
+      "expression": "ts_mean((((high + low) / 2) - delay(((high + low) / 2), 1)) * (high - low) / volume, 14)",
+      "functions": [
+        "delay",
+        "ts_mean"
+      ],
+      "fields": [
+        "high",
+        "low",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1224,
+      "rows": 1280
+    },
+    {
+      "name": "MAEMV",
+      "name_zh": "EMV 均线",
+      "family": "量价",
+      "params": {
+        "n": 14,
+        "m": 9
+      },
+      "note": "",
+      "expression": "ts_mean((((high + low) / 2) - delay(((high + low) / 2), 1)) * (high - low) / volume, 9)",
+      "functions": [
+        "delay",
+        "ts_mean"
+      ],
+      "fields": [
+        "high",
+        "low",
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1244,
+      "rows": 1280
+    },
+    {
+      "name": "MASS",
+      "name_zh": "梅斯线",
+      "family": "趋势",
+      "params": {
+        "n": 9,
+        "m": 25
+      },
+      "note": "",
+      "expression": "ts_sum(ema(high - low, 9) / ema(ema(high - low, 9), 9), 25)",
+      "functions": [
+        "ema",
+        "ts_sum"
+      ],
+      "fields": [
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1184,
+      "rows": 1280
+    },
+    {
+      "name": "MA_MASS",
+      "name_zh": "梅斯线均线",
+      "family": "趋势",
+      "params": {
+        "n": 9,
+        "m": 25,
+        "k": 6
+      },
+      "note": "",
+      "expression": "ts_mean(ts_sum(ema(high - low, 9) / ema(ema(high - low, 9), 9), 25), 6)",
+      "functions": [
+        "ema",
+        "ts_mean",
+        "ts_sum"
+      ],
+      "fields": [
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1164,
+      "rows": 1280
+    },
+    {
+      "name": "MTM",
+      "name_zh": "动量",
+      "family": "趋势",
+      "params": {
+        "n": 12
+      },
+      "note": "",
+      "expression": "close - delay(close, 12)",
+      "functions": [
+        "delay"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1232,
+      "rows": 1280
+    },
+    {
+      "name": "MTMMA",
+      "name_zh": "动量均线",
+      "family": "趋势",
+      "params": {
+        "n": 12,
+        "m": 6
+      },
+      "note": "",
+      "expression": "ts_mean(close - delay(close, 12), 6)",
+      "functions": [
+        "delay",
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1212,
+      "rows": 1280
+    },
+    {
+      "name": "ROC",
+      "name_zh": "变动率",
+      "family": "趋势",
+      "params": {
+        "n": 12
+      },
+      "note": "",
+      "expression": "(close - delay(close, 12)) / delay(close, 12) * 100",
+      "functions": [
+        "delay"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1232,
+      "rows": 1280
+    },
+    {
+      "name": "MAROC",
+      "name_zh": "变动率均线",
+      "family": "趋势",
+      "params": {
+        "n": 12,
+        "m": 6
+      },
+      "note": "",
+      "expression": "ts_mean((close - delay(close, 12)) / delay(close, 12) * 100, 6)",
+      "functions": [
+        "delay",
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1212,
+      "rows": 1280
+    },
+    {
+      "name": "BBI",
+      "name_zh": "多空指数",
+      "family": "趋势",
+      "params": {
+        "a": 3,
+        "b": 6,
+        "c": 12,
+        "d": 24
+      },
+      "note": "",
+      "expression": "(ts_mean(close, 3) + ts_mean(close, 6) + ts_mean(close, 12) + ts_mean(close, 24)) / 4",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1188,
+      "rows": 1280
+    },
+    {
+      "name": "STD_TDX",
+      "name_zh": "通达信标准差",
+      "family": "波动",
+      "params": {
+        "n": 10
+      },
+      "note": "通达信 STD 是样本标准差，必须显式 ddof=1；与 ts_std 默认的 ddof=0 差 √(n/(n−1))。",
+      "expression": "ts_std(close, 10, 1)",
+      "functions": [
+        "ts_std"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1244,
+      "rows": 1280
+    },
+    {
+      "name": "TAQ_UP",
+      "name_zh": "唐安奇通道上轨",
+      "family": "通道",
+      "params": {
+        "n": 20
+      },
+      "note": "",
+      "expression": "ts_max(high, 20)",
+      "functions": [
+        "ts_max"
+      ],
+      "fields": [
+        "high"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "TAQ_DN",
+      "name_zh": "唐安奇通道下轨",
+      "family": "通道",
+      "params": {
+        "n": 20
+      },
+      "note": "",
+      "expression": "ts_min(low, 20)",
+      "functions": [
+        "ts_min"
+      ],
+      "fields": [
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "TAQ_MID",
+      "name_zh": "唐安奇通道中轨",
+      "family": "通道",
+      "params": {
+        "n": 20
+      },
+      "note": "",
+      "expression": "(ts_max(high, 20) + ts_min(low, 20)) / 2",
+      "functions": [
+        "ts_max",
+        "ts_min"
+      ],
+      "fields": [
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "AroonUp",
+      "name_zh": "Aroon 上升指标",
+      "family": "趋势",
+      "params": {
+        "n": 25
+      },
+      "note": "位置口径按本库 ts_argmax：0 = 当日创窗口新高，故当日新高时取 100。用别的平台数据前先核对它的位置方向。",
+      "expression": "(25 - ts_argmax(high, 25)) / 25 * 100",
+      "functions": [
+        "ts_argmax"
+      ],
+      "fields": [
+        "high"
+      ],
+      "status": "ok",
+      "valid": 1184,
+      "rows": 1280
+    },
+    {
+      "name": "AroonDown",
+      "name_zh": "Aroon 下降指标",
+      "family": "趋势",
+      "params": {
+        "n": 25
+      },
+      "note": "",
+      "expression": "(25 - ts_argmin(low, 25)) / 25 * 100",
+      "functions": [
+        "ts_argmin"
+      ],
+      "fields": [
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1184,
+      "rows": 1280
+    },
+    {
+      "name": "BullPower",
+      "name_zh": "多头力道",
+      "family": "趋势",
+      "params": {
+        "n": 13
+      },
+      "note": "",
+      "expression": "high - ema(close, 13)",
+      "functions": [
+        "ema"
+      ],
+      "fields": [
+        "close",
+        "high"
+      ],
+      "status": "ok",
+      "valid": 1280,
+      "rows": 1280
+    },
+    {
+      "name": "BearPower",
+      "name_zh": "空头力道",
+      "family": "趋势",
+      "params": {
+        "n": 13
+      },
+      "note": "",
+      "expression": "low - ema(close, 13)",
+      "functions": [
+        "ema"
+      ],
+      "fields": [
+        "close",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1280,
+      "rows": 1280
+    },
+    {
+      "name": "DFMA_DIF",
+      "name_zh": "平行线差 DIF",
+      "family": "趋势",
+      "params": {
+        "a": 10,
+        "b": 50
+      },
+      "note": "",
+      "expression": "ts_mean(close, 10) - ts_mean(close, 50)",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1084,
+      "rows": 1280
+    },
+    {
+      "name": "DFMA_DIFMA",
+      "name_zh": "平行线差 DEA",
+      "family": "趋势",
+      "params": {
+        "a": 10,
+        "b": 50,
+        "m": 10
+      },
+      "note": "",
+      "expression": "ts_mean(ts_mean(close, 10) - ts_mean(close, 50), 10)",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1048,
+      "rows": 1280
+    },
+    {
+      "name": "DPO",
+      "name_zh": "区间震荡线",
+      "family": "趋势",
+      "params": {
+        "n": 20,
+        "shift": 11
+      },
+      "note": "位移默认 n/2+1（n=20 即 11），换 n 要同步换位移，否则数值含义变了。",
+      "expression": "close - delay(ts_mean(close, 20), 11)",
+      "functions": [
+        "delay",
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1160,
+      "rows": 1280
+    },
+    {
+      "name": "MADPO",
+      "name_zh": "区间震荡线均线",
+      "family": "趋势",
+      "params": {
+        "n": 20,
+        "shift": 11,
+        "m": 6
+      },
+      "note": "",
+      "expression": "ts_mean(close - delay(ts_mean(close, 20), 11), 6)",
+      "functions": [
+        "delay",
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1140,
+      "rows": 1280
+    },
+    {
+      "name": "VOSC",
+      "name_zh": "成交量震荡指标",
+      "family": "量能",
+      "params": {
+        "a": 12,
+        "b": 26
+      },
+      "note": "",
+      "expression": "(ts_mean(volume, 12) - ts_mean(volume, 26)) / ts_mean(volume, 12) * 100",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "volume"
+      ],
+      "status": "ok",
+      "valid": 1180,
+      "rows": 1280
+    },
+    {
+      "name": "KTN_UP",
+      "name_zh": "肯特纳通道上轨",
+      "family": "通道",
+      "params": {
+        "n": 20,
+        "k": 2
+      },
+      "note": "",
+      "expression": "ts_mean(close, 20) + 2 * ts_mean(max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1))), 20)",
+      "functions": [
+        "abs",
+        "delay",
+        "max",
+        "ts_mean"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1200,
+      "rows": 1280
+    },
+    {
+      "name": "KTN_MID",
+      "name_zh": "肯特纳通道中轨",
+      "family": "通道",
+      "params": {
+        "n": 20
+      },
+      "note": "",
+      "expression": "ts_mean(close, 20)",
+      "functions": [
+        "ts_mean"
+      ],
+      "fields": [
+        "close"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    },
+    {
+      "name": "KTN_DN",
+      "name_zh": "肯特纳通道下轨",
+      "family": "通道",
+      "params": {
+        "n": 20,
+        "k": 2
+      },
+      "note": "",
+      "expression": "ts_mean(close, 20) - 2 * ts_mean(max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1))), 20)",
+      "functions": [
+        "abs",
+        "delay",
+        "max",
+        "ts_mean"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1200,
+      "rows": 1280
+    },
+    {
+      "name": "PDI",
+      "name_zh": "上升动向线",
+      "family": "趋势",
+      "params": {
+        "n": 14
+      },
+      "note": "两个条件用嵌套 if_else 表示「同时成立」；比较结果本身是 1/0，也可以写成乘积。",
+      "expression": "ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)",
+      "functions": [
+        "abs",
+        "delay",
+        "if_else",
+        "max",
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1224,
+      "rows": 1280
+    },
+    {
+      "name": "MDI",
+      "name_zh": "下降动向线",
+      "family": "趋势",
+      "params": {
+        "n": 14
+      },
+      "note": "",
+      "expression": "ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)",
+      "functions": [
+        "abs",
+        "delay",
+        "if_else",
+        "max",
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1224,
+      "rows": 1280
+    },
+    {
+      "name": "ADX",
+      "name_zh": "平均动向指数",
+      "family": "趋势",
+      "params": {
+        "n": 14
+      },
+      "note": "",
+      "expression": "ts_mean(abs((ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)) - (ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14))) / ((ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)) + (ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14))) * 100, 14)",
+      "functions": [
+        "abs",
+        "delay",
+        "if_else",
+        "max",
+        "ts_mean",
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1172,
+      "rows": 1280
+    },
+    {
+      "name": "ADXR",
+      "name_zh": "动向评估指数",
+      "family": "趋势",
+      "params": {
+        "n": 14
+      },
+      "note": "",
+      "expression": "((ts_mean(abs((ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)) - (ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14))) / ((ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)) + (ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14))) * 100, 14)) + delay((ts_mean(abs((ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)) - (ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14))) / ((ts_sum(if_else((delay(low, 1) - low) > 0, if_else((delay(low, 1) - low) > (high - delay(high, 1)), (delay(low, 1) - low), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14)) + (ts_sum(if_else((high - delay(high, 1)) > 0, if_else((high - delay(high, 1)) > (delay(low, 1) - low), (high - delay(high, 1)), 0), 0), 14) * 100 / ts_sum((max(max(high - low, abs(high - delay(close, 1))), abs(low - delay(close, 1)))), 14))) * 100, 14)), 14)) / 2",
+      "functions": [
+        "abs",
+        "delay",
+        "if_else",
+        "max",
+        "ts_mean",
+        "ts_sum"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1116,
+      "rows": 1280
+    },
+    {
+      "name": "CumulativeRange",
+      "name_zh": "累积区间位置",
+      "family": "位置",
+      "params": {
+        "n": 20
+      },
+      "note": "原字典只给名字没给窗口，这里按常见 20 日给出，接库前需回原文确认。",
+      "expression": "(close - ts_min(low, 20)) / (ts_max(high, 20) - ts_min(low, 20))",
+      "functions": [
+        "ts_max",
+        "ts_min"
+      ],
+      "fields": [
+        "close",
+        "high",
+        "low"
+      ],
+      "status": "ok",
+      "valid": 1204,
+      "rows": 1280
+    }
+  ]
+}

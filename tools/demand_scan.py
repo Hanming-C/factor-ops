@@ -147,6 +147,9 @@ def markdown(report: dict) -> str:
     ]
     for bucket, item in report["buckets"].items():
         lines.append(f"| {TITLES.get(bucket, bucket)} | {item['names']} | {item['factors']} |")
+    if "technical" in report["buckets"]:
+        lines += ["", "技术指标名不是算子：在 `indicators/indicators.json` 里用已登记算子写成表达式，"
+                      "再由 `tools/indicator_expand.py` 生成 `docs/indicators.md`（含展开式与实跑状态）。"]
     for bucket, item in report["buckets"].items():
         lines += ["", f"### {TITLES.get(bucket, bucket)}", ""]
         detail = sorted(item["detail"].items(), key=lambda kv: (-len(kv[1]), kv[0]))

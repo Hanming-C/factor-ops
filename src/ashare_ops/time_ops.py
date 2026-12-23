@@ -85,6 +85,16 @@ def avg(ctx: Context, x, n: int = 2) -> pd.Series:
     return align((values + paired) / 2.0, ctx.panel)
 
 
+def cum_sum(ctx: Context, x) -> pd.Series:
+    """按 code 顺序累计求和（存量型指标用它，如 OBV / VPT）。
+
+    缺失按 0 累加，累计值不回退：缺失日不加不减，下一日接着累。
+    """
+    work, values = _ordered(ctx, x)
+    filled = values.fillna(0.0)
+    return align(filled.groupby(work["code"], sort=False).cumsum(), ctx.panel)
+
+
 def ts_rank(ctx: Context, x, d: int) -> pd.Series:
     """时序分位：当日值在过去 d 个交易日中的百分位（0–1，含当日）。"""
     work, values = _ordered(ctx, x)
@@ -172,4 +182,5 @@ REGISTRY = {
     "ts_quantile": ts_quantile,
     "ts_argmax": ts_argmax,
     "ts_argmin": ts_argmin,
+    "cum_sum": cum_sum,
 }

@@ -14,6 +14,8 @@
 | 模型类（算子库不承担） | 10 | 9 |
 | 技术指标名（用基础算子展开，不必新增算子） | 51 | 99 |
 
+技术指标名不是算子：在 `indicators/indicators.json` 里用已登记算子写成表达式，再由 `tools/indicator_expand.py` 生成 `docs/indicators.md`（含展开式与实跑状态）。
+
 ### 字段或写法（应改写为字段 / ts_xxx(x, n)）
 
 `Amount`（3）、`SharpeRatio`（3）、`mean20`（3）、`PE`（1）、`net_profit_yoy`（1）、`std60`（1）

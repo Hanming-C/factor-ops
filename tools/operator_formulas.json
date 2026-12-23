@@ -48,5 +48,7 @@
   "ts_var": "\\frac{\\sum_{i\\in W_t}(x_i-\\bar x)^2}{d-\\mathrm{ddof}}",
   "ts_skew": "\\frac{\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^3}{\\left[\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^2\\right]^{3/2}}",
   "ts_kurt": "\\frac{\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^4}{\\left[\\frac{1}{d}\\sum_{i\\in W_t}(x_i-\\bar x)^2\\right]^{2}}-3",
-  "signed_power": "\\operatorname{sgn}(x)\\,|x|^{a}"
+  "signed_power": "\\operatorname{sgn}(x)\\,|x|^{a}",
+  "ts_mad": "\\frac{1}{d}\\sum_{i\\in W_t}\\left|x_i-\\bar x_{W_t}\\right|",
+  "cum_sum": "\\sum_{s\\leq t}x_s"
 }
