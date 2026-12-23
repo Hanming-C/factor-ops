@@ -73,6 +73,7 @@ STATUS_COMPILED = "COMPILED"
 STATUS_DEMO_BLOCKED = "COMPILED_DEMO_BLOCKED"
 BLOCKED_EMPTY = "BLOCKED_EMPTY"
 BLOCKED_SYNTAX = "BLOCKED_SYNTAX"
+BLOCKED_MODEL = "BLOCKED_MODEL"  # 记法/建模问题，不是缺算子也不是语法错
 BLOCKED_OP = "BLOCKED_OP"
 BLOCKED_FIELD = "BLOCKED_FIELD"
 BLOCKED_WINDOW = "BLOCKED_WINDOW"
@@ -608,6 +609,12 @@ def compile_record(record: dict, *, library_version: str = "1.0.0") -> CompileRe
     from .lowering import lower
     original = clean(str(record.get('calc_expr') or ''))
     fid = str(record.get('factor_id') or '').strip()
+    if "~" in original:
+        # 统计记法（y ~ 一组特征）没有写明具体因子，无法从公式反推回归输入，必须回原文确认
+        return CompileResult(fid, slug_for(fid), BLOCKED_MODEL,
+                             "回归记法待显式化：请列出被解释变量与各解释变量字段（单变量用 ols_resid/Resi(y, x, d)，"
+                             "多变量用 multi_resid(y, factor_returns, d)），或用已算好的残差字段",
+                             original)
     try:
         text, missing = lower(record)
         result = _compile_record(dict(record,calc_expr=text),library_version=library_version)

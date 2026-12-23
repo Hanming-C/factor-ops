@@ -77,8 +77,11 @@ def test_vector_ols_and_unknowns():
     np.testing.assert_allclose(actual, [np.nan,np.nan,np.nan,1],equal_nan=True)
     with pytest.raises(ValueError):
         compute(res,returns=[0,0,0,4],factor_returns=[1,2,3,4])
-    # resid 已是已注册算子（Resid 别名），这里用一个确实未登记的名字检查缺口上报
-    assert 'bar_resid' in compile_record(rec('bar_resid(sentiment ~ 415 个公司特征)')).missing_ops
+    # resid 已是已注册算子（Resid 别名），用一个确实未登记的名字检查缺口上报
+    assert 'bar_resid' in compile_record(rec('bar_resid(close, 5)')).missing_ops
+    # 统计记法没有写明具体因子，按「需显式化」上报，而不是笼统的语法错误
+    notation = compile_record(rec('bar_resid(sentiment ~ 415 个公司特征)'))
+    assert notation.status == 'BLOCKED_MODEL' and '待显式化' in notation.reason
 
 
 def test_adapt_nested_and_invalid_future_inputs(tmp_path):
