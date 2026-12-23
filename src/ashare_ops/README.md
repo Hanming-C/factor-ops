@@ -20,6 +20,22 @@ print(ops.compute(panel, 'ts_mean(close, 5)').iloc[-1])  # 4.0
 print(ops.compute(panel, 'avg(close, 5)').iloc[-1])      # 5.5
 ```
 
+## 技术指标展开
+
+包内自带 51 个技术指标定义（`indicators.json`）。它们不是算子，而是「用现有算子怎么拼出这个指标」：
+
+```python
+from ashare_ops import indicators
+print(indicators.names())                      # ATR / RSI / BOLL_UP ... 51 个
+print(indicators.render("ATR", {"n": 10}))     # ts_mean(max(max(high - low, ...
+```
+
+外部平台写法按名字与位置参数绑定展开；参数字段含义不一致、或条目口径待确认（`needs_confirm`）都会报错，不硬算：
+
+```python
+indicators.expand("rank(ATR($close, $high, $low, 10)) / RSI($close, 6)")
+```
+
 ## 在验证器中调用
 
 在安装了独立包的环境，将下面两行放入提交目录的 factor.py，spec.json 声明 returns。此模式需要接收端预装本包，不是对原生编译器的替换。

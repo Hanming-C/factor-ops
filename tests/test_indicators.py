@@ -15,10 +15,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from ashare_ops import compute  # noqa: E402
 
-sys.path.insert(0, str(ROOT / "tools"))
-from indicator_expand import expand, panel, render  # noqa: E402
+from ashare_ops import indicators  # noqa: E402
 
-TABLE = json.loads((ROOT / "indicators" / "indicators.json").read_text(encoding="utf-8"))
+sys.path.insert(0, str(ROOT / "tools"))
+from indicator_expand import expand, panel  # noqa: E402
 
 
 def bars(close, high=None, low=None, open_=None, volume=None, code="A"):
@@ -42,29 +42,35 @@ def last(series):
 
 def expr(name, **params):
     """取指标展开后的表达式；指标名本身不是算子，必须走展开这一层。"""
-    entry = dict(TABLE[name])
-    entry["params"] = {**entry.get("params", {}), **params}
-    return render(entry)
+    return indicators.render(name, params)
 
 
 def test_every_indicator_expands_and_runs():
     report = expand()
-    broken = [row for row in report["indicators"] if row["status"] != "ok"]
+    broken = [row for row in report["indicators"] if row["status"] not in ("ok", "needs_confirm")]
     assert not broken, broken
-    assert report["counts"] == {"ok": len(report["indicators"])}
+    for row in report["indicators"]:
+        if row["status"] == "needs_confirm":
+            continue
+        assert "{" not in row["expression"] and "}" not in row["expression"], row
+        assert row["valid"] > 0, row
+    # 口径待确认的条目必须有明确标记，且不许混进「已铺开」
+    assert report["counts"].get("needs_confirm", 0) == sum(
+        1 for row in report["indicators"] if row["needs_confirm"])
+    assert report["counts"]["ok"] == len(report["indicators"]) - report["counts"].get("needs_confirm", 0)
     # 中间量代换不能有残留：{参数} 与 where 名都要被消掉
     for row in report["indicators"]:
+        if row["status"] == "needs_confirm":
+            continue
         assert "{" not in row["expression"] and "}" not in row["expression"], row
-        assert row["valid"] > 0
+        assert row["valid"] > 0, row
 
 
 def test_rendered_expressions_are_registered_operators():
     from ashare_ops import analyze
 
-    for name, entry in TABLE.items():
-        if name.startswith("_"):
-            continue
-        info = analyze(render(entry))
+    for name in indicators.names():
+        info = analyze(indicators.render(name))
         assert not info.error, (name, info.error)
         assert not info.unknown_functions, (name, info.unknown_functions)
         assert not info.unknown_fields, (name, info.unknown_fields)
@@ -168,6 +174,38 @@ def test_dmi_family_runs_with_sane_range():
     adx = compute(data, expr("ADX")).dropna()
     assert ((pdi >= 0) & (pdi <= 100)).all() and ((mdi >= 0) & (mdi <= 100)).all()
     assert ((adx >= 0) & (adx <= 100)).all()
+
+
+def test_foreign_calls_bind_to_our_fields():
+    """外部写法 ATR($close,$high,$low,10) 要按名字和参数绑定成本库表达式。"""
+    params = indicators.bind("ATR", ["$close", "$high", "$low", "10"])
+    # 窗口必须是整数：绑定出来给 float 会在求值时报「窗口必须是正整数」
+    assert params == {"n": 10}
+    expression = indicators.render("ATR", params)
+    assert "high - low" in expression and expression.endswith(", 10)")
+    # 参数位含义不一致必须报错，不能默默算成别的指标
+    with pytest.raises(indicators.IndicatorError):
+        indicators.bind("ATR", ["$high", "$close", "$low", "10"])
+    # 个数不对也报错
+    with pytest.raises(indicators.IndicatorError):
+        indicators.bind("RSI", ["$close"])
+    # 口径待确认的条目拒绝绑定
+    with pytest.raises(indicators.IndicatorError):
+        indicators.bind("MoneyFlow", ["$close", "$volume", "$vwap", "20"])
+
+
+def test_expand_rewrites_known_calls_and_keeps_unknown():
+    text = "rank(ATR($close, $high, $low, 10)) / (RSI($close, 6) + 1)"
+    expanded, unresolved = indicators.expand(text)
+    assert unresolved == []
+    assert "$close" not in expanded and "ATR(" not in expanded and "RSI(" not in expanded
+    from ashare_ops import analyze
+
+    assert not analyze(expanded).error
+    assert not analyze(expanded).unknown_functions
+    # 不认识的指标名保持原样，交给缺口清单
+    kept, missing = indicators.expand("FooIndex($close, 10)")
+    assert kept == "FooIndex($close, 10)" and missing == ["FooIndex"]
 
 
 def test_expansion_report_is_written(tmp_path):

@@ -10,10 +10,15 @@ WorldQuant、GTJA、Qlib 各有一套）。编译器过去只认前者，于是�
 
 **不做**的事：不猜三元 ``?:``、比较当值、``&&/||`` 的语义——这些要么改引擎要么改口径，
 留给调用方按缺口处理。转写只做"同一个意思换个写法"，不改任何计算含义。
+
+第二层是**指标展开**：``ATR($close, $high, $low, 10)`` 这类平台指标按名字与位置参数绑定成
+本库表达式（定义在 ``ashare_ops.indicators``）。口径待确认的条目拒绝展开，宁可报缺口。
 """
 from __future__ import annotations
 
 import re
+
+from ashare_ops import indicators
 
 from .expr import ALIASES, FUNCTIONS
 
@@ -63,19 +68,23 @@ def rename_calls(text: str) -> tuple[str, list[str]]:
             return f"{PLATFORM_ALIASES[lowered]}("
         if lowered in _CANONICAL:
             return f"{_CANONICAL[lowered]}("
-        if lowered in {"if", "greater", "less", "power", "signedpower", "quantile",
-                       "slope", "idxmax", "idxmin", "ts_argmax", "ts_argmin", "product",
-                       "ema", "variance", "skewness", "kurtosis", "rsquare", "resi",
-                       "sharperatio", "rolling_ols_beta"}:
-            unknown.append(lowered)  # 已知是算子，但本库还没实现
-            return match.group(0)
         unknown.append(lowered)
         return match.group(0)
 
     return _CALL.sub(replace, text), sorted(set(unknown))
 
 
+_FIELD_PREFIX = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def strip_field_prefix(text: str) -> str:
+    """``$close`` / ``$high`` 这类平台字段记号去掉 ``$``。"""
+    return _FIELD_PREFIX.sub(r"\1", text)
+
+
 def to_canonical(text: str) -> tuple[str, list[str]]:
     """因子库公式列 → 本库规范写法。返回（转写文本，仍需处理的调用名）。"""
-    normalized = normalize_symbols(text or "")
-    return rename_calls(normalized)
+    normalized = strip_field_prefix(normalize_symbols(text or ""))
+    expanded, unresolved = indicators.expand(normalized)
+    renamed, unknown = rename_calls(expanded)
+    return renamed, sorted(set(unknown) | set(unresolved))

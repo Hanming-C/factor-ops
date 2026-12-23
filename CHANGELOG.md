@@ -1,5 +1,14 @@
 # 变更记录
 
+## 2026-12-23　指标展开接入编译链路
+
+- 指标定义随包发布：`src/ashare_ops/indicators.json`（51 个指标 + 位置参数签名），
+  API 在 `ashare_ops.indicators`（`render` / `bind` / `expand`）；口径待确认的条目拒绝自动展开。
+- `library_input.to_canonical` 新增两层转写：去掉平台字段的 `$` 前缀、按名字与位置参数展开平台指标调用
+  （`ATR($close,$high,$low,10)` → 本库表达式）。
+- `codegen` 补齐 15 个新算子的自包含生成与比较语法，生成代码与引擎逐点一致（含 `ts_argmax` 位置口径）。
+- 新增 `tools/compile_coverage.py`：整本字典跑一遍编译，统计拿到表达式与卡点归类。
+
 ## 2026-12-23　技术指标展开（第二批）
 
 - 新增算子 `ts_mad`（平均绝对偏差 / AVEDEV）与 `cum_sum`（按股票累计求和），共 **52** 个算子。

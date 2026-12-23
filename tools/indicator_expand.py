@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -25,9 +24,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import ashare_ops as ops  # noqa: E402
-
-TABLE = ROOT / "indicators" / "indicators.json"
-FIELDS = ("open", "high", "low", "close", "volume")
+from ashare_ops import indicators  # noqa: E402
 
 
 def panel(periods: int = 320, codes: int = 4, seed: int = 42) -> pd.DataFrame:
@@ -56,34 +53,22 @@ def panel(periods: int = 320, codes: int = 4, seed: int = 42) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-def render(entry: dict) -> str:
-    """把 where 里的中间量逐层代换，再代入参数。"""
-    text = entry["expr"]
-    bounds = dict(entry.get("where") or {})
-    for _ in range(8):
-        changed = False
-        for key in sorted(bounds, key=len, reverse=True):
-            pattern = r"\b" + re.escape(key) + r"\b"
-            if re.search(pattern, text):
-                text = re.sub(pattern, "(" + bounds[key] + ")", text)
-                changed = True
-        if not changed:
-            break
-    else:
-        raise ValueError("中间量代换没有收敛：" + entry["expr"])
-    return text.format(**entry.get("params", {}))
-
-
 def expand() -> dict:
-    table = {name: value for name, value in json.loads(TABLE.read_text(encoding="utf-8")).items()
-             if not name.startswith("_")}
+    """逐个指标展开、在确定性合成面板上真跑；口径待确认的条目不展开。"""
     data = panel()
     rows = []
-    for name, entry in table.items():
+    for name in indicators.names():
+        entry = indicators.definition(name)
         row = {"name": name, "name_zh": entry.get("name_zh", ""), "family": entry.get("family", ""),
-               "params": entry.get("params", {}), "note": entry.get("note", "")}
+               "params": entry.get("params", {}), "note": entry.get("note", ""),
+               "signature": entry.get("signature", []), "needs_confirm": bool(entry.get("needs_confirm"))}
+        if row["needs_confirm"]:
+            row.update(expression=indicators.render(name), status="needs_confirm",
+                       reason="口径待原文确认，不参与自动展开")
+            rows.append(row)
+            continue
         try:
-            expression = render(entry)
+            expression = indicators.render(name)
         except (KeyError, ValueError) as error:
             row.update(expression="", status="render_failed", reason=f"{type(error).__name__}: {error}")
             rows.append(row)
@@ -122,7 +107,7 @@ def compare_with_demand(report: dict, demand: Path | None) -> dict:
         return {}
     data = json.loads(demand.read_text(encoding="utf-8"))
     technical = (data.get("buckets", {}).get("technical", {}) or {}).get("detail", {})
-    covered = {row["name"] for row in report["indicators"]}
+    covered = {row["name"] for row in report["indicators"] if row["status"] == "ok"}
     return {
         "dictionary_technical_names": len(technical),
         "dictionary_technical_factors": len(set().union(*technical.values())) if technical else 0,
@@ -131,7 +116,8 @@ def compare_with_demand(report: dict, demand: Path | None) -> dict:
     }
 
 
-TITLES = {"ok": "展开并在合成面板算出值", "always_missing": "整列缺失", "needs_field": "缺面板字段",
+TITLES = {"ok": "展开并在合成面板算出值", "needs_confirm": "口径待确认（不自动展开）",
+          "always_missing": "整列缺失", "needs_field": "缺面板字段",
           "analyze_failed": "表达式无法解析", "evaluate_failed": "求值报错", "render_failed": "中间量代换失败"}
 
 

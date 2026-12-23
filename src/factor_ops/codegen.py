@@ -212,6 +212,81 @@ def _min2(a, b):
     with np.errstate(invalid="ignore"):
         return pd.Series(np.minimum(np.asarray(a, dtype="float64"), np.asarray(b, dtype="float64")),
                          index=getattr(a, "index", None))
+
+
+def _ewm(frame, values, span=None, alpha=None):
+    return values.groupby(frame["code"], sort=False).transform(
+        lambda column: column.ewm(span=span, alpha=alpha, adjust=False).mean())
+
+
+def _argpos(frame, values, window, how):
+    """窗口极值距当日多少行：0 = 当日，d-1 = 窗口最早一行；并列取最早。"""
+    def position(block):
+        if not np.isfinite(block).all():
+            return np.nan
+        index = int(np.argmax(block) if how == "max" else np.argmin(block))
+        return float(int(window) - 1 - index)
+    return _roll(frame, values, int(window), "apply", func=position, raw=True)
+
+
+def _mad(frame, values, window):
+    def deviation(block):
+        if not np.isfinite(block).all():
+            return np.nan
+        return float(np.mean(np.abs(block - block.mean())))
+    return _roll(frame, values, int(window), "apply", func=deviation, raw=True)
+
+
+def _cumsum(frame, values):
+    return values.fillna(0.0).groupby(frame["code"], sort=False).cumsum()
+
+
+def _pow(values, a):
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return pd.Series(np.power(np.asarray(values, dtype="float64"), float(a)),
+                         index=getattr(values, "index", None))
+
+
+def _signed_pow(values, a):
+    array = np.asarray(values, dtype="float64")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return pd.Series(np.sign(array) * np.power(np.abs(array), float(a)),
+                         index=getattr(values, "index", None))
+
+
+def _rsquare(frame, y, x, window):
+    mean_y = _roll(frame, y, window, "mean")
+    mean_x = _roll(frame, x, window, "mean")
+    cov = _roll(frame, y * x, window, "mean") - mean_y * mean_x
+    var_x = _roll(frame, x * x, window, "mean") - mean_x * mean_x
+    var_y = _roll(frame, y * y, window, "mean") - mean_y * mean_y
+    denominator = (var_x * var_y).where((var_x > 0) & (var_y > 0))
+    return (cov * cov / denominator).clip(upper=1.0)
+
+
+def _as_series(values, index=None):
+    if isinstance(values, pd.Series):
+        return values.astype("float64")
+    return pd.Series(np.asarray(values, dtype="float64"), index=index)
+
+
+def _compare(left, right, operator):
+    left_series = _as_series(left)
+    right_series = right if np.isscalar(right) else _as_series(right, left_series.index)
+    operations = {">": np.greater, ">=": np.greater_equal, "<": np.less,
+                  "<=": np.less_equal, "==": np.equal, "!=": np.not_equal}
+    with np.errstate(invalid="ignore"):
+        raw = operations[operator](left_series.to_numpy(dtype="float64"),
+                                   np.asarray(right_series, dtype="float64")).astype("float64")
+    result = pd.Series(raw, index=left_series.index)
+    missing = left_series.isna() if np.isscalar(right) else (left_series.isna() | right_series.isna())
+    return result.mask(missing)
+
+
+def _if_else(condition, when_true, when_false):
+    flag = _as_series(condition)
+    chosen = _as_series(when_true, flag.index).where(flag > 0, _as_series(when_false, flag.index))
+    return chosen.mask(flag.isna())
 '''
 
 RUNTIME += "\n" + inspect.getsource(_multi_residual)
@@ -258,6 +333,14 @@ class _Generator:
             return f'df["{node.id}"]'
         if isinstance(node, ast.UnaryOp):
             return self._emit(f"-{self.gen(node.operand)}")
+        if isinstance(node, ast.Compare):
+            symbols = {ast.Gt: ">", ast.GtE: ">=", ast.Lt: "<", ast.LtE: "<=", ast.Eq: "==", ast.NotEq: "!="}
+            left = self.gen(node.left)
+            for operator, comparator in zip(node.ops, node.comparators):
+                if type(operator) not in symbols:
+                    raise ExprError("E_SYNTAX", "不支持的比较运算")
+                left = self._emit(f'_compare({left}, {self.gen(comparator)}, "{symbols[type(operator)]}")')
+            return left
         if isinstance(node, ast.BinOp):
             left, right = self.gen(node.left), self.gen(node.right)
             operator = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}.get(type(node.op))
@@ -335,6 +418,38 @@ class _Generator:
         if name in ("max", "min"):
             function = "_max2" if name == "max" else "_min2"
             return self._emit(f"{function}({args[0]}, {args[1]})")
+        if name == "ema":
+            return self._emit(f"_ewm(df, {args[0]}, span=int({args[1]}))")
+        if name == "sma":
+            return self._emit(f"_ewm(df, {args[0]}, alpha=float({args[2]}) / float({args[1]}))")
+        if name == "ts_quantile":
+            quantile = args[2] if len(args) > 2 else "0.5"
+            return self._emit(f'_roll(df, {args[0]}, {args[1]}, "quantile", q={quantile})')
+        if name in ("ts_argmax", "ts_argmin"):
+            # 别用名字切片：ts_argmax 的 [3:] 是 "argmax"，会掉进 argmin 分支
+            how = "max" if name == "ts_argmax" else "min"
+            return self._emit(f'_argpos(df, {args[0]}, {args[1]}, "{how}")')
+        if name == "ts_mad":
+            return self._emit(f"_mad(df, {args[0]}, {args[1]})")
+        if name == "cum_sum":
+            return self._emit(f"_cumsum(df, {args[0]})")
+        if name == "ols_rsquare":
+            return self._emit(f"_rsquare(df, {args[0]}, {args[1]}, {args[2]})")
+        if name == "pow":
+            return self._emit(f"_pow({args[0]}, {args[1]})")
+        if name == "signed_power":
+            return self._emit(f"_signed_pow({args[0]}, {args[1]})")
+        if name in ("greater", "less"):
+            symbol = ">" if name == "greater" else "<"
+            return self._emit(f'_compare({args[0]}, {args[1]}, "{symbol}")')
+        if name == "if_else":
+            return self._emit(f"_if_else({args[0]}, {args[1]}, {args[2]})")
+        if name in ("ts_var", "ts_skew", "ts_kurt"):
+            how = {"ts_var": "var", "ts_skew": "skew", "ts_kurt": "kurt"}[name]
+            extra = ""
+            if name == "ts_var":
+                extra = f", ddof={args[2]}" if len(args) > 2 else ", ddof=0"
+            return self._emit(f'_roll(df, {args[0]}, {args[1]}, "{how}"{extra})')
         raise ExprError("E_UNKNOWN_OP", "算子未登记：" + name)
 
     def _group_name(self, group_expression: str) -> str:

@@ -15,4 +15,4 @@ packages = ["ashare_ops"]
 package-dir = {ashare_ops = "."}
 
 [tool.setuptools.package-data]
-ashare_ops = ["registry.json"]
+ashare_ops = ["registry.json", "indicators.json"]
