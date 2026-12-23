@@ -1,5 +1,7 @@
 # factor-ops —— A 股因子算子库
 
+[打开算子字典 ↗](https://hanming-c.github.io/factor-catalog/operators/) · [重建页面](docs/operator_dictionary.md)
+
 **独立使用入口：** [ashare-ops 安装与调用](src/ashare_ops/README.md) · [算子、别名和示例](docs/operators.md)。仅使用算子库时不需要初始化 AgentMatrix 子模块。
 
 把「因子公式」变成「能算对的东西」：一套统一口径的算子 + 一个只认白名单的表达式引擎，
