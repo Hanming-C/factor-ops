@@ -243,15 +243,17 @@ def normalize_chinese(text: str) -> str:
     for chinese, field in sorted(_CJK_FIELDS.items(), key=lambda kv: -len(kv[0])):
         text = text.replace(chinese, field)
     # 去掉「因子名 = 」这种赋值写法
-    text = re.sub(r"^\s*[A-Za-z_\u4e00-\u9fff]{2,24}\s*=\s*", "", text)
+    # 「因子名 = 」前缀：等号后面不能再跟一个等号，否则 `close == open` 会被吃掉变成 `= open`
+    text = re.sub(r"^\s*[A-Za-z_\u4e00-\u9fff]{2,24}\s*=(?!=)\s*", "", text)
     # 去掉尾部的说明从句与括号注释，只保留表达式本体
     if "（" not in text and "(" not in text:
         text = re.split(r"[，；。]", text)[0]
     match = re.search(r"\s+where\s+|\s*\((?:composite|含|其中)", text)
     if match:
         text = text[:match.start()]
-    # 百分号写法：`× 100%` 就是乘 100
-    text = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"\1", text)
+    # 百分号：`5%` 是 0.05。本库的 turn / returns 一律小数口径，
+    # 所以中文写法里的「× 100%」折成 ×(100/100)=1，正好落在小数口径上，不是丢了个 100。
+    text = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", text)
     return text.strip()
 
 
@@ -445,8 +447,60 @@ def _operand_right(text: str, index: int) -> tuple[int, int]:
     return sign, end - 1
 
 
+def _condition_span(text: str, question: int) -> tuple[int, int]:
+    """``c ? a : b`` 里条件 c 的区间。
+
+    两种常见写法都要认：条件带括号（``((a > b) ? x : y)``）——取那个括号组；
+    条件不带括号（``a > b ? x : y``）——从 ``?`` 一路往左扫到同层的 ``(`` 或 ``,``，
+    整段都算条件。只取最后一个词会把 ``a >`` 留在外面，译出 ``a > if_else(b, x, y)``。
+    """
+    position = question - 1
+    while position >= 0 and text[position].isspace():
+        position -= 1
+    if position >= 0 and text[position] == ")":
+        return _operand_left(text, question)
+    start = position
+    depth = 0
+    while start >= 0:
+        char = text[start]
+        if char == ")":
+            depth += 1
+        elif char == "(":
+            if depth == 0:
+                break
+            depth -= 1
+        elif char == "," and depth == 0:
+            break
+        elif char == "?" and depth == 0:
+            break
+        start -= 1
+    return start + 1, position
+
+
+def _branch_end(text: str, start: int) -> int:
+    """从 start 起找到「真/假分支」的结束位置（不含）：同层右括号或文本末尾，嵌套三元一起收进来。"""
+    depth = 0
+    end = start
+    while end < len(text):
+        char = text[end]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            if depth == 0:
+                return end
+            depth -= 1
+        end += 1
+    return len(text)
+
+
 def replace_ternary(text: str) -> str:
-    """``cond ? a : b`` → ``if_else(cond, a, b)``（逐层由内向外，支持嵌套三元）。"""
+    """``cond ? a : b`` → ``if_else(a 侧条件, a, b)``，逐层展开、支持嵌套。
+
+    三个操作数都按「同层边界」取，不按「一个词」取：
+    条件从 ``?`` 往左扫到分号/括号/起点，真分支是 ``?`` 与 ``:`` 之间整段，
+    假分支从 ``:`` 起到同层右括号为止——所以 ``del ? high - low : 0`` 这种
+    带四则的真分支、``x ? y : z ? p : q`` 这种右侧嵌套都能正确展开。
+    """
     for _ in range(200):
         if "?" not in text:
             return text
@@ -464,16 +518,16 @@ def replace_ternary(text: str) -> str:
             colon += 1
         if colon >= len(text) or text[colon] != ":":
             raise ValueError("三元表达式缺少配对的 :")
-        left_start, left_end = _operand_left(text, question)
-        true_start, true_end = _operand_right(text, question)
-        false_start, false_end = _operand_right(text, colon)
-        condition = text[left_start:left_end + 1].strip()
-        when_true = text[true_start:true_end + 1].strip()
-        when_false = text[false_start:false_end + 1].strip()
+        condition_start, _ = _condition_span(text, question)
+        condition = text[condition_start:question].strip()
+        when_true = text[question + 1:colon].strip()
+        false_start = colon + 1
+        false_end = _branch_end(text, false_start)
+        when_false = text[false_start:false_end].strip()
         if not condition or not when_true or not when_false:
             raise ValueError("三元表达式有一侧为空")
-        text = (text[:left_start] + f"if_else({condition},{when_true},{when_false})"
-                + text[false_end + 1:])
+        text = (text[:condition_start] + f"if_else({condition},{when_true},{when_false})"
+                + text[false_end:])
     raise ValueError("三元表达式嵌套过深")
 
 

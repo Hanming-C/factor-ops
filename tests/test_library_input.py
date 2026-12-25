@@ -114,3 +114,32 @@ def test_unregistered_names_still_reported():
     result = compile_record(record(formula_expr="correlation(CLOSE, sector_flow, 6)"))
     assert not result.status.startswith("COMPILED")
     assert "sector_flow" in (result.reason or "")
+
+
+def test_translation_never_silently_changes_meaning():
+    """这四条都是「译完还能跑、但意思变了」的真实案例，必须逐条锁住。"""
+    # ① 三元条件不带括号：比较式整段都要进 if_else，不能只剩最后一个词
+    assert canonical("close > open ? high - low : 0") == "if_else(close > open,high - low,0)"
+    # ② 嵌套三元是右结合：x ? y : z ? p : q  ==  x ? y : (z ? p : q)
+    assert canonical("x ? y : z ? p : q") == "if_else(x,y,if_else(z,p,q))"
+    # ③ 百分号按小数口径折算：5% 是 0.05；「× 100%」正好落在小数口径上
+    assert canonical("close * 5%") == "close * (5/100)"
+    assert canonical("换手率 = 成交量 / 流通股本 × 100%") == "volume / float_shares * (100/100)"
+    # ④ 剥「因子名 = 」前缀不能吃掉比较运算
+    assert canonical("close == open") == "close == open"
+    assert canonical("a != b") == "a != b"
+
+
+def test_ternary_values_after_the_fix():
+    """数值上也要对：三条表达式在面板上算出来的必须等于手算结果。"""
+    import pandas as pd
+
+    from factor_ops.expr import evaluate
+    from factor_ops.panel import Context
+
+    data = pd.DataFrame({"date": pd.bdate_range("2024-01-01", periods=3), "code": "A",
+                         "close": [3.0, 1.0, 2.0], "open": [1.0, 2.0, 2.0],
+                         "high": [5.0, 5.0, 5.0], "low": [0.0, 0.0, 0.0], "returns": [0.0, 0.0, 0.0]})
+    # close > open 时取 high - low，否则 0
+    # high - low = 5 - 0 = 5；只有第一行 close(3) > open(1) 成立
+    assert list(evaluate(canonical("close > open ? high - low : 0"), Context(data))) == [5.0, 0.0, 0.0]
