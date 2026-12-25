@@ -1,0 +1,51 @@
+# S 型函数（sigmoid）—— 算子档案；口径的唯一来源
+
+id: MATH_SIGMOID
+
+name: sigmoid
+
+aliases: [Sigmoid, sigmoid]
+
+name_zh: S 型函数
+
+category: math
+
+signature: sigmoid(x) -> Series
+
+definition: 逐元素 1/(1+exp(-x))，输出落在 0 与 1 之间
+
+params: {}
+
+grouping: 逐元素，不分组
+
+missing_policy: 输入缺失则输出缺失；极端值分支计算，不产生 inf
+
+window_rule: 无窗口
+
+min_history: 1 行
+
+lookahead: false
+
+inputs:
+  - 数值字段或表达式
+
+outputs:
+  - float64 Series
+
+example: sigmoid(ts_mean(returns, 20) / ts_std(returns, 20))
+
+impl_backend: numpy 分段实现（负值走 exp(x)/(1+exp(x))，避免溢出）
+
+tests: tests/test_demand_ops.py
+
+reference_impl: 1/(1+numpy.exp(-x)) 直接算（|x| 很小时与分段实现一致）
+
+notes:
+  - 用于把任意实数压到 0~1，常见于把打分转成权重
+  - 只是单调变换，不改变排序
+
+owner: Hanming-C
+
+version: 1.0.0
+
+status: tested

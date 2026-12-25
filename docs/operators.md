@@ -5,7 +5,7 @@
 | abs | 绝对值 | math | `abs(x) -> Series` | Abs | `abs(returns)` |
 | avg | 期初期末均值 | time_series | `avg(x, n) -> Series` | — | `np_ttm / avg(equity, 2)` |
 | correlation | 滚动相关系数 | statistics | `correlation(x, y, d) -> Series` | ts_corr, Corr, corr | `correlation(close, volume, 20)` |
-| covariance | 滚动样本协方差 | time_series | `covariance(x, y, d) -> Series` | ts_covariance, Cov, cov | `covariance(close, open, 20)` |
+| covariance | 滚动样本协方差 | time_series | `covariance(x, y, d) -> Series` | ts_cov, ts_covariance, Cov, cov | `covariance(close, open, 20)` |
 | cum_sum | 累计求和 | time_series | `cum_sum(x) -> Series` | CUMSUM, cumsum | `cum_sum(volume)` |
 | decay_linear | 线性衰减加权平均 | time_series | `decay_linear(x, d) -> Series` | Decay, WMA, DecayLinear, decay, wma, decaylinear | `decay_linear(close, 5)` |
 | delay | 时间滞后 | time_series | `delay(x, d) -> Series` | ts_delay, Ref, Lag, ref, lag | `delay(close, 21)` |
@@ -30,6 +30,7 @@
 | rank | 截面排名 | cross_section | `rank(x) -> Series` | Rank, CsRank, PriceRank, csrank, pricerank | `rank(delay(close, 21) / delay(close, 252) - 1)` |
 | resid_std | 窗口内残差标准差 | regression | `resid_std(y, x, d) -> Series` | — | `resid_std(returns, index_returns, 60) * sqrt(252)` |
 | scale | 截面绝对值和归一化 | cross_section | `scale(x, a=1.0) -> Series` | Scale | `scale(close)` |
+| sigmoid | S 型函数 | math | `sigmoid(x) -> Series` | Sigmoid, sigmoid | `sigmoid(ts_mean(returns, 20) / ts_std(returns, 20))` |
 | sign | 符号函数 | math | `sign(x) -> Series` | Sign | `sign(np_yoy)` |
 | signed_power | 带符号幂 | math | `signed_power(x, a) -> Series（a 可为常数或序列）` | SignedPower, signedpower | `signed_power(returns, 0.5)` |
 | sma | 指定平滑速度的递归均值 | time_series | `sma(x, d, m=1) -> Series` | SMA | `sma(close, 20, 5)` |
@@ -43,7 +44,7 @@
 | ts_mean | 滚动均值 | time_series | `ts_mean(x, d) -> Series` | Mean, mean | `ts_mean(turn, 20)` |
 | ts_median | 滚动中位数 | statistics | `ts_median(x, d) -> Series` | Median, Ts_Median, median | `ts_median(target_price, 20)` |
 | ts_min | 滚动最小值 | time_series | `ts_min(x, d) -> Series` | Ts_Min | `ts_min(close, 5)` |
-| ts_product | 滚动连乘 | time_series | `ts_product(x, d) -> Series` | product | `ts_product(close, 5)` |
+| ts_product | 滚动连乘 | time_series | `ts_product(x, d) -> Series` | ts_prod, product, prod | `ts_product(close, 5)` |
 | ts_quantile | 滚动分位数 | statistics | `ts_quantile(x, d, q=0.5) -> Series` | Quantile, quantile | `ts_quantile(close, 20, 0.2)` |
 | ts_rank | 时序分位 | time_series | `ts_rank(x, d) -> Series` | Ts_Rank | `ts_rank(volume, 60)` |
 | ts_resi | 时间回归残差 | regression | `ts_resi(x, d) -> Series` | Resi, resi | `ts_resi(close, 20)` |

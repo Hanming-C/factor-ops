@@ -53,5 +53,6 @@
   "cum_sum": "\\sum_{s\\leq t}x_s",
   "ts_slope": "\\hat\\beta,\\quad y_t=\\alpha+\\beta\\,t+\\varepsilon_t,\\ t=1\\ldots d",
   "ts_resi": "y_d-\\left(\\hat\\alpha+\\hat\\beta d\\right)",
-  "ts_rsquare": "1-\\frac{\\sum_{t=1}^{d}\\left(y_t-\\hat\\alpha-\\hat\\beta t\\right)^2}{\\sum_{t=1}^{d}\\left(y_t-\\bar y\\right)^2}"
+  "ts_rsquare": "1-\\frac{\\sum_{t=1}^{d}\\left(y_t-\\hat\\alpha-\\hat\\beta t\\right)^2}{\\sum_{t=1}^{d}\\left(y_t-\\bar y\\right)^2}",
+  "sigmoid": "\\sigma(x)=\\frac{1}{1+e^{-x}}"
 }

@@ -1,20 +1,20 @@
 # 因子编译卡点分类（自动生成）
 
-字典：`/Users/hanmingcui/Desktop/quant_research/site/factor-db/data/dictionary.csv`，共 1125 条；拿到机器表达式 1097 条（其中 1035 条来自公式列转写）。
+字典：`/Users/hanmingcui/Desktop/quant_research/site/factor-db/data/dictionary.csv`，共 1141 条；拿到机器表达式 1113 条（其中 1051 条来自公式列转写）。
 
 | 分类 | 条数 | 处置 |
 |---|---:|---|
-| 已编译 | 982 | 可直接生成提交目录 |
-| 已编译（demo 面板缺列） | 67 | 表达式可用；提交时由对方补列 |
+| 已编译 | 961 | 可直接生成提交目录 |
+| 已编译（demo 面板缺列） | 82 | 表达式可用；提交时由对方补列 |
 | 非公式：方法描述 | 28 | 原文是自然语言/建模流程，等研究侧给写法或落成字段 |
-| 写法待修 | 14 | 转录截断或用了不支持的结构，需回原文补全 |
-| 缺字段 | 13 | 要么接入数据，要么在字典里改用已有字段（逐条建议见清单） |
+| 写法待修 | 23 | 转录截断或用了不支持的结构，需回原文补全 |
+| 缺算子（模型类为主） | 18 | 模型类离线落成字段；其余按清单确认 |
+| 缺字段 | 17 | 要么接入数据，要么在字典里改用已有字段（逐条建议见清单） |
 | 测试参考值生成失败 | 10 | 表达式能读；合成测试没出有效点或含无穷，属工程待修 |
-| 缺算子（模型类为主） | 9 | 模型类离线落成字段；其余按清单确认 |
 | 模型/记法待显式化 | 1 | 需要研究侧给出显式写法 |
 | 窗口/参数待确认 | 1 | 需拍板取整与映射规则（见窗口清单） |
 
-## 写法待修（14 条）
+## 写法待修（23 条）
 
 | 因子 | 中文名 | 原文公式（截断） | 卡点 |
 |---|---|---|---|
@@ -32,6 +32,15 @@
 | `HM:国泰君安191 Alpha#069` | 国泰君安191 Alpha#069 | `If(Sum(If($open<=Ref($open,1),0,Greater($high-$open,$open-Ref($open,1))),20)>Sum` | E_SYNTAX: expression cannot contain assignment, perhaps you  |
 | `HM:国泰君安191 Alpha#157` | 国泰君安191 Alpha#157 | `Less(Rank(Rank(Log(Sum(Min(Rank(Rank(-1*Rank(Delta($close-$open,5),1)),1),1),2),` | E_SYNTAX: unmatched ')' |
 | `HM:非线性规模因子（NLIZE）` | 非线性规模因子（NLIZE） | `residualize(size^3, [size])` | E_SYNTAX: 不支持的语法节点 List |
+| `HM:动量·60 月回归截距（HAlpha）（HAlpha）` | 动量·60 月回归截距（HAlpha）（HAlpha） | `HAlpha = alpha(close, 上证综指, 60M)（60 个月滚动回归截距）` | E_SYNTAX: invalid syntax. Perhaps you forgot a comma? |
+| `HM:1 月动量（return_1m）` | 1 月动量（return_1m） | `return(close, 1M)` | E_SYNTAX: invalid syntax |
+| `HM:3 月动量（return_3m）` | 3 月动量（return_3m） | `return(close, 3M)` | E_SYNTAX: invalid syntax |
+| `HM:6 月动量（return_6m）` | 6 月动量（return_6m） | `return(close, 6M)` | E_SYNTAX: invalid syntax |
+| `HM:12 月动量（return_12m）` | 12 月动量（return_12m） | `return(close, 12M)` | E_SYNTAX: invalid syntax |
+| `HM:1 月指数衰减换手加权动量（exp_wgt_return_1m）` | 1 月指数衰减换手加权动量（exp_wgt_return_1m） | `sum(ret_d * turn_d * exp(-x_d/1M/4), 1M) / sum(turn_d * exp(-x_d/1M/4), 1M)` | E_SYNTAX: invalid decimal literal |
+| `HM:3 月指数衰减换手加权动量（exp_wgt_return_3m）` | 3 月指数衰减换手加权动量（exp_wgt_return_3m） | `sum(ret_d * turn_d * exp(-x_d/3M/4), 3M) / sum(turn_d * exp(-x_d/3M/4), 3M)` | E_SYNTAX: invalid decimal literal |
+| `HM:6 月指数衰减换手加权动量（exp_wgt_return_6m）` | 6 月指数衰减换手加权动量（exp_wgt_return_6m） | `sum(ret_d * turn_d * exp(-x_d/6M/4), 6M) / sum(turn_d * exp(-x_d/6M/4), 6M)` | E_SYNTAX: invalid decimal literal |
+| `HM:12 月指数衰减换手加权动量（exp_wgt_return_12m）` | 12 月指数衰减换手加权动量（exp_wgt_return_12m） | `sum(ret_d * turn_d * exp(-x_d/12M/4), 12M) / sum(turn_d * exp(-x_d/12M/4), 12M)` | E_SYNTAX: invalid decimal literal |
 
 ## 非公式：方法描述（28 条）
 
@@ -81,15 +90,13 @@
 | `HM:意愿指标（BR）` | 意愿指标（BR） | `BR($open, $close, $high, $low, 20)` | 未能生成测试参考值：测试结果含无穷值 |
 | `HM:容量比率（VR）` | 容量比率（VR） | `VR($close, $volume, 20)` | 未能生成测试参考值：测试结果含无穷值 |
 
-## 缺字段（13 条）
+## 缺字段（17 条）
 
 | 因子 | 中文名 | 原文公式（截断） | 卡点 |
 |---|---|---|---|
 | `HM:WorldQuant Alpha#58` | WorldQuant Alpha#58 | `(-1 * Ts_Rank(decay_linear(correlation(IndNeutralize(vwap, IndClass.sector), vol` | 未登记字段：sector |
 | `HM:WorldQuant Alpha#82` | WorldQuant Alpha#82 | `(min(rank(decay_linear(delta(open, 1.46063), 14.8717)), Ts_Rank(decay_linear(cor` | 未登记字段：sector |
 | `HM:WorldQuant Alpha#76` | WorldQuant Alpha#76 | `(max(rank(decay_linear(delta(vwap, 1.24383), 11.8259)), Ts_Rank(decay_linear(Ts_` | 未登记字段：sector |
-| `HM:营业收入同比增长率` | 营业收入同比增长率 | `revenue_yoy` | 未登记字段：revenue_yoy |
-| `HM:每股收益同比增长率` | 每股收益同比增长率 | `eps_yoy` | 未登记字段：eps_yoy |
 | `HM:WorldQuant Alpha#48` | WorldQuant Alpha#48 | `(indneutralize(((correlation(delta(close, 1), delta(delay(close, 1), 1), 250) * ` | 未登记字段：subindustry |
 | `HM:WorldQuant Alpha#67` | WorldQuant Alpha#67 | `((rank((high - ts_min(high, 2.14593)))^rank(correlation(IndNeutralize(vwap, IndC` | 未登记字段：sector, subindustry |
 | `HM:WorldQuant Alpha#79` | WorldQuant Alpha#79 | `(rank(delta(IndNeutralize(((close * 0.60733) + (open * (1 - 0.60733))), IndClass` | 未登记字段：sector |
@@ -98,8 +105,14 @@
 | `HM:规模因子（SIZE）` | 规模因子（SIZE） | `ln(close * total_shares)` | 未登记字段：total_shares |
 | `HM:流动性因子（LIQUIDITY）` | 流动性因子（LIQUIDITY） | `w1*log(avg_turnover_21d) + w2*log(avg_turnover_60d) + w3*log(avg_turnover_252d)` | 未登记字段：w1, w2, w3 |
 | `HM:特质残差波动率因子（RESVOL）` | 特质残差波动率因子（RESVOL） | `std(residual_return, 60) where residual from style/industry regression` | 未登记字段：residual_return |
+| `HM:Alpha6（量价·遗传规划）` | Alpha6（量价·遗传规划） | `-ts_cov(ts_max(turn, 7), free_turn, 9)` | 未登记字段：free_turn |
+| `HM:Alpha9（量价·遗传规划）` | Alpha9（量价·遗传规划） | `-mul(free_turn, mul(ts_cov(low, high, 5), delta(low, 5)))` | 未登记字段：free_turn |
+| `HM:Alpha11（量价·遗传规划）` | Alpha11（量价·遗传规划） | `-ts_cov(mul(close, return1), turn, 7)` | 未登记字段：return1 |
+| `HM:Alpha12（量价·遗传规划）` | Alpha12（量价·遗传规划） | `-ts_cov(mul(close, return1), turn, 4)` | 未登记字段：return1 |
+| `HM:Alpha15（量价·遗传规划）` | Alpha15（量价·遗传规划） | `-mul(free_turn, mul(high, delta(low, 5)))` | 未登记字段：free_turn |
+| `HM:Alpha16（量价·遗传规划）` | Alpha16（量价·遗传规划） | `-mul(return1, mul(turn, decay_linear(turn, 5)))` | 未登记字段：return1 |
 
-## 缺算子（模型类为主）（9 条）
+## 缺算子（模型类为主）（18 条）
 
 | 因子 | 中文名 | 原文公式（截断） | 卡点 |
 |---|---|---|---|
@@ -112,6 +125,15 @@
 | `HM:债券信号股票因子` | 债券信号股票因子 | `26个债券特征排序组合的共同变动 → 映射至发行人股票` | 未登记算子：map_to_equity, pca |
 | `HM:行业低自由流通换手因子` | 行业低自由流通换手因子 | `行业成分股按自由流通市值加权的换手率（取低值方向，中信一级行业层面）` | 未登记算子：行业成分股按自由cap加权的turn |
 | `HM:20日资金流（Money Flow）` | 20日资金流（Money Flow） | `MoneyFlow($close, $volume, $vwap, 20)` | 未登记算子：MoneyFlow |
+| `HM:特异度 IVR_1M（单因子拟合度）` | 特异度 IVR_1M（单因子拟合度） | `1 - rsq(close, market_return, 20)  # 过去20日对市场收益回归的拟合度取补（原文：1-过去20日Fama-French三因子` | 未登记算子：rsq |
+| `HM:Alpha7（量价·遗传规划）` | Alpha7（量价·遗传规划） | `rank_div(rank_sub(rank_div(close, open), open), ts_min(sub(free_turn, close), 3)` | 未登记算子：rank_div, rank_sub |
+| `HM:Alpha10（量价·遗传规划）` | Alpha10（量价·遗传规划） | `-div(add(turn, volume), ts_zscore(close, 9))` | 未登记算子：ts_zscore |
+| `HM:Alpha13（量价·遗传规划）` | Alpha13（量价·遗传规划） | `-div(rank_div(vwap, volume), ts_prod(close, 10))` | 未登记算子：rank_div |
+| `HM:Alpha17（量价·遗传规划）` | Alpha17（量价·遗传规划） | `ts_cov(mul(close, rank_div(close, return1)), high, 10)` | 未登记算子：rank_div |
+| `HM:Alpha20（量价·遗传规划）` | Alpha20（量价·遗传规划） | `mul(free_turn, rank_sub(open, delta(volume, 9)))` | 未登记算子：rank_sub |
+| `HM:Alpha22（量价·遗传规划）` | Alpha22（量价·遗传规划） | `rank_div(open, volume)` | 未登记算子：rank_div |
+| `HM:Alpha23（量价·遗传规划）` | Alpha23（量价·遗传规划） | `-sigmoid(rank_div(mul(volume, high), rank(high)))` | 未登记算子：rank_div |
+| `HM:Alpha24（量价·遗传规划）` | Alpha24（量价·遗传规划） | `sigmoid(ts_prod(rank_div(vwap, free_turn), 3))` | 未登记算子：rank_div |
 
 ## 模型/记法待显式化（1 条）
 

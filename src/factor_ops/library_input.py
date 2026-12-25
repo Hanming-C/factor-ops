@@ -52,6 +52,8 @@ _FIELD_SYNONYMS = {
     "total_equity": "equity", "book_value": "equity", "market_cap": "cap", "mktcap": "cap",
     "cash_flow_ttm": "cfo_ttm", "cfo": "cfo_ttm", "turnover": "turn",
     "net_profit_yoy": "np_yoy", "profit_yoy": "np_yoy", "np_yoy_ttm": "np_yoy",
+    "turnover_rate": "turn", "turn_d": "turn", "turnover_d": "turn",
+    "ret_d": "returns", "return_d": "returns", "daily_turn": "turn",
 }
 _SYNONYM_TOKEN = re.compile(r"(?<![A-Za-z0-9_.])([a-z][a-z0-9_]{2,24})(?!\s*\()")
 
@@ -254,12 +256,19 @@ def normalize_chinese(text: str) -> str:
 
 
 #: 平台把期间写成 1M / 12M：按交易日换算（1 月 = 21 天，1 年 = 252 天）
-_PERIODS = {"1M": "21", "3M": "63", "6M": "126", "12M": "252", "1Y": "252", "2Y": "504"}
+_PERIOD_UNITS = {"M": 21, "Y": 252, "D": 1}
 
 
 def normalize_periods(text: str) -> str:
-    return re.sub(r"(?<=[, (])\s*(\d+[MY])\s*(?=[),])",
-                  lambda match: _PERIODS.get(match.group(1).upper(), match.group(1)), text)
+    """把 ``12M`` / ``24M`` / ``1Y`` / ``5D`` 这类期间写法换成交易日数（1 月 = 21 天，1 年 = 252 天）。
+
+    只在窗口参数位置（前面是逗号或左括号、后面是右括号或逗号）替换，别动 ``MA20`` 那种名字。
+    """
+    def replace(match: re.Match[str]) -> str:
+        number, unit = int(match.group(1)), match.group(2).upper()
+        return str(number * _PERIOD_UNITS[unit])
+
+    return re.sub(r"(?<=[, (])\s*(\d+)\s*([MYD])\s*(?=[),])", replace, text)
 
 
 def looks_like_prose(text: str) -> bool:
@@ -301,6 +310,35 @@ def normalize_fields(text: str) -> str:
     # 小写同义写法只在「后面不是括号」时替换，避免动到算子名
     return _SYNONYM_TOKEN.sub(
         lambda match: _FIELD_SYNONYMS.get(match.group(1).lower(), match.group(1)), text)
+
+
+#: 平台把四则运算写成函数：``Mul(a, b)`` / ``Div(a, b)`` / ``Sub(a, b)`` / ``Add(a, b)``
+_ELEMENTARY_CALLS = {"mul": "*", "multiply": "*", "div": "/", "divide": "/",
+                     "sub": "-", "subtract": "-", "add": "+", "plus": "+"}
+_ELEMENTARY_NODES = {symbol: node for symbol, node in
+                     (("*", ast.Mult), ("/", ast.Div), ("-", ast.Sub), ("+", ast.Add))}
+
+
+def rewrite_elementary_calls(text: str) -> str:
+    """``Mul(a, b)`` 这类函数写法 → ``a * b``；解析不了就原样返回，交给下游报错。"""
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError:
+        return text
+    changed = False
+
+    class Rewritten(ast.NodeTransformer):
+        def visit_Call(self, node: ast.Call) -> ast.AST:
+            self.generic_visit(node)
+            symbol = _ELEMENTARY_CALLS.get((getattr(node.func, "id", "") or "").lower())
+            if not symbol or len(node.args) != 2 or node.keywords:
+                return node
+            nonlocal changed
+            changed = True
+            return ast.BinOp(left=node.args[0], op=_ELEMENTARY_NODES[symbol](), right=node.args[1])
+
+    result = Rewritten().visit(tree)
+    return ast.unparse(ast.fix_missing_locations(result)) if changed else text
 
 
 def replace_power(text: str) -> str:
@@ -474,6 +512,7 @@ def to_canonical(text: str) -> tuple[str, list[str]]:
         except ValueError:
             # 三元/逻辑写法不完整就原样交给下游报错，别在这里吞掉
             pass
+    normalized = rewrite_elementary_calls(normalized)
     normalized = _apply_rank_window(normalized)
     expanded, unresolved = indicators.expand(normalized)
     if ROUND_FUZZY_WINDOWS:

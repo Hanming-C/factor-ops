@@ -62,6 +62,7 @@ FUNCTIONS = {
     "abs": math_ops.absolute,
     "sqrt": math_ops.sqrt,
     "log": math_ops.log,
+    "sigmoid": math_ops.sigmoid,
     "max": math_ops.maximum,
     "min": math_ops.minimum,
     "ols_slope": stats_ops.ols_slope,

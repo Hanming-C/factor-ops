@@ -1,16 +1,16 @@
 # 剩余卡点清单：字段 / 写法 / 算子（自动生成）
 
-字典：`/Users/hanmingcui/Desktop/quant_research/site/factor-db/data/dictionary.csv`，共 1125 条。
+字典：`/Users/hanmingcui/Desktop/quant_research/site/factor-db/data/dictionary.csv`，共 1141 条。
 
 窗口/参数那一类在 `docs/window_backlog.md`；本清单是其余三类。分组与建议都是机械判据（按编译器状态与字段名/算子名对照），**需要研究侧给口径的条目已逐条标出**。
 
 | 分组 | 条数 |
 |---|---:|
 | 非公式：方法描述（等研究侧给写法） | 28 |
-| 写法待修（转录截断或结构不支持） | 14 |
-| 缺字段 / 字段名不认 | 13 |
+| 写法待修（转录截断或结构不支持） | 23 |
+| 缺算子（多为模型类） | 18 |
+| 缺字段 / 字段名不认 | 17 |
 | 测试参考值生成失败（工程待修） | 10 |
-| 缺算子（多为模型类） | 9 |
 
 ## 非公式：方法描述（等研究侧给写法）（28 条）
 
@@ -38,14 +38,14 @@
 | `HM:显著性变化因子（A股）` | 显著性变化因子（A股） | 原文是方法描述，不是可执行公式：个股「显著性（salience）的变化」：以价格与成交的相对突出程度变化构造横截 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `个股「显著性（salience）的变化」：以价格与成交的相对突出程度变化构造横截面因子` | https://doi.org/10.1016/j.pacfin.2024.102319 |
 | `HM:滚动日历增强成长因子 Growth_Cal_Roll` | 滚动日历增强成长因子 Growth_Cal_Roll | 原文是方法描述，不是可执行公式：每年年初根据过去六年同月表现确定各月高/低基数倾斜方向，动态调整成长因子的基数暴 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `每年年初根据过去六年同月表现确定各月高/低基数倾斜方向，动态调整成长因子的基数暴露` | https://www.fxbaogao.com/detail/5945784 |
 | `HM:股票关联中心性因子 Katz` | 股票关联中心性因子 Katz | 原文是方法描述，不是可执行公式：以股票间收益率相关系数构造相似距离 d_ij = √(2(1-ρ_ij))，通过 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `以股票间收益率相关系数构造相似距离 d_ij = √(2(1-ρ_ij))，通过 Kruskal 最小生成树保留全市场连通骨架，再计算 Ka` | https://www.fxbaogao.com/detail/5962929 |
-| `HM:行业盈利质量因子 单季度ROA 同比增量` | 行业盈利质量因子 单季度ROA 同比增量 | 原文是方法描述，不是可执行公式：单季度总资产净利率（ROA）同比增量（原文因子代码 qfa_roa_yoy），行 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `单季度总资产净利率（ROA）同比增量（原文因子代码 qfa_roa_yoy），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-| `HM:行业盈利质量因子 销售净利率 TTM 环比增量` | 行业盈利质量因子 销售净利率 TTM 环比增量 | 原文是方法描述，不是可执行公式：销售净利率（TTM）环比增量（原文因子代码 netprofitmargin_tt | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `销售净利率（TTM）环比增量（原文因子代码 netprofitmargin_ttm_qoq），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-| `HM:行业盈利质量因子 销售毛利率累计值同比增量` | 行业盈利质量因子 销售毛利率累计值同比增量 | 原文是方法描述，不是可执行公式：销售毛利率（累计值）同比增量（原文因子代码 grossprofitmargin_ | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `销售毛利率（累计值）同比增量（原文因子代码 grossprofitmargin_yoy），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-| `HM:行业成长因子 营业收入 TTM 同比增长率增速` | 行业成长因子 营业收入 TTM 同比增长率增速 | 原文是方法描述，不是可执行公式：营业收入（TTM）同比增长率的增速（二阶变化）（原文因子代码 or_ttm2_y | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `营业收入（TTM）同比增长率的增速（二阶变化）（原文因子代码 or_ttm2_yoygr_qoq），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-| `HM:行业财务杠杆因子 资产负债率同比增量` | 行业财务杠杆因子 资产负债率同比增量 | 原文是方法描述，不是可执行公式：资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_ | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_yoy），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-| `HM:行业营运效率因子 总资产周转率同比增量` | 行业营运效率因子 总资产周转率同比增量 | 原文是方法描述，不是可执行公式：总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
+| `HM:行业盈利质量因子 单季度ROA 同比增量` | 行业盈利质量因子 单季度ROA 同比增量 | 原文是方法描述，不是可执行公式：单季度总资产净利率（ROA）同比增量（原文因子代码 qfa_roa_yoy），行 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `单季度总资产净利率（ROA）同比增量（原文因子代码 qfa_roa_yoy），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:行业盈利质量因子 销售净利率 TTM 环比增量` | 行业盈利质量因子 销售净利率 TTM 环比增量 | 原文是方法描述，不是可执行公式：销售净利率（TTM）环比增量（原文因子代码 netprofitmargin_tt | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `销售净利率（TTM）环比增量（原文因子代码 netprofitmargin_ttm_qoq），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:行业盈利质量因子 销售毛利率累计值同比增量` | 行业盈利质量因子 销售毛利率累计值同比增量 | 原文是方法描述，不是可执行公式：销售毛利率（累计值）同比增量（原文因子代码 grossprofitmargin_ | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `销售毛利率（累计值）同比增量（原文因子代码 grossprofitmargin_yoy），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:行业成长因子 营业收入 TTM 同比增长率增速` | 行业成长因子 营业收入 TTM 同比增长率增速 | 原文是方法描述，不是可执行公式：营业收入（TTM）同比增长率的增速（二阶变化）（原文因子代码 or_ttm2_y | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `营业收入（TTM）同比增长率的增速（二阶变化）（原文因子代码 or_ttm2_yoygr_qoq），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:行业财务杠杆因子 资产负债率同比增量` | 行业财务杠杆因子 资产负债率同比增量 | 原文是方法描述，不是可执行公式：资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_ | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `资产负债率同比增量（负向，取反后使用）（原文因子代码 debttoassets_yoy），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:行业营运效率因子 总资产周转率同比增量` | 行业营运效率因子 总资产周转率同比增量 | 原文是方法描述，不是可执行公式：总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合 | 原文是自然语言/建模流程，不是公式 → 需要研究侧给出可执行写法，或离线落成字段 | `总资产周转率同比增量（原文因子代码 assetsturn_yoy），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
 
-## 写法待修（转录截断或结构不支持）（14 条）
+## 写法待修（转录截断或结构不支持）（23 条）
 
 | 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
 |---|---|---|---|---|---|
@@ -56,53 +56,29 @@
 | `HM:ViT 视觉模型 K线因子` | ViT 视觉模型 K线因子 | E_SYNTAX: invalid syntax. Perhaps you forgot a comma? | 原文是方法/文字描述，不是公式 → 需要研究侧给出可执行写法或落成字段 | `将 K 线图作为图像输入视觉 Transformer（ViT），以模型输出构建选股因子（作为 Kronos 的对照基线）` | https://finance.sina.com.cn/stock/stockzmt/2026-12-1 |
 | `HM:盈利-现金流-应计分解因子（A股）` | 盈利-现金流-应计分解因子（A股） | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `把净利润 E 分解为经营现金流 OCF、应计 Accruals 与非经常性损益 NRGLs，分别以 Fama-MacBeth 回归预测次年股` | https://www.nber.org/papers/w35178 |
 | `HM:个股收益共振因子 PC1` | 个股收益共振因子 PC1 | E_SYNTAX: invalid syntax | 原文是方法/文字描述，不是公式 → 需要研究侧给出可执行写法或落成字段 | `基于收益加权二阶矩矩阵 M = Σ(r_t × r_t^T × /r_m,t/) 提取第一主成分载荷，衡量主要共同收益模式对个股收益变化的解` | https://www.fxbaogao.com/detail/5962929 |
-| `HM:行业盈利质量因子 ROE_TTM 环比增量` | 行业盈利质量因子 ROE_TTM 环比增量 | E_SYNTAX: invalid syntax | 原文是方法/文字描述，不是公式 → 需要研究侧给出可执行写法或落成字段 | `净资产收益率（TTM）环比增量，行业层面市值加权（原文因子代码 roe_ttm_qoq），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
-| `HM:行业成长因子 归母净利润累计值同比增长率增速` | 行业成长因子 归母净利润累计值同比增长率增速 | E_SYNTAX: invalid syntax | 原文是方法/文字描述，不是公式 → 需要研究侧给出可执行写法或落成字段 | `归母净利润（累计值）同比增长率的增速（原文因子代码 np_belongto_parcomsh_yoygr_qoq），行业层面聚合后做截面排序` | https://crm.htsc.com.cn/doc/2018/10750101/d99df48b-8 |
+| `HM:行业盈利质量因子 ROE_TTM 环比增量` | 行业盈利质量因子 ROE_TTM 环比增量 | E_SYNTAX: invalid syntax | 原文是方法/文字描述，不是公式 → 需要研究侧给出可执行写法或落成字段 | `净资产收益率（TTM）环比增量，行业层面市值加权（原文因子代码 roe_ttm_qoq），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:行业成长因子 归母净利润累计值同比增长率增速` | 行业成长因子 归母净利润累计值同比增长率增速 | E_SYNTAX: invalid syntax | 原文是方法/文字描述，不是公式 → 需要研究侧给出可执行写法或落成字段 | `归母净利润（累计值）同比增长率的增速（原文因子代码 np_belongto_parcomsh_yoygr_qoq），行业层面聚合后做截面排序` | https://raw.githubusercontent.com/Hanming-C/factor-l |
 | `HM:WorldQuant Alpha#60` | WorldQuant Alpha#60 | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `(0 - (1 * ((2 * scale(rank(((((close - low) - (high - close)) / (high ` | https://arxiv.org/pdf/1601.00991 |
 | `HM:WorldQuant Alpha#86` | WorldQuant Alpha#86 | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `((Ts_Rank(correlation(close, sum(adv20, 14.7444), 6.00049), 20.4195) <` | https://arxiv.org/pdf/1601.00991 |
 | `HM:国泰君安191 Alpha#069` | 国泰君安191 Alpha#069 | E_SYNTAX: expression cannot contain assignment, perhaps  | 写法未显式化 | `If(Sum(If($open<=Ref($open,1),0,Greater($high-$open,$open-Ref($open,1)` | https://guorn.com/static/upload/file/3/1340654545756 |
 | `HM:国泰君安191 Alpha#157` | 国泰君安191 Alpha#157 | E_SYNTAX: unmatched ')' | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `Less(Rank(Rank(Log(Sum(Min(Rank(Rank(-1*Rank(Delta($close-$open,5),1))` | https://guorn.com/static/upload/file/3/1340654545756 |
-| `HM:非线性规模因子（NLIZE）` | 非线性规模因子（NLIZE） | E_SYNTAX: 不支持的语法节点 List | 用了 `List` 这类结构 → 改成 `if_else` / 比较运算，或拆成多条 | `residualize(size^3, [size])` | Barra CNE5 |
+| `HM:非线性规模因子（NLIZE）` | 非线性规模因子（NLIZE） | E_SYNTAX: 不支持的语法节点 List | 用了 `List` 这类结构 → 改成 `if_else` / 比较运算，或拆成多条 | `residualize(size^3, [size])` | https://zhiqiang.org/media/images/notes/202106/ea021 |
+| `HM:动量·60 月回归截距（HAlpha）（HAlpha）` | 动量·60 月回归截距（HAlpha）（HAlpha） | E_SYNTAX: invalid syntax. Perhaps you forgot a comma? | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `HAlpha = alpha(close, 上证综指, 60M)（60 个月滚动回归截距）` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:1 月动量（return_1m）` | 1 月动量（return_1m） | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `return(close, 1M)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:3 月动量（return_3m）` | 3 月动量（return_3m） | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `return(close, 3M)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:6 月动量（return_6m）` | 6 月动量（return_6m） | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `return(close, 6M)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:12 月动量（return_12m）` | 12 月动量（return_12m） | E_SYNTAX: invalid syntax | 括号或逗号不配对 → 回原文补全写法（多为转录时丢了半个括号） | `return(close, 12M)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:1 月指数衰减换手加权动量（exp_wgt_return_1m）` | 1 月指数衰减换手加权动量（exp_wgt_return_1m） | E_SYNTAX: invalid decimal literal | 写法未显式化 | `sum(ret_d * turn_d * exp(-x_d/1M/4), 1M) / sum(turn_d * exp(-x_d/1M/4)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:3 月指数衰减换手加权动量（exp_wgt_return_3m）` | 3 月指数衰减换手加权动量（exp_wgt_return_3m） | E_SYNTAX: invalid decimal literal | 写法未显式化 | `sum(ret_d * turn_d * exp(-x_d/3M/4), 3M) / sum(turn_d * exp(-x_d/3M/4)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:6 月指数衰减换手加权动量（exp_wgt_return_6m）` | 6 月指数衰减换手加权动量（exp_wgt_return_6m） | E_SYNTAX: invalid decimal literal | 写法未显式化 | `sum(ret_d * turn_d * exp(-x_d/6M/4), 6M) / sum(turn_d * exp(-x_d/6M/4)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:12 月指数衰减换手加权动量（exp_wgt_return_12m）` | 12 月指数衰减换手加权动量（exp_wgt_return_12m） | E_SYNTAX: invalid decimal literal | 写法未显式化 | `sum(ret_d * turn_d * exp(-x_d/12M/4), 12M) / sum(turn_d * exp(-x_d/12M` | https://raw.githubusercontent.com/Hanming-C/factor-l |
 
-## 缺字段 / 字段名不认（13 条）
-
-| 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
-|---|---|---|---|---|---|
-| `HM:WorldQuant Alpha#58` | WorldQuant Alpha#58 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(-1 * Ts_Rank(decay_linear(correlation(IndNeutralize(vwap, IndClass.se` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#82` | WorldQuant Alpha#82 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(min(rank(decay_linear(delta(open, 1.46063), 14.8717)), Ts_Rank(decay_` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#76` | WorldQuant Alpha#76 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(max(rank(decay_linear(delta(vwap, 1.24383), 11.8259)), Ts_Rank(decay_` | https://arxiv.org/pdf/1601.00991 |
-| `HM:营业收入同比增长率` | 营业收入同比增长率 | 未登记字段：revenue_yoy | 营业收入同比：需要收入同比字段（本库有 np_yoy 可参考口径） | `revenue_yoy` | Quant API 月频（RQData） |
-| `HM:每股收益同比增长率` | 每股收益同比增长率 | 未登记字段：eps_yoy | 每股收益同比：需要 eps 的同比字段或两期报表数据 | `eps_yoy` | Quant API 月频（RQData） |
-| `HM:WorldQuant Alpha#48` | WorldQuant Alpha#48 | 未登记字段：subindustry | 同上：需要细分行业分类数据 | `(indneutralize(((correlation(delta(close, 1), delta(delay(close, 1), 1` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#67` | WorldQuant Alpha#67 | 未登记字段：sector, subindustry | 同上：需要细分行业分类数据；要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `((rank((high - ts_min(high, 2.14593)))^rank(correlation(IndNeutralize(` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#79` | WorldQuant Alpha#79 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(rank(delta(IndNeutralize(((close * 0.60733) + (open * (1 - 0.60733)))` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#90` | WorldQuant Alpha#90 | 未登记字段：subindustry | 同上：需要细分行业分类数据 | `((rank((close - ts_max(close, 4.66719)))^Ts_Rank(correlation(IndNeutra` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#100` | WorldQuant Alpha#100 | 未登记字段：subindustry | 同上：需要细分行业分类数据 | `(0 - (1 * (((1.5 * scale(indneutralize(indneutralize(rank(((((close - ` | https://arxiv.org/pdf/1601.00991 |
-| `HM:规模因子（SIZE）` | 规模因子（SIZE） | 未登记字段：total_shares | 总股本字段（本库只有 float_shares）→ 接入数据或改用流通股本并写明口径 | `ln(close * total_shares)` | Barra CNE5 |
-| `HM:流动性因子（LIQUIDITY）` | 流动性因子（LIQUIDITY） | 未登记字段：w1, w2, w3 | 加权和的权重未给出 → 权重需显式（复合因子的权重是研究侧决定）；同 w1：权重需显式 | `w1*log(avg_turnover_21d) + w2*log(avg_turnover_60d) + w3*log(avg_turno` | Barra CNE5 |
-| `HM:特质残差波动率因子（RESVOL）` | 特质残差波动率因子（RESVOL） | 未登记字段：residual_return | 未归类字段：residual_return（需回原文确认口径） | `std(residual_return, 60) where residual from style/industry regression` | Barra CNE5 |
-
-## 测试参考值生成失败（工程待修）（10 条）
-
-| 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
-|---|---|---|---|---|---|
-| `HM:WorldQuant Alpha#15` | WorldQuant Alpha#15 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1 * sum(rank(correlation(rank(HIGH), rank(VOLUME), 3)), 3)` | https://crm.htsc.com.cn/doc/2019/10750101/dae9cd9e-c |
-| `HM:WorldQuant Alpha#71` | WorldQuant Alpha#71 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `max(Ts_Rank(decay_linear(correlation(Ts_Rank(close, 3.43976), Ts_Rank(` | https://arxiv.org/pdf/1601.00991 |
-| `HM:WorldQuant Alpha#96` | WorldQuant Alpha#96 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.8387` | https://arxiv.org/pdf/1601.00991 |
-| `HM:26日容量比率（VR）` | 26日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 26)` | 通达信 88 |
-| `HM:12日容量比率（VR）` | 12日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 12)` | 通达信 88 |
-| `HM:26日意愿指标（BR）` | 26日意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 26)` | 通达信 88 |
-| `HM:14日资金流量指标（MFI）` | 14日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 14)` | 通达信 88 |
-| `HM:9日资金流量指标（MFI）` | 9日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 9)` | 通达信 88 |
-| `HM:意愿指标（BR）` | 意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 20)` | https://www.joinquant.com/help/api/help |
-| `HM:容量比率（VR）` | 容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 20)` | https://www.joinquant.com/help/api/help |
-
-## 缺算子（多为模型类）（9 条）
+## 缺算子（多为模型类）（18 条）
 
 | 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
 |---|---|---|---|---|---|
 | `HM:深度学习全频段融合因子` | 深度学习全频段融合因子 | 未登记算子：dl_predict | 深度模型推理：离线算成字段再引用，不补算子 | `GRU/GAN/Transformer 对高频+低频量价端到端挖掘，月度/周度输出信号` | https://stock.finance.sina.com.cn/stock/go.php/vRepo |
-| `HM:Score_v5 深度学习因子` | Score_v5 深度学习因子 | 未登记算子：dl_predict | 深度模型推理：离线算成字段再引用，不补算子 | `未见公开公式（深度学习打分模型）` | https://hanming-c.github.io/factor-lit/pdf/券商研报_华源证券 |
+| `HM:Score_v5 深度学习因子` | Score_v5 深度学习因子 | 未登记算子：dl_predict | 深度模型推理：离线算成字段再引用，不补算子 | `未见公开公式（深度学习打分模型）` | https://hanming-c.github.io/factor-lit/pdf/%E5%88%B8 |
 | `HM:GAN_GRU 因子` | GAN_GRU 因子 | 未登记算子：dl_predict | 深度模型推理：离线算成字段再引用，不补算子 | `GAN+GRU 合成选股因子` | https://stock.finance.sina.com.cn/stock/go.php/vRepo |
 | `HM:VolSDEFactor 符号波动率因子` | VolSDEFactor 符号波动率因子 | 未登记算子：sde_vol, symbolic_regression | `sde_vol, symbolic_regression` 先确认是模型、字段还是真算子 | `符号回归生成公式 + 随机波动率(OU)参数化` | https://arxiv.org/abs/2612.03947 |
 | `HM:宏观新闻跳跃风险因子` | 宏观新闻跳跃风险因子 | 未登记算子：fama_macbeth | 横截面回归流程：属验证器/研究流程，不是逐行算子 | `高频跳跃事件 + LLM新闻分类 → 年度再平衡 Fama-MacBeth 因子组合` | https://arxiv.org/abs/2604.13458 |
@@ -110,3 +86,49 @@
 | `HM:债券信号股票因子` | 债券信号股票因子 | 未登记算子：map_to_equity, pca | `map_to_equity, pca` 先确认是模型、字段还是真算子 | `26个债券特征排序组合的共同变动 → 映射至发行人股票` | https://doi.org/10.2139/ssrn.7527218 |
 | `HM:行业低自由流通换手因子` | 行业低自由流通换手因子 | 未登记算子：行业成分股按自由cap加权的turn | `行业成分股按自由cap加权的turn` 先确认是模型、字段还是真算子 | `行业成分股按自由流通市值加权的换手率（取低值方向，中信一级行业层面）` | https://finance.sina.com.cn/stock/stockzmt/2026-12-0 |
 | `HM:20日资金流（Money Flow）` | 20日资金流（Money Flow） | 未登记算子：MoneyFlow | 口径待确认（见指标表 needs_confirm） | `MoneyFlow($close, $volume, $vwap, 20)` | https://www.joinquant.com/help/api/help |
+| `HM:特异度 IVR_1M（单因子拟合度）` | 特异度 IVR_1M（单因子拟合度） | 未登记算子：rsq | `rsq` 先确认是模型、字段还是真算子 | `1 - rsq(close, market_return, 20)  # 过去20日对市场收益回归的拟合度取补（原文：1-过去20日Fama` | https://hanming-c.github.io/factor-lit/pdf/%5B8%5D%E |
+| `HM:Alpha7（量价·遗传规划）` | Alpha7（量价·遗传规划） | 未登记算子：rank_div, rank_sub | `rank_div, rank_sub` 先确认是模型、字段还是真算子 | `rank_div(rank_sub(rank_div(close, open), open), ts_min(sub(free_turn, ` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha10（量价·遗传规划）` | Alpha10（量价·遗传规划） | 未登记算子：ts_zscore | `ts_zscore` 先确认是模型、字段还是真算子 | `-div(add(turn, volume), ts_zscore(close, 9))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha13（量价·遗传规划）` | Alpha13（量价·遗传规划） | 未登记算子：rank_div | `rank_div` 先确认是模型、字段还是真算子 | `-div(rank_div(vwap, volume), ts_prod(close, 10))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha17（量价·遗传规划）` | Alpha17（量价·遗传规划） | 未登记算子：rank_div | `rank_div` 先确认是模型、字段还是真算子 | `ts_cov(mul(close, rank_div(close, return1)), high, 10)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha20（量价·遗传规划）` | Alpha20（量价·遗传规划） | 未登记算子：rank_sub | `rank_sub` 先确认是模型、字段还是真算子 | `mul(free_turn, rank_sub(open, delta(volume, 9)))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha22（量价·遗传规划）` | Alpha22（量价·遗传规划） | 未登记算子：rank_div | `rank_div` 先确认是模型、字段还是真算子 | `rank_div(open, volume)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha23（量价·遗传规划）` | Alpha23（量价·遗传规划） | 未登记算子：rank_div | `rank_div` 先确认是模型、字段还是真算子 | `-sigmoid(rank_div(mul(volume, high), rank(high)))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha24（量价·遗传规划）` | Alpha24（量价·遗传规划） | 未登记算子：rank_div | `rank_div` 先确认是模型、字段还是真算子 | `sigmoid(ts_prod(rank_div(vwap, free_turn), 3))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+
+## 缺字段 / 字段名不认（17 条）
+
+| 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
+|---|---|---|---|---|---|
+| `HM:WorldQuant Alpha#58` | WorldQuant Alpha#58 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(-1 * Ts_Rank(decay_linear(correlation(IndNeutralize(vwap, IndClass.se` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#82` | WorldQuant Alpha#82 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(min(rank(decay_linear(delta(open, 1.46063), 14.8717)), Ts_Rank(decay_` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#76` | WorldQuant Alpha#76 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(max(rank(decay_linear(delta(vwap, 1.24383), 11.8259)), Ts_Rank(decay_` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#48` | WorldQuant Alpha#48 | 未登记字段：subindustry | 同上：需要细分行业分类数据 | `(indneutralize(((correlation(delta(close, 1), delta(delay(close, 1), 1` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#67` | WorldQuant Alpha#67 | 未登记字段：sector, subindustry | 同上：需要细分行业分类数据；要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `((rank((high - ts_min(high, 2.14593)))^rank(correlation(IndNeutralize(` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#79` | WorldQuant Alpha#79 | 未登记字段：sector | 要行业细分数据的行业分类（一级 industry 已有，细分行业没有）→ 接入数据或改用 industry | `(rank(delta(IndNeutralize(((close * 0.60733) + (open * (1 - 0.60733)))` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#90` | WorldQuant Alpha#90 | 未登记字段：subindustry | 同上：需要细分行业分类数据 | `((rank((close - ts_max(close, 4.66719)))^Ts_Rank(correlation(IndNeutra` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#100` | WorldQuant Alpha#100 | 未登记字段：subindustry | 同上：需要细分行业分类数据 | `(0 - (1 * (((1.5 * scale(indneutralize(indneutralize(rank(((((close - ` | https://arxiv.org/pdf/1601.00991 |
+| `HM:规模因子（SIZE）` | 规模因子（SIZE） | 未登记字段：total_shares | 总股本字段（本库只有 float_shares）→ 接入数据或改用流通股本并写明口径 | `ln(close * total_shares)` | https://zhiqiang.org/media/images/notes/202106/ea021 |
+| `HM:流动性因子（LIQUIDITY）` | 流动性因子（LIQUIDITY） | 未登记字段：w1, w2, w3 | 加权和的权重未给出 → 权重需显式（复合因子的权重是研究侧决定）；同 w1：权重需显式 | `w1*log(avg_turnover_21d) + w2*log(avg_turnover_60d) + w3*log(avg_turno` | https://zhiqiang.org/media/images/notes/202106/ea021 |
+| `HM:特质残差波动率因子（RESVOL）` | 特质残差波动率因子（RESVOL） | 未登记字段：residual_return | 未归类字段：residual_return（需回原文确认口径） | `std(residual_return, 60) where residual from style/industry regression` | https://zhiqiang.org/media/images/notes/202106/ea021 |
+| `HM:Alpha6（量价·遗传规划）` | Alpha6（量价·遗传规划） | 未登记字段：free_turn | 未归类字段：free_turn（需回原文确认口径） | `-ts_cov(ts_max(turn, 7), free_turn, 9)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha9（量价·遗传规划）` | Alpha9（量价·遗传规划） | 未登记字段：free_turn | 未归类字段：free_turn（需回原文确认口径） | `-mul(free_turn, mul(ts_cov(low, high, 5), delta(low, 5)))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha11（量价·遗传规划）` | Alpha11（量价·遗传规划） | 未登记字段：return1 | 未归类字段：return1（需回原文确认口径） | `-ts_cov(mul(close, return1), turn, 7)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha12（量价·遗传规划）` | Alpha12（量价·遗传规划） | 未登记字段：return1 | 未归类字段：return1（需回原文确认口径） | `-ts_cov(mul(close, return1), turn, 4)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha15（量价·遗传规划）` | Alpha15（量价·遗传规划） | 未登记字段：free_turn | 未归类字段：free_turn（需回原文确认口径） | `-mul(free_turn, mul(high, delta(low, 5)))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:Alpha16（量价·遗传规划）` | Alpha16（量价·遗传规划） | 未登记字段：return1 | 未归类字段：return1（需回原文确认口径） | `-mul(return1, mul(turn, decay_linear(turn, 5)))` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+
+## 测试参考值生成失败（工程待修）（10 条）
+
+| 因子 | 中文名 | 卡点 | 建议处置 | 原文公式（截断） | 出处 |
+|---|---|---|---|---|---|
+| `HM:WorldQuant Alpha#15` | WorldQuant Alpha#15 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `-1 * sum(rank(correlation(rank(HIGH), rank(VOLUME), 3)), 3)` | https://raw.githubusercontent.com/Hanming-C/factor-l |
+| `HM:WorldQuant Alpha#71` | WorldQuant Alpha#71 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `max(Ts_Rank(decay_linear(correlation(Ts_Rank(close, 3.43976), Ts_Rank(` | https://arxiv.org/pdf/1601.00991 |
+| `HM:WorldQuant Alpha#96` | WorldQuant Alpha#96 | 未能生成测试参考值：测试输入无有效点，需核对预热长度或计算定义 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.8387` | https://arxiv.org/pdf/1601.00991 |
+| `HM:26日容量比率（VR）` | 26日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 26)` | https://www.joinquant.com/data/dict/technicalanalysi |
+| `HM:12日容量比率（VR）` | 12日容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 12)` | https://www.joinquant.com/data/dict/technicalanalysi |
+| `HM:26日意愿指标（BR）` | 26日意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 26)` | https://www.joinquant.com/data/dict/technicalanalysi |
+| `HM:14日资金流量指标（MFI）` | 14日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 14)` | https://www.joinquant.com/data/dict/technicalanalysi |
+| `HM:9日资金流量指标（MFI）` | 9日资金流量指标（MFI） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `MFI($close, $high, $low, $volume, 9)` | https://www.joinquant.com/data/dict/technicalanalysi |
+| `HM:意愿指标（BR）` | 意愿指标（BR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `BR($open, $close, $high, $low, 20)` | https://www.joinquant.com/help/api/help |
+| `HM:容量比率（VR）` | 容量比率（VR） | 未能生成测试参考值：测试结果含无穷值 | 表达式能读，但合成测试面板没产出有效点或含无穷值 → 调测试面板或补分母保护（工程项） | `VR($close, $volume, 20)` | https://www.joinquant.com/help/api/help |

@@ -20,4 +20,4 @@ owner: "Hanming-C"
 version: "1.0.0"
 status: "tested"
 notes: ["口径与目标实现一致，逐点可比"]
-aliases: [product]
+aliases: [ts_prod, product, prod]

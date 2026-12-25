@@ -20,4 +20,4 @@ owner: "Hanming-C"
 version: "1.0.0"
 status: "tested"
 notes: ["口径与目标实现一致，逐点可比"]
-aliases: [ts_covariance, Cov]
+aliases: [ts_cov, ts_covariance, Cov, cov]

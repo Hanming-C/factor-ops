@@ -176,3 +176,17 @@ def test_aliases_resolve_to_same_implementation():
     ]
     for left, right in pairs:
         assert np.allclose(compute(data, left).fillna(-9), compute(data, right).fillna(-9)), left
+
+
+def test_sigmoid_matches_definition_and_survives_extremes():
+    """sigmoid 就是 1/(1+e^-x)；正负大量级不能溢出成 inf（生成码要与引擎同值）。"""
+    data = panel([-800.0, -1.0, 0.0, 1.0, 800.0])
+    got = compute(data, "sigmoid(close)")
+    expected = 1.0 / (1.0 + np.exp(-data["close"].to_numpy()))
+    expected[0], expected[-1] = 0.0, 1.0          # 极端值按分段实现收敛到 0 / 1
+    assert np.allclose(got, expected)
+    assert np.isfinite(got).all(), "极端值不得产生 inf"
+    # 单调：值越大输出越大
+    assert got.is_monotonic_increasing
+    # 大小写与别名都认识
+    assert np.allclose(compute(data, "Sigmoid(close)"), got)

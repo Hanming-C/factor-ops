@@ -241,6 +241,18 @@ def _cumsum(frame, values):
     return values.fillna(0.0).groupby(frame["code"], sort=False).cumsum()
 
 
+def _sigmoid(values):
+    """与引擎同口径的分段实现。"""
+    array = np.asarray(values, dtype="float64")
+    positive = array >= 0
+    out = np.empty_like(array)
+    with np.errstate(over="ignore", invalid="ignore"):
+        out[positive] = 1.0 / (1.0 + np.exp(-array[positive]))
+        exp_x = np.exp(array[~positive])
+        out[~positive] = exp_x / (1.0 + exp_x)
+    return pd.Series(out, index=getattr(values, "index", None))
+
+
 def _pow(values, a):
     """指数的单位：常数直接取，序列按左操作数的索引对齐。"""
     base = np.asarray(values, dtype="float64")
@@ -443,6 +455,8 @@ class _Generator:
             group = args[1] if len(args) > 1 else 'df["industry"]'
             mean = self._emit(f"_group_transform(df, {args[0]}, {self._group_name(group)}, \"mean\")")
             return self._emit(f"{args[0]} - {mean}")
+        if name == "sigmoid":
+            return self._emit(f"_sigmoid({args[0]})")
         if name in ("abs", "sqrt", "log", "sign"):
             function = {"abs": "_abs", "sqrt": "_sqrt", "log": "_log", "sign": "_sign"}[name]
             if name == "abs":

@@ -21,6 +21,23 @@ def _as_series(ctx: Context, x) -> pd.Series:
     return pd.Series(np.asarray(x, dtype="float64"), index=ctx.panel.index)
 
 
+def sigmoid(ctx: Context, x) -> pd.Series:
+    """S 型函数 1/(1+e^{-x})。
+
+    正负两端分别走 ``exp(-|x|)`` 那一支：直接用 ``exp(-x)`` 时 x 很负会溢出成 inf，
+    分段后两端都稳定收敛到 0 或 1，不产生 inf。
+    """
+    values = _as_series(ctx, x)
+    array = values.to_numpy(dtype="float64")
+    positive = array >= 0
+    result = np.empty_like(array)
+    with np.errstate(over="ignore", invalid="ignore"):
+        result[positive] = 1.0 / (1.0 + np.exp(-array[positive]))
+        exp_x = np.exp(array[~positive])
+        result[~positive] = exp_x / (1.0 + exp_x)
+    return pd.Series(result, index=values.index)
+
+
 def absolute(ctx: Context, x) -> pd.Series:
     return _as_series(ctx, x).abs()
 
