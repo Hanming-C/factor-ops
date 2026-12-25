@@ -1,0 +1,214 @@
+{
+  "source": "从线上页面回填（原 parity 源文件已随缓存清理删除）",
+  "results": [
+    {
+      "formula": "COV(CLOSE, OPEN, 10)",
+      "expression": "covariance(close, open, 10)",
+      "label": "滚动样本协方差",
+      "status": "passed",
+      "points": 2488,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "covariance"
+    },
+    {
+      "formula": "DECAY_LINEAR(CLOSE, 5)",
+      "expression": "decay_linear(close, 5)",
+      "label": "线性衰减",
+      "status": "passed",
+      "points": 2528,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "decay_linear"
+    },
+    {
+      "formula": "GROUP_RANK(CLOSE, INDUSTRY)",
+      "expression": "group_rank(close, industry)",
+      "label": "组内百分位",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "group_rank"
+    },
+    {
+      "formula": "GROUP_MEAN(CLOSE, INDUSTRY)",
+      "expression": "industry_mean(close, industry)",
+      "label": "组内均值",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "industry_mean"
+    },
+    {
+      "formula": "GROUP_MEDIAN(CLOSE, INDUSTRY)",
+      "expression": "industry_median(close, industry)",
+      "label": "组内中位数",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "industry_median"
+    },
+    {
+      "formula": "MAX2(CLOSE, OPEN)",
+      "expression": "max(close, open)",
+      "label": "逐元素取大",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "max"
+    },
+    {
+      "formula": "MIN2(CLOSE, OPEN)",
+      "expression": "min(close, open)",
+      "label": "逐元素取小",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "min"
+    },
+    {
+      "formula": "MULTIRESID(CLOSE, EPS_EST, 5)",
+      "expression": "multi_resid(close, eps_est, 5)",
+      "label": "多因子回归当日残差",
+      "status": "passed",
+      "points": 798,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "multi_resid"
+    },
+    {
+      "formula": "REGRESID(CLOSE, OPEN, 20)",
+      "expression": "ols_resid(close, open, 20)",
+      "label": "单因子回归当日残差",
+      "status": "passed",
+      "points": 2408,
+      "mask_mismatch": 0,
+      "max_rel_diff": 2.344172251631727e-09,
+      "reason": "",
+      "name": "ols_resid"
+    },
+    {
+      "formula": "VECMEDIAN25(PEER_CASH_PROFIT_25)",
+      "expression": "peer_median25(peer_cash_profit_25)",
+      "label": "25 家同行中位数",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "peer_median25"
+    },
+    {
+      "formula": "RESIDUAL_STD(CLOSE, OPEN, 20)",
+      "expression": "resid_std(close, open, 20)",
+      "label": "窗口残差标准差",
+      "status": "passed",
+      "points": 2408,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "resid_std"
+    },
+    {
+      "formula": "SCALE(CLOSE, 1)",
+      "expression": "scale(close)",
+      "label": "截面缩放",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 4.3785277237539074e-16,
+      "reason": "",
+      "name": "scale"
+    },
+    {
+      "formula": "TS_COUNT(CLOSE, 10)",
+      "expression": "ts_count(close, 10)",
+      "label": "窗口非缺失计数",
+      "status": "passed",
+      "points": 2488,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "ts_count"
+    },
+    {
+      "formula": "TS_MEDIAN(CLOSE, 10)",
+      "expression": "ts_median(close, 10)",
+      "label": "滚动中位数",
+      "status": "passed",
+      "points": 2488,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "ts_median"
+    },
+    {
+      "formula": "TS_PRODUCT(CLOSE, 5)",
+      "expression": "ts_product(close, 5)",
+      "label": "滚动连乘",
+      "status": "passed",
+      "points": 2528,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "ts_product"
+    },
+    {
+      "formula": "VECTOR_MEAN(EPS_EST)",
+      "expression": "vector_mean(eps_est)",
+      "label": "向量均值",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "vector_mean"
+    },
+    {
+      "formula": "VECTOR_STD(EPS_EST)",
+      "expression": "vector_std(eps_est)",
+      "label": "向量总体标准差",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "vector_std"
+    },
+    {
+      "formula": "WINSORIZE(CLOSE)",
+      "expression": "winsorize(close)",
+      "label": "截面分位去极值",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "winsorize"
+    },
+    {
+      "formula": "ZSCORE(CLOSE)",
+      "expression": "zscore(close)",
+      "label": "截面标准化",
+      "status": "passed",
+      "points": 2560,
+      "mask_mismatch": 0,
+      "max_rel_diff": 0.0,
+      "reason": "",
+      "name": "zscore"
+    }
+  ]
+}
