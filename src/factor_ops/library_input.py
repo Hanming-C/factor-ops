@@ -22,6 +22,7 @@ from __future__ import annotations
 import ast
 import keyword
 import re
+from typing import NamedTuple
 
 from ashare_ops import indicators
 
@@ -251,10 +252,16 @@ def normalize_chinese(text: str) -> str:
     match = re.search(r"\s+where\s+|\s*\((?:composite|含|其中)", text)
     if match:
         text = text[:match.start()]
-    # 百分号：`5%` 是 0.05。本库的 turn / returns 一律小数口径，
-    # 所以中文写法里的「× 100%」折成 ×(100/100)=1，正好落在小数口径上，不是丢了个 100。
-    text = re.sub(r"(\d+(?:\.\d+)?)\s*%", r"(\1/100)", text)
     return text.strip()
+
+
+def normalize_percent(text: str) -> str:
+    """``5%`` → ``(5/100)``。
+
+    本库的 turn / returns 一律小数口径，所以中文写法里的「× 100%」折成 ``×(100/100)=1``，
+    正好落在小数口径上——不是把 100 丢了。直接删百分号会差两个数量级。
+    """
+    return re.sub(r"(\d+(?:\.\d+)?)\s*[%％]", r"(\1/100)", text)
 
 
 #: 平台把期间写成 1M / 12M：按交易日换算（1 月 = 21 天，1 年 = 252 天）
@@ -282,6 +289,16 @@ def looks_like_prose(text: str) -> bool:
     if not text or not re.search(r"[\u4e00-\u9fff]", text):
         return False
     return not re.search(r"[A-Za-z_][A-Za-z0-9_]*\s*\([^()]*\)", text)
+
+
+def numbers(text: str) -> list[str]:
+    """文本里的数字字面量（用于「数字账」：改动前后必须能一一解释）。"""
+    return re.findall(r"(?<![A-Za-z0-9_.])(\d+(?:\.\d+)?)", text)
+
+
+def calls(text: str) -> list[str]:
+    """文本里的调用名（用于「算子账」）。"""
+    return [function for function in re.findall(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(", text)]
 
 
 def strip_field_prefix(text: str) -> str:
@@ -553,30 +570,100 @@ def fold_logical(text: str) -> str:
     raise ValueError("逻辑运算符嵌套过深")
 
 
-def to_canonical(text: str) -> tuple[str, list[str]]:
-    """因子库公式列 → 本库规范写法。返回（转写文本，仍需处理的调用名）。"""
-    normalized = strip_field_prefix(normalize_symbols(text or ""))
-    normalized = normalize_chinese(normalized)
-    normalized = normalize_periods(normalized)
-    normalized = normalize_fields(normalized)
-    # 幂号要在三元/逻辑之前换掉：`a^b` 的右操作数可能是括号组
-    for translate in (replace_power, fold_logical, replace_ternary):
+#: 每步转写在报告里叫什么（审计与交付文档都用这张表）
+STEP_LABELS = {
+    "notation": "符号与 $ 前缀归一",
+    "percent": "百分号 n% → (n/100)",
+    "chinese": "中文写法（字段名 / N 日平均换手率 / 尾部说明从句）",
+    "period": "期间单位换算（M→21 天，Y→252 天，D→1 天）",
+    "fields": "平台字段归一（大写字段名 / ADVn / IndClass.x / 同义名）",
+    "power": "幂号 a^b → pow(a,b)",
+    "logical": "逻辑写法 || / && → max / min",
+    "ternary": "三元 a?b:c → if_else(a,b,c)",
+    "arithmetic": "四则运算的函数写法 → 运算符",
+    "rank_window": "Rank(x,1)→截面、Rank(x,n≥2)→时序",
+    "indicator": "技术指标展开成基础算子组合",
+    "window_round": "模糊小数窗口取整",
+    "alias": "别名与大小写归一",
+}
+
+
+class Translation(NamedTuple):
+    """一次转写的结果：文本 + 仍需处理的调用名 + 逐步改动记录。"""
+
+    text: str
+    unresolved: list[str]
+    steps: list[dict]
+
+
+def _step(rule: str, before: str, after: str) -> dict:
+    return {
+        "rule": rule,
+        "label": STEP_LABELS.get(rule, rule),
+        "numbers": sorted(set(numbers(before)) - set(numbers(after))),
+        "numbers_added": sorted(set(numbers(after)) - set(numbers(before))),
+        "calls_added": sorted(set(calls(after)) - set(calls(before))),
+        "calls_removed": sorted(set(calls(before)) - set(calls(after))),
+    }
+
+
+def translate(text: str) -> Translation:
+    """公式列 → 本库规范写法，**并逐条记录每一步改了什么**。
+
+    审计与交付文档都靠这份记录：哪条规则动过、动了哪个数字、加了哪个算子。
+    只报结果不报过程的转写，事后没人能证明「译出来的意思没变」。
+    """
+    steps: list[dict] = []
+    current = text or ""
+
+    def run(rule: str, function) -> None:
+        nonlocal current
+        before = current
         try:
-            normalized = translate(normalized)
+            after = function(before)
         except ValueError:
-            # 三元/逻辑写法不完整就原样交给下游报错，别在这里吞掉
-            pass
-    normalized = rewrite_elementary_calls(normalized)
-    normalized = _apply_rank_window(normalized)
-    expanded, unresolved = indicators.expand(normalized)
+            return                      # 写法不完整就原样留给下游报错，不在这里吞
+        if after != before:
+            steps.append(_step(rule, before, after))
+            current = after
+
+    run("notation", lambda value: strip_field_prefix(normalize_symbols(value)))
+    run("percent", normalize_percent)
+    run("chinese", normalize_chinese)
+    run("period", normalize_periods)
+    run("fields", normalize_fields)
+    run("power", replace_power)                     # 幂号要先于三元/逻辑：右操作数可能是括号组
+    run("logical", fold_logical)
+    run("ternary", replace_ternary)
+    run("arithmetic", rewrite_elementary_calls)
+    before = current
+    current = _apply_rank_window(current)
+    if current != before:
+        steps.append(_step("rank_window", before, current))
+    before = current
+    expanded, unresolved = indicators.expand(current)
+    if expanded != before:
+        steps.append(_step("indicator", before, expanded))
+    current = expanded
     if ROUND_FUZZY_WINDOWS:
         try:
-            tree = ast.parse(expanded, mode="eval")
+            tree = ast.parse(current, mode="eval")
         except SyntaxError:
             pass
         else:
             tree, changes = _round_windows(tree)
             if changes:
-                expanded = ast.unparse(ast.fix_missing_locations(tree))
-    renamed, unknown = rename_calls(expanded)
-    return renamed, sorted(set(unknown) | set(unresolved))
+                before = current
+                current = ast.unparse(ast.fix_missing_locations(tree))
+                steps.append(_step("window_round", before, current))
+    before = current
+    renamed, unknown = rename_calls(current)
+    if renamed != before:
+        steps.append(_step("alias", before, renamed))
+    return Translation(renamed, sorted(set(unknown) | set(unresolved)), steps)
+
+
+def to_canonical(text: str) -> tuple[str, list[str]]:
+    """转写文本与仍需处理的调用名（保持旧签名；要改动记录用 translate()）。"""
+    result = translate(text)
+    return result.text, result.unresolved

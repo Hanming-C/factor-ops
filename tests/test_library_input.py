@@ -143,3 +143,19 @@ def test_ternary_values_after_the_fix():
     # close > open 时取 high - low，否则 0
     # high - low = 5 - 0 = 5；只有第一行 close(3) > open(1) 成立
     assert list(evaluate(canonical("close > open ? high - low : 0"), Context(data))) == [5.0, 0.0, 0.0]
+
+
+def test_translation_reports_every_change_it_made():
+    """审计靠翻译器自己申报：每一步改了哪个数字、加了哪个算子，必须可追溯。"""
+    from factor_ops.library_input import translate
+
+    result = translate("Mean($close, 24M) * 5% > 0 ? high - low : 0")
+    assert result.text == "if_else(ts_mean(close,504) * (5/100) > 0,high - low,0)"
+    steps = {step["rule"]: step for step in result.steps}
+    assert steps["period"]["numbers"] == ["24"] and steps["period"]["numbers_added"] == ["504"]
+    assert steps["percent"]["numbers_added"] == ["100"]
+    assert steps["ternary"]["calls_added"] == ["if_else"]
+    assert steps["alias"]["calls_added"] == ["ts_mean"] and steps["alias"]["calls_removed"] == ["Mean"]
+    # 没有任何一步是「占位」的：所有步骤名都在标签表里
+    from factor_ops.library_input import STEP_LABELS
+    assert all(step["rule"] in STEP_LABELS for step in result.steps)
